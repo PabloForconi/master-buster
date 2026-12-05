@@ -1,0 +1,37 @@
+# MASTER BUSTER — plan
+
+Shooter vertical arcade, competitivo a pantalla dividida: todo lo que matás se le manda a tu rival (con tu color), y todo lo que mata él te llega a vos.
+
+## Decisiones tomadas
+
+| Tema | Decisión |
+|---|---|
+| Plataforma | HTML + JS sin motor, canvas 2D, un solo archivo. Migrar después. |
+| Campo | 270×480 px internos (9:16 vertical). En versus: dos campos lado a lado. |
+| Estética | 90s: sprites pixel art 2D sobre fondo pseudo‑3D (plano estilo Mode 7, nubes en paralaje), filtro CRT opcional. |
+| Arte | Generado por código (pixel art en strings). Se reemplaza después. |
+| Colores | Jugador rojo, rival azul. Enemigos propios del juego: verdes (iguales para ambos). Enemigos enviados: con el color del que los manda. |
+| Controles táctiles | Pad flotante a la izquierda, botón FIRE a la derecha (ráfaga mientras se mantiene). El botón BOMB aparece cuando la bomba está cargada, más cerca del borde y arriba del FIRE. |
+| Teclado | Flechas/WASD, Z dispara, X bomba, P pausa, M música. |
+| Bomba | Tarda 30 s en cargar y sólo carga mientras NO disparás (la carga se pausa al disparar). Limpia todo: enemigos y balas. Lo que matás con la bomba también va al rival. |
+| Vidas | 3. Golpe = vida perdida + invulnerabilidad al reaparecer. |
+| Hitbox | Punto chico visible en el centro de la nave (se puede ocultar en pausa). |
+| Balas | Densidad intermedia. |
+| Disparo | Fijo por ahora (doble cañón). |
+| Enemigos | Básico (1 golpe), Tirador (frena pero no del todo, ráfagas apuntadas), Tanque (aguanta, abanico), Kamikaze (apunta y se lanza). |
+| Modo | Oleadas infinitas con dificultad creciente y puntaje. |
+| Audio | Efectos y música sintetizados (FM estilo 16 bits). Vibración en el celular. |
+
+## Hitos
+
+1. **Prototipo de sensación de juego (1 jugador)** — en curso. Mover, disparar, bomba, 4 enemigos, oleadas, efectos (temblor, hitstop, flashes, partículas, cámara lenta), audio.
+2. **Ajuste fino** — probar en el celular y tunear velocidades, cadencias, tiempos de carga, densidad.
+3. **Versus local a pantalla dividida** — dos campos, envío de enemigos teñidos, condición de victoria. (El código ya registra cada muerte en un `outbox` para esto.)
+4. **Rival fantasma / IA** para probar el envío jugando solo.
+5. **Migración** a otra plataforma (a definir).
+
+## Preguntas abiertas
+
+- Condición de victoria del versus (¿última vida?, ¿tiempo?).
+- ¿Los enemigos enviados llegan igual o con algún buff?
+- Power‑ups: más adelante.
