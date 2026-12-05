@@ -169,31 +169,51 @@ const GROUND=(()=>{
     const h=hh(x,y),hd=h+(bay[(y&3)*4+(x&3)]/16-.5)*.035,water=hd<.47;
     let col=stops.find(s=>hd<s[0])[1],k=1;
     if(!water){k=1+clamp((hh(x-1,y-1)-hh(x+1,y+1))*10,-.4,.5);
-      if(x%64===20||y%64===44){col=(x+y)%8===0?[255,140,90]:[24,16,40];k=1}}
+      const rv=x%64===20||x%64===21,rh=y%64===44||y%64===45;
+      if(rv||rh){col=(rv&&(y&7)<2)||(rh&&(x&7)<2)?[255,140,90]:[24,16,40];k=1}}
     else if(R()<.006)k=1.9;
     const i=(y*T+x)*4;d[i]=Math.min(255,col[0]*k);d[i+1]=Math.min(255,col[1]*k);d[i+2]=Math.min(255,col[2]*k);d[i+3]=255;
   }
   g.putImageData(img,0,0);
   for(let i=0;i<90;i++){const x=8+R()*(T-24)|0,y=8+R()*(T-24)|0,h=hh(x,y);if(h<.56||h>.78)continue;
     for(let j=0;j<4;j++){const bx=x+R()*10|0,by=y+R()*10|0,bw=2+R()*4|0,bh=2+R()*4|0;g.fillStyle='#1e1530';g.fillRect(bx,by,bw,bh);g.fillStyle='#4a3a66';g.fillRect(bx,by,bw,1);if(R()<.7){g.fillStyle=R()<.5?'#ffcc66':'#66e0ff';g.fillRect(bx+1,by+1,1,1)}}}
-  const big=mkc(T*4,T),bg=big.getContext('2d');for(let i=0;i<4;i++)bg.drawImage(c,i*T,0);return big;
+  // Mipmaps: versiones promediadas a 1/2, 1/4 y 1/8 para las filas lejanas.
+  // Sin esto, las filas de arriba saltean texels y los detalles de 1 px parpadean.
+  const mips=[];let src=c;
+  for(let lv=0;lv<4;lv++){const s=T>>lv;let tile=src;
+    if(lv>0){tile=mkc(s,s);const tg=tile.getContext('2d');tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';tg.drawImage(src,0,0,s,s)}
+    const big=mkc(s*4,s),bg=big.getContext('2d');for(let i=0;i<4;i++)bg.drawImage(tile,i*s,0);mips.push(big);src=tile}
+  return mips;
 })();
 const HOR=-260,PB=H-HOR,S0=.55,KK=S0*PB*PB*.9,ROWS=[];
-for(let y=0;y<H;y+=2){const p=y+1-HOR;ROWS.push({y,sc:S0*PB/p,dz:KK/p})}
+for(let y=0;y<H;y+=2){const p=y+1-HOR,step=2*KK/(p*p);ROWS.push({y,sc:S0*PB/p,dz:KK/p,lv:clamp(Math.floor(Math.log2(step*.8)),0,3)})}
 const FOG=ctx.createLinearGradient(0,0,0,H);
 FOG.addColorStop(0,'rgba(255,90,150,.42)');FOG.addColorStop(.03,'rgba(90,30,100,.78)');FOG.addColorStop(.4,'rgba(30,14,52,.38)');FOG.addColorStop(1,'rgba(6,3,16,.3)');
 const cam={x:128,y:0};
 function drawGround(){
-  for(const r of ROWS){const sw=W*r.sc;let v=Math.floor(cam.y-r.dz)%T;if(v<0)v+=T;let sx=(cam.x-sw/2)%T;if(sx<0)sx+=T;ctx.drawImage(GROUND,sx+T,v,sw,1,0,r.y,W,2)}
+  for(const r of ROWS){const d=1<<r.lv,ts=T/d,sw=W*r.sc/d;let v=Math.floor((cam.y-r.dz)/d)%ts;if(v<0)v+=ts;let sx=((cam.x-W*r.sc/2)/d)%ts;if(sx<0)sx+=ts;ctx.drawImage(GROUND[r.lv],sx+ts,v,sw,1,0,r.y,W,2)}
   ctx.fillStyle=FOG;ctx.fillRect(0,0,W,H);
 }
-const CLOUD=[0,1,2,3].map(i=>{const R=mulberry(30+i),c=mkc(72,36),g=c.getContext('2d');g.fillStyle='rgba(225,205,255,.2)';for(let k=0;k<16;k++)discOn(g,12+R()*48,12+R()*12,4+R()*9);return c});
+// Nubes: densidad suave cuantizada a 3 tonos con tramado ordenado (look 16 bits), luz desde arriba.
+const CLOUD=[0,1,2,3].map(i=>{
+  const R=mulberry(30+i),w=80,h=48,c=mkc(w,h),g=c.getContext('2d');
+  for(let k=0;k<14;k++){const x=w*.22+R()*w*.56,y=h*.36+R()*h*.2,r=(.1+R()*.1)*w,gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+  const img=g.getImageData(0,0,w,h),d=img.data,a=y=>x=>d[(y*w+x)*4+3]/255;
+  const bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],tones=[null,[120,90,180,90],[185,160,235,120],[240,228,255,150]];
+  const out=g.createImageData(w,h),o=out.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const den=a(y)(x),lit=y>2?den-a(y-3)(x):den;   // borde superior más claro
+    let lvl=Math.floor(clamp(den*2.6+bay[(y&3)*4+(x&3)]/16-.35,0,3));
+    if(lvl>0&&lit>.12&&lvl<3)lvl++;
+    if(!lvl)continue;const t=tones[lvl],i=(y*w+x)*4;o[i]=t[0];o[i+1]=t[1];o[i+2]=t[2];o[i+3]=t[3]}
+  g.putImageData(out,0,0);return c});
 const clouds=[];
 for(let i=0;i<5;i++)clouds.push({x:rnd(-40,W),y:rnd(-40,H),c:pick(CLOUD),sp:rnd(70,95),hi:false,sc:1});
-for(let i=0;i<2;i++)clouds.push({x:rnd(-60,W),y:rnd(-200,H),c:pick(CLOUD),sp:rnd(230,270),hi:true,sc:2.2});
+for(let i=0;i<2;i++)clouds.push({x:rnd(-60,W),y:rnd(-200,H),c:pick(CLOUD),sp:rnd(230,270),hi:true,sc:2});
 function drawClouds(hi){
   const px=F?(F.p.x-W/2):0;
-  for(const c of clouds){if(c.hi!==hi)continue;ctx.globalAlpha=hi?.32:.7;ctx.drawImage(c.c,Math.round(c.x-px*(hi?.5:.15)),Math.round(c.y),72*c.sc,36*c.sc)}
+  for(const c of clouds){if(c.hi!==hi)continue;ctx.globalAlpha=hi?.45:.85;ctx.drawImage(c.c,Math.round(c.x-px*(hi?.5:.15)),Math.round(c.y),80*c.sc,48*c.sc)}
   ctx.globalAlpha=1;
 }
 function updScenery(dt){
@@ -608,7 +628,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.MB={SHIP,SPR,get F(){return F}};   // acceso para depurar desde la consola
+window.MB={SHIP,SPR,CLOUD,GROUND,get F(){return F}};   // acceso para depurar desde la consola
 }
 </script>
 </body>
