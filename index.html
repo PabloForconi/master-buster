@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Master Buster">
-<meta name="theme-color" content="#07050f">
+<meta name="theme-color" content="#020a08">
 <link rel="preload" href="fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/russo-one.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -27,7 +27,7 @@ PICTURE: el juego mismo, ocupando la pantalla
 COLOUR and TYPE: noche violeta, nave roja, enemigos verdes, balas rosa; Russo One cromado + Silkscreen
 LAYOUT: campo vertical 9:16 arriba, panel de mandos abajo
 */
-:root{color-scheme:dark}
+:root{color-scheme:dark;background:#020a08}   /* color de fondo que usa iOS fuera de la página */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #07050f;color:#fff;font-family:'Silkscreen',monospace}
@@ -896,9 +896,9 @@ function hud(){
 
 // ================= INTERFAZ, ESTADOS Y LAYOUT =================
 function layout(){
-  // Alto real de la pantalla. En el iPhone, instalado en el inicio con la barra de estado transparente, innerHeight
-  // viene corto (le resta la barra de estado) y abajo quedaba una franja negra: ahí se usa el alto de la pantalla.
-  const FW=innerWidth,FH=navigator.standalone&&FW<screen.width+1&&screen.height>innerHeight?screen.height:innerHeight;
+  // Alto visible. (iOS 26.1 instalado en el inicio deja una franja arriba y otra abajo fuera de la página: es un error
+  // de iOS; lo que quede fuera de innerHeight no se ve, así que no hay que dibujar más allá.)
+  const FW=innerWidth,FH=innerHeight;
   // Zona segura (muesca, hora, barrita de abajo) medida sobre ese alto.
   const cs=getComputedStyle($('safe')),sT=parseFloat(cs.top)||0,sB=parseFloat(cs.bottom)||0,sL=parseFloat(cs.left)||0,sR=parseFloat(cs.right)||0;
   const r={top:sT,bottom:FH-sB,left:sL,right:FW-sR,width:FW-sL-sR,height:FH-sT-sB},vw=r.width,vh=r.height,st=$('stage');
@@ -952,7 +952,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>700)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v0.9';$('tVer').textContent=VERSION;
+const VERSION='v0.10';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
