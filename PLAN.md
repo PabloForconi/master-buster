@@ -11,7 +11,7 @@ Shooter vertical arcade, competitivo a pantalla dividida: todo lo que matás se 
 | Estética | 90s: sprites pixel art 2D sobre fondo pseudo‑3D (plano estilo Mode 7, nubes en paralaje), filtro CRT opcional. |
 | Arte | Generado por código (pixel art en strings). Se reemplaza después. |
 | Colores | Jugador rojo, rival azul. Enemigos propios del juego: verdes (iguales para ambos). Enemigos enviados: con el color del que los manda. |
-| Controles táctiles | Pad flotante a la izquierda, botón FIRE a la derecha (ráfaga mientras se mantiene). El botón BOMB aparece cuando la bomba está cargada, más cerca del borde y arriba del FIRE. |
+| Controles táctiles | Pad flotante a la izquierda, botón FIRE a la derecha (ráfaga mientras se mantiene). El botón BOMB (60 px) aparece cuando la bomba está cargada, en el centro, entre el pad y el FIRE; los tres a la misma altura. |
 | Teclado | Flechas/WASD, Z dispara, X bomba, P pausa, M música. |
 | Bomba | Tarda 30 s en cargar y sólo carga mientras NO disparás (la carga se pausa al disparar). Limpia todo: enemigos y balas. Lo que matás con la bomba también va al rival. |
 | Vidas | 3. Golpe = vida perdida + invulnerabilidad al reaparecer. |
@@ -21,6 +21,7 @@ Shooter vertical arcade, competitivo a pantalla dividida: todo lo que matás se 
 | Cajas de mejora | Caen lento haciendo una S (como los básicos que serpentean), sin llegar a los bordes. Salen en horarios FIJOS (18 s, 63 s, 108 s… cada 45 s), iguales para ambos jugadores en versus; sólo el punto de entrada y el sentido de la S son al azar. |
 | Enemigos | Básico (1 golpe), Tirador (frena pero no del todo, ráfagas apuntadas), Tanque (aguanta, abanico), Kamikaze (apunta y se lanza). |
 | Formaciones | Básicos: fila ondulante, columna que serpentea, V. Con recorrido (giran según el rumbo): arco lateral, pinza desde los dos costados, rizo, vuelta en U, escalera en diagonal y muro con un hueco (sólo con dificultad alta). Nada entra por abajo ni por detrás. |
+| Caja de vida | Una de cada tres cajas (108 s, 243 s, 378 s… cada 135 s, iguales para ambos): marco que alterna rojo y blanco (la P, amarillo y blanco; 0,12 s cada uno, sin latido), del mismo tamaño que la P, con la silueta blanca de la nave adentro. Da una vida, con tope de 5; si ya tenés 5, da 1000 puntos. |
 | Modo | Oleadas infinitas con dificultad creciente y puntaje. |
 | Audio | Efectos y música sintetizados (FM estilo 16 bits). Vibración en el celular. |
 

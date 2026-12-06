@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Master Buster">
-<meta name="theme-color" content="#020a08">
+<meta name="theme-color" content="#070818">
 <link rel="preload" href="fonts/silkscreen-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/russo-one.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -27,7 +27,7 @@ PICTURE: el juego mismo, ocupando la pantalla
 COLOUR and TYPE: noche violeta, nave roja, enemigos verdes, balas rosa; Russo One cromado + Silkscreen
 LAYOUT: campo vertical 9:16 arriba, panel de mandos abajo
 */
-:root{color-scheme:dark;background:#020a08}   /* color de fondo que usa iOS fuera de la página */
+:root{color-scheme:dark;background:#070818}   /* color de fondo que usa iOS fuera de la página */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #07050f;color:#fff;font-family:'Silkscreen',monospace}
@@ -37,15 +37,29 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 #cv{position:absolute;inset:0;width:100%;height:100%;filter:saturate(1.12) contrast(1.05)}
 #crt{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,0) 50%,rgba(0,0,0,.26) 50%),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%);background-size:100% 3px,100% 100%}
 #crt.off{display:none}
-#pauseBtn{position:absolute;top:calc(env(safe-area-inset-top) + var(--s)*2px);right:calc(var(--s)*3px);width:calc(var(--s)*20px);height:calc(var(--s)*18px);border:2px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(10,6,24,.55);color:#fff;font:700 calc(var(--s)*8px) 'Silkscreen',monospace;padding:0;cursor:pointer;display:none}
+#pauseBtn{position:absolute;top:calc(env(safe-area-inset-top) + var(--s)*3px);right:calc(var(--s)*5px);width:calc(var(--s)*20px);height:calc(var(--s)*18px);border:2px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(10,6,24,.55);color:#fff;font:700 calc(var(--s)*8px) 'Silkscreen',monospace;padding:0;cursor:pointer;display:none}
 #pauseBtn.on{display:block}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*12px);text-align:center;background:rgba(8,4,20,.6);padding:8%}
 .ov.on{display:flex}
 #title{background:linear-gradient(rgba(8,4,20,.2),rgba(8,4,20,.75));cursor:pointer}
 .logo{font-family:'Russo One',sans-serif;font-style:italic;line-height:.9;padding:.04em .22em .06em .12em;font-size:calc(var(--s)*40px);letter-spacing:-.02em;background:linear-gradient(#fff 0,#d8deff 36%,#4a5cff 49%,#ff4a8a 60%,#ffd2e6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 calc(var(--s)*3px) 0 #2a0a3a) drop-shadow(0 0 calc(var(--s)*10px) rgba(255,80,150,.55));transform:skewX(-8deg)}
 .sub{font-size:calc(var(--s)*7px);color:#b8a8e0;letter-spacing:.08em}
-.ver{position:absolute;right:calc(var(--s)*4px);bottom:calc(env(safe-area-inset-bottom) + var(--s)*3px);font-size:calc(var(--s)*6px);color:#b8a8e0;opacity:.55}
-.blink{font-size:calc(var(--s)*10px);color:#ffd060;animation:bl 1s steps(2) infinite}
+.ver{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*3px);font-size:calc(var(--s)*6px);color:#b8a8e0;opacity:.55;padding:calc(var(--s)*6px);margin:calc(var(--s)*-6px);cursor:pointer}
+.blink{font-size:calc(var(--s)*10px);color:#ffd060;animation:bl .7s steps(1,end) infinite}
+#over{cursor:pointer}
+#tBest{margin-top:calc(var(--s)*14px)}
+/* Entrada de los textos de inicio y fin de partida: suben un poco desde abajo apareciendo, uno detrás del otro.
+   Usa 'translate' (no 'transform') para no pisar la inclinación del logo ni el centrado de la versión.
+   Va después de 'bl' en la lista para mandar sobre la opacidad mientras dura; después sigue el titileo. */
+@keyframes rise{from{opacity:0;translate:0 calc(var(--s)*14px)}}   /* sin "to": termina en los valores propios (la versión es semitransparente) */
+#title.on>*,#over.on>*{animation:rise .32s cubic-bezier(.2,.8,.3,1) backwards}
+#title.on>.blink,#over.on>.blink{animation:bl .7s steps(1,end) infinite,rise .32s cubic-bezier(.2,.8,.3,1) backwards}
+#title.on>:nth-child(2),#over.on>:nth-child(2){animation-delay:.06s}
+#title.on>:nth-child(3),#over.on>:nth-child(3){animation-delay:.12s}
+#title.on>:nth-child(4),#over.on>:nth-child(4){animation-delay:0s,.18s}
+#title.on>:nth-child(5){animation-delay:.24s}
+#title.on>:nth-child(6){animation-delay:.3s}
+#over.on>#oStart{animation-delay:0s,.8s}   /* aparece cuando ya se puede tocar para seguir */
 @keyframes bl{50%{opacity:0}}
 .hint{font-size:calc(var(--s)*7px);line-height:1.6;color:#d8cff0;max-width:30em}
 .hint b{color:#ff7a8a;font-weight:400}
@@ -73,10 +87,10 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 .abtn{position:fixed;left:0;top:0;border-radius:50%;display:grid;place-items:center;font:700 13px 'Silkscreen',monospace;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 #fire{width:96px;height:96px;margin:-48px;background:radial-gradient(circle at 40% 32%,#ff9a8a,#e0283a 45%,#7a0a1e);box-shadow:0 6px 0 #3a0410,inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 4px rgba(255,255,255,.1)}
 #fire.on{translate:0 4px;box-shadow:0 2px 0 #3a0410,0 0 22px #ff3a4a,0 0 0 4px rgba(255,255,255,.22)}
-#bomb{width:76px;height:76px;margin:-38px;color:#3a1600;text-shadow:0 1px 0 rgba(255,255,255,.5);background:radial-gradient(circle at 40% 32%,#fff6b0,#ffb020 45%,#a04a00);box-shadow:0 5px 0 #4a2200,0 0 24px #ffb020;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+#bomb{width:60px;height:60px;margin:-30px;font-size:11px;color:#3a1600;text-shadow:0 1px 0 rgba(255,255,255,.5);background:radial-gradient(circle at 40% 32%,#fff6b0,#ffb020 45%,#a04a00);box-shadow:0 5px 0 #4a2200,0 0 24px #ffb020;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
 #bomb.on{transform:scale(1);animation:pu .5s infinite alternate}
 @keyframes pu{to{box-shadow:0 5px 0 #4a2200,0 0 46px #ffe060,0 0 0 6px rgba(255,224,96,.35)}}
-@media (prefers-reduced-motion:reduce){.blink,#bomb.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.blink,#bomb.on,#title.on>*,#over.on>*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -88,8 +102,8 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
   <div id="title" class="ov on">
     <div class="logo">MASTER<br>BUSTER</div>
     <div class="sub">PROTOTIPO · 1 JUGADOR</div>
-    <div class="blink" id="tStart">TOCÁ PARA EMPEZAR</div>
     <div class="hint" id="hint"></div>
+    <div class="blink" id="tStart">TOCÁ PARA EMPEZAR</div>
     <div class="sub" id="tBest"></div>
     <div class="ver" id="tVer"></div>
   </div>
@@ -112,7 +126,7 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
     <div class="h">GAME OVER</div>
     <div class="big" id="oScore"></div>
     <div class="info" id="oInfo"></div>
-    <button class="btn" data-a="restart">OTRA VEZ</button>
+    <div class="blink" id="oStart">TOCÁ PARA JUGAR OTRA VEZ</div>
   </div>
 </div>
 <div id="ctl" class="hide">
@@ -136,10 +150,11 @@ const pick=a=>a[Math.random()*a.length|0];
 function angLerp(a,b,k){const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*Math.min(1,k)}
 function load(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-const opts=Object.assign({music:true,sfx:true,vib:true,crt:true,hitbox:true,shake:true,persp:false,skin:'art'},load('mb_opts',{}));
+const opts=Object.assign({music:true,sfx:true,vib:true,crt:true,hitbox:true,shake:true,persp:false,skin:'j1'},load('mb_opts',{}));
 const BGS={space:'ESPACIO',flat:'CIUDAD',['3d']:'CIUDAD 3D'};if(!BGS[opts.bg])opts.bg='space';opts.persp=opts.bg==='3d';
 delete opts.vec;
-const SKINS={art:'ARTE',vec:'VECTOR',pix:'PIXEL'};if(!SKINS[opts.skin])opts.skin='art';
+const SKINS={j1:'J1 ROSA',j2:'J2 CELESTE',art:'ARTE',vec:'VECTOR',pix:'PIXEL'};if(!SKINS[opts.skin])opts.skin='j1';
+if(opts.skinV!==2){opts.skin='j1';opts.skinV=2}   // al llegar las naves J1/J2, arrancar con la nueva
 const smooth=()=>opts.skin!=='pix';
 let best=load('mb_best',0);
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -262,21 +277,28 @@ let SHIP,SPR,EB;
 // Los equipos rojo/azul (enemigos enviados al rival) se obtienen rotando el tono del verde.
 let ARTSET=null;
 const ART_FILES={drone:'basico',diver:'kamikaze',gunner:'tirador',heavy:'tanque'};
-for(let i=0;i<7;i++)ART_FILES['ship'+i]='nave_'+i;
+for(let i=0;i<7;i++){ART_FILES['ship'+i]='nave_'+i;ART_FILES['j1_'+i]='j1_'+i;ART_FILES['j2_'+i]='j2_'+i}
 const ART_W={ship:22,drone:18,diver:15,gunner:20,heavy:34};
 // 7 cuadros de giro sobre el eje (45°,30°,15° izq · centro · 15°,30°,45° der).
 // Toberas medidas en cada cuadro: dx/dy en fracciones del ancho de celda, desde el centro.
 const ROLL=[{dx:[-.1774,.0494],dy:.6532},{dx:[-.2075,.0935],dy:.6383},{dx:[-.1946,.1418],dy:.6371},{dx:[-.1796,.174],dy:.6371},{dx:[-.1412,.1917],dy:.6371},{dx:[-.0918,.2051],dy:.6415},{dx:[-.0454,.1788],dy:.6532}];
+// Naves del jugador 1 (rosa) y 2 (celeste): img/j1_*.png, img/j2_*.png, cortadas con tools/slicenaves.mjs (que imprime esta tabla).
+const ROLLS={ship:ROLL,
+  j1:[{dx:[-0.2045,-0.011],dy:0.5564},{dx:[-0.2121,0.0495],dy:0.5564},{dx:[-0.1394,0.1558],dy:0.5564},{dx:[-0.1416,0.1615],dy:0.5564},{dx:[-0.099,0.1755],dy:0.5564},{dx:[-0.014,0.2195],dy:0.5564},{dx:[-0.0151,0.1732],dy:0.5527}],
+  j2:[{dx:[-0.2062,-0.0145],dy:0.5509},{dx:[-0.2145,0.0535],dy:0.5545},{dx:[-0.1382,0.1582],dy:0.5545},{dx:[-0.1455,0.1652],dy:0.5545},{dx:[-0.0995,0.1788],dy:0.5545},{dx:[-0.0167,0.2201],dy:0.5545},{dx:[-0.0147,0.1719],dy:0.5545}]};
+let ARTSHIPS={};
 const HUE={green:null,red:'hue-rotate(-95deg)',blue:'hue-rotate(125deg)'};
 Promise.all(Object.entries(ART_FILES).map(([k,f])=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok([k,im]);im.onerror=ko;im.src='img/'+f+'.png'}))).then(list=>{
   const I=Object.fromEntries(list);
-  const sw=ART_W.ship,frames=ROLL.map((r,i)=>Object.assign(imgSprite(I['ship'+i],sw),{eng:r.dx.map(v=>v*sw),engY:r.dy*sw-.6}));
-  const M=frames[3];
-  const set={SHIP:{M,L:frames[1],R:frames[5],roll:frames},SPR:{},EB:VEC.EB};
+  const sw=ART_W.ship;
+  for(const [k,pre] of [['art','ship'],['j1','j1_'],['j2','j2_']]){
+    const frames=ROLLS[k==='art'?'ship':k].map((r,i)=>Object.assign(imgSprite(I[pre+i],sw),{eng:r.dx.map(v=>v*sw),engY:r.dy*sw-.6}));
+    ARTSHIPS[k]={M:frames[3],L:frames[1],R:frames[5],roll:frames}}
+  const set={SHIP:ARTSHIPS.art,SPR:{},EB:VEC.EB};
   for(const t of ['drone','gunner','heavy','diver']){set.SPR[t]={};for(const team in PAL)set.SPR[t][team]=imgSprite(I[t],ART_W[t],HUE[team])}
   ARTSET=set;applySet();
 }).catch(()=>{});
-function applySet(){const s=opts.skin==='pix'?PIX:opts.skin==='art'&&ARTSET?ARTSET:VEC;SHIP=s.SHIP;SPR=s.SPR;EB=s.EB}
+function applySet(){const s=opts.skin==='pix'?PIX:ARTSHIPS[opts.skin]&&ARTSET?ARTSET:VEC;SHIP=s===ARTSET?ARTSHIPS[opts.skin]:s.SHIP;SPR=s.SPR;EB=s.EB}
 applySet();
 
 // ================= FONDO PSEUDO-3D (plano estilo Mode 7) =================
@@ -370,7 +392,7 @@ function updScenery(dt){
 }
 
 // ================= FONDO ESPACIAL =================
-// Una sola pieza: TODO usa la misma paleta (un verde menta sobre negro verdoso) y la misma lógica de profundidad.
+// Una sola pieza: todo en grises con la misma lógica de profundidad, teñido al final por una capa de color (BG_TINT).
 // Cada capa tiene una profundidad z (0 = infinito, 1 = pegado a la cámara) y de ahí sale todo:
 //   caída = 650·z^1.6 u/s · paralaje lateral = 0,16·z · las estrellas son trazos de largo = caída × "obturador",
 //   así las lejanas son puntos, las cercanas rayitas, y al acelerar (warp) todas se estiran en proporción.
@@ -381,7 +403,14 @@ const fbm=(n,x,y)=>n(x,y)*.47+n(x*2.1+5,y*2.1)*.25+n(x*4.3,y*4.3+9)*.14+n(x*8.7+
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const mixc=(a,b,t)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t);
 function ramp(cols,f){f=clamp(f,0,.9999)*(cols.length-1);const i=Math.floor(f);return mixc(cols[i],cols[i+1],f-i)}
-const PAL_SP={ink0:'#020a08',ink1:'#04140f',mint:[84,156,124],light:[170,236,200],core:[222,255,236],star:'225,255,238'};
+const PAL_SP={ink0:'#020a08',ink1:'#04140f',mint:[84,156,124],light:[170,236,200],core:[222,255,236],star:'228,238,255'};
+// El fondo se dibuja en grises y al final una capa de color lo tiñe con un modo de fusión (BG_BLEND): rosa arriba y
+// celeste abajo con la nave rosa, al revés con la celeste (abajo siempre el opuesto a tu nave, para que resalte).
+// Probar otro modo: ?fondo=color (también soft-light).
+const BG_TINT={pink:'#ff2d8c',cyan:'#1ec8f0'};
+const BG_BLEND=new URLSearchParams(location.search).get('fondo')||'overlay';
+let tintOn=true,tintMs=0;   // ?debug puede apagar la capa y mide cuánto tarda en mandarla
+const GRAY_GAMMA=2.2;   // grises más oscuros = colores más intensos después del teñido
 const zSpeed=z=>650*Math.pow(z,1.6),zPar=z=>.16*z;
 // Nebulosa: 280×560 texels a 1:1 (nítida), coordenadas de ruido a escala 0,5 para conservar las formas.
 const NEB=[0,1,2].map(i=>{
@@ -395,8 +424,11 @@ const NEB=[0,1,2].map(i=>{
     // zonas densas que se vuelven blanco verdoso brillante, sólo en algunas manchas (máscara n4)
     const core=sstep(.4,.85,den)*sstep(.48,.62,fbm(n4,x/26+11,y/26)),col=mixc(mixc(ramp(V,den),ramp(G,den),t),WH,core*.6);
     o[k]=col[0];o[k+1]=col[1];o[k+2]=col[2];o[k+3]=Math.min(235,(t>.5?120:150)*Math.pow(den,1.1)+core*60)}
+  // en grises: el brillo de cada texel, oscurecido con GRAY_GAMMA (la capa de color le da el tono)
+  for(let k=0;k<o.length;k+=4){if(!o[k+3])continue;const v=255*Math.pow(clamp((o[k]*.3+o[k+1]*.59+o[k+2]*.11)/255,0,1),GRAY_GAMMA);o[k]=o[k+1]=o[k+2]=v}
   g.putImageData(img,0,0);
   return c});
+const nebTop=()=>opts.skin==='j2'?'cyan':'pink',nebBot=()=>opts.skin==='j2'?'pink':'cyan';
 // Bruma tenue (manchas tipo vía láctea, mismo verde aclarado), lo más lejano después del fondo. 70×140 texels dibujados a 4×.
 const HAZE=[0,1].map(i=>{
   const R=mulberry(150+i*7),n1=vnoise(R),n2=vnoise(R),w=70,h=140,c=mkc(w,h),g=c.getContext('2d'),img=g.createImageData(w,h),o=img.data;
@@ -404,7 +436,7 @@ const HAZE=[0,1].map(i=>{
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     let m=0;for(const b of blobs){const d=Math.hypot(x-b.x,(y-b.y)*.7)/b.r;m+=Math.max(0,1-d*d)}
     const ef=Math.min(1,y/25,(h-1-y)/25),den=clamp((fbm(n1,x/11,y/11)*m*1.5-.25)*ef,0,1);if(den<=0)continue;
-    const t=fbm(n2,x/20,y/20),k=(y*w+x)*4;o[k]=150+30*t;o[k+1]=215+25*t;o[k+2]=185+20*t;o[k+3]=42*den}
+    const t=fbm(n2,x/20,y/20),k=(y*w+x)*4;o[k]=o[k+1]=o[k+2]=200+40*t;o[k+3]=40*den}
   g.putImageData(img,0,0);return c});
 const hazes=[{c:HAZE[0],x:-5,y:-200},{c:HAZE[1],x:-5,y:-200-560-120}];
 // Planeta a contraluz: casi todo silueta oscura (tapa estrellas y nebulosa), una media luna fina de luz
@@ -414,7 +446,7 @@ const PL_L=(()=>{const v=[-.8,-.3,-.35],m=Math.hypot(...v);return v.map(c=>c/m)}
 function mkPlanet(seed,r,ring){
   const R=mulberry(seed),n=vnoise(R),pad=ring?r+2:Math.ceil(r*.6)+2,wu=2*(r+pad),w=wu*PSS,c=mkc(w,w),g=c.getContext('2d'),img=g.createImageData(w,w),o=img.data;
   const cx=wu/2,tl=-.38,ca=Math.cos(tl),sa=Math.sin(tl),rin=r*1.3,rout=r*1.95;
-  const COLS=[[5,8,8],[11,18,16],[30,56,46],[84,156,124],[170,236,200]],RING=[[6,10,10],[24,44,38],[80,140,115]];
+  const COLS=[[6,6,6],[14,14,14],[40,40,40],[120,120,120],[225,225,225]],RING=[[8,8,8],[34,34,34],[110,110,110]];
   for(let y=0;y<w;y++)for(let x=0;x<w;x++){
     const dx=(x+.5)/PSS-cx,dy=(y+.5)/PSS-cx,k=(y*w+x)*4,dd=dx*dx+dy*dy,disk=dd<r*r;
     if(ring){const u=dx*ca+dy*sa,v=-dx*sa+dy*ca,q=Math.hypot(u,v/.26);
@@ -430,10 +462,9 @@ function mkPlanet(seed,r,ring){
   // halo por detrás, corrido hacia el lado de la luz
   g.globalCompositeOperation='destination-over';
   const C=w/2,ox=C+PL_L[0]*r*.3*PSS,oy=C+PL_L[1]*r*.3*PSS,gr=g.createRadialGradient(ox,oy,r*.85*PSS,ox,oy,r*1.6*PSS);
-  gr.addColorStop(0,'rgba(170,236,200,.3)');gr.addColorStop(.35,'rgba(120,200,160,.11)');gr.addColorStop(1,'rgba(90,170,140,0)');g.fillStyle=gr;g.fillRect(0,0,w,w);
+  gr.addColorStop(0,'rgba(220,220,220,.3)');gr.addColorStop(.35,'rgba(160,160,160,.11)');gr.addColorStop(1,'rgba(120,120,120,0)');g.fillStyle=gr;g.fillRect(0,0,w,w);
   return c}
 const PLANETS=[{c:mkPlanet(11,13,true)},{c:mkPlanet(23,17)},{c:mkPlanet(37,10)},{c:mkPlanet(41,6)}];
-const SPACE_BG=ctx.createLinearGradient(0,0,0,H);SPACE_BG.addColorStop(0,PAL_SP.ink0);SPACE_BG.addColorStop(1,PAL_SP.ink1);
 // Profundidades
 const Z={haze:.03,plan:.045,neb:.08};
 const SL=[   // capas de estrellas: z, cantidad, tamaño, brillo
@@ -467,13 +498,18 @@ function drawStars(i){
       ctx.fillStyle=gr;ctx.fillRect(x-sz/2,s.y-len,sz,len)}}
 }
 function drawSpace(){
-  ctx.imageSmoothingEnabled=true;ctx.fillStyle=SPACE_BG;ctx.fillRect(0,VY0,W,VY1-VY0);
+  ctx.imageSmoothingEnabled=true;
+  ctx.fillStyle='#0a0a0c';ctx.fillRect(0,VY0,W,VY1-VY0);
   for(const hz of hazes)if(hz.y<VY1&&hz.y>VY0-560)ctx.drawImage(hz.c,hz.x-spx*zPar(Z.haze),hz.y,280,560);
   drawStars(0);
   for(const q of plas){const c=q.p.c,w=c.width/PSS;ctx.drawImage(c,q.x-spx*zPar(Z.plan)-w/2,q.y-w/2,w,w)}
   for(const nb of nebs)if(nb.y<VY1&&nb.y>VY0-560)ctx.drawImage(nb.c,nb.x-spx*zPar(Z.neb),nb.y,280,560);
   ctx.globalCompositeOperation='lighter';
   for(let i=1;i<SL.length;i++)drawStars(i);
+  // la capa de color: un solo rectángulo con modo de fusión sobre todo el fondo (nada del juego está dibujado todavía)
+  const tg=ctx.createLinearGradient(0,VY0,0,VY1),h=VY1-VY0;
+  tg.addColorStop(0,BG_TINT[nebTop()]);tg.addColorStop(.35,BG_TINT[nebTop()]);tg.addColorStop(.65,BG_TINT[nebBot()]);tg.addColorStop(1,BG_TINT[nebBot()]);
+  if(tintOn){const t0=performance.now();ctx.globalCompositeOperation=BG_BLEND;ctx.fillStyle=tg;ctx.fillRect(0,VY0,W,h);tintMs+=performance.now()-t0}
   ctx.globalCompositeOperation='source-over';
 }
 
@@ -602,7 +638,7 @@ addEventListener('keydown',e=>{
   if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
   if(e.repeat)return;keys[e.code]=true;
   if(state==='title'&&['Enter','Space','KeyZ'].includes(e.code))start();
-  else if(state==='over'&&['Enter','Space','KeyZ'].includes(e.code)&&performance.now()-overAt>800)start();
+  else if(state==='over'&&['Enter','Space','KeyZ'].includes(e.code)&&performance.now()-overAt>OVER_WAIT)start();
   else if(state==='play'){if(['KeyX','KeyK','ShiftLeft','ShiftRight'].includes(e.code))inp.bomb=true;if(e.code==='Escape'||e.code==='KeyP')pause()}
   else if(state==='pause'&&(e.code==='Escape'||e.code==='KeyP'))resume();
   if(e.code==='KeyM'){opts.music=!opts.music;applyOpts()}
@@ -663,7 +699,9 @@ function updEnemy(e,dt){
       e.x+=Math.cos(e.ang)*e.sp*dt;e.y+=Math.sin(e.ang)*e.sp*dt}
     else{e.y+=e.vy*dt;e.x=e.x0+e.amp*Math.sin(e.age*e.w+e.ph)}
     if(D>1.3&&inShot&&!e.back){e.cool-=dt;   // los básicos disparan desde los ~17 s (antes ~66 s)
-      if(e.cool<=0){e.cool=rnd(3,6)/(D*.5);if(Math.random()<.5){const a=aimAng(e);eShot(e.x,e.y+4,Math.cos(a)*105,Math.sin(a)*105)}}}
+      // Avisan 0,35 s antes (la luz que titila, como los tiradores y los tanques) y recién ahí apuntan y disparan.
+      if(e.cool<=0){e.cool=rnd(3,6)/(D*.5);if(Math.random()<.5){e.tw=.35;e.tele=true}}}
+    if(e.tele){e.tw-=dt;if(e.tw<=0){e.tele=false;if(inShot){const a=aimAng(e);eShot(e.x,e.y+4,Math.cos(a)*105,Math.sin(a)*105)}}}
   }else if(e.type==='gunner'){
     if(e.y>50)e.vy=Math.max(16,e.vy-230*dt);   // frena fuerte pero nunca se detiene
     e.y+=e.vy*dt;e.x+=clamp(p.x-e.x,-1,1)*12*dt;
@@ -734,8 +772,10 @@ function doBomb(){
 // ================= CAJAS DE MEJORA =================
 // Aparecen en horarios FIJOS (iguales para ambos jugadores en versus); sólo el punto de entrada y el sentido de la S son al azar.
 const itemTime=i=>18+i*45;   // 18 s, 63 s, 108 s, ...
+// Una de cada tres es de vida (108 s, 243 s, 378 s...): da una vida, hasta MAX_LIVES; si ya están todas, 1000 puntos.
+const itemKind=i=>i%3===2?'life':'p',MAX_LIVES=5;
 function updItems(dt){
-  if(F.t>=itemTime(F.itemIdx)){F.itemIdx++;const s=Math.random()<.5?-1:1;const amp=rnd(60,80);F.items.push({x0:rnd(24+amp,W-24-amp),amp,ph:s>0?0:Math.PI,x:0,y:-12,vy:26,t:0})}
+  if(F.t>=itemTime(F.itemIdx)){const kind=itemKind(F.itemIdx);F.itemIdx++;const s=Math.random()<.5?-1:1;const amp=rnd(60,80);F.items.push({kind,x0:rnd(24+amp,W-24-amp),amp,ph:s>0?0:Math.PI,x:0,y:-12,vy:26,t:0})}
   const p=F.p;
   for(const it of F.items){it.t+=dt;it.x=it.x0+it.amp*Math.sin(it.t*1.15+it.ph);it.y+=it.vy*dt;
     // Movimiento en S (como los básicos que serpentean, pero más lento); nunca llega a 24 u del borde.
@@ -745,28 +785,33 @@ function updItems(dt){
 }
 function pickup(it){
   it.gone=true;const p=F.p;
-  if(F.power<2){F.power=2;pop(p.x,p.y-22,'DOBLE DISPARO','#7dffc8')}else{F.score+=500;pop(p.x,p.y-22,'500','#7dffc8')}
+  const life=it.kind==='life',col=life?'#ff7ab0':'#7dffc8';
+  if(life){if(F.lives<MAX_LIVES){F.lives++;pop(p.x,p.y-22,'+1 VIDA',col)}else{F.score+=1000;pop(p.x,p.y-22,'1000',col)}}
+  else if(F.power<2){F.power=2;pop(p.x,p.y-22,'DOBLE DISPARO',col)}else{F.score+=500;pop(p.x,p.y-22,'500',col)}
   P({k:'ring',x:it.x,y:it.y,r:4,vr:200,life:.3,max:.3});
-  for(let i=0;i<10;i++){const a=rnd(0,TAU),s=rnd(60,160);P({k:'spark',x:it.x,y:it.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3,max:.3,c:'#9dffd8'})}
-  flash(.15,'#80ffd0');buzz(40);sfx('power');
+  for(let i=0;i<10;i++){const a=rnd(0,TAU),s=rnd(60,160);P({k:'spark',x:it.x,y:it.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3,max:.3,c:life?'#ffb0d0':'#9dffd8'})}
+  flash(.15,life?'#ff80b8':'#80ffd0');buzz(40);sfx('power');
 }
-// Arte de la caja (img/p_amarilla|roja|azul.png). Con naves PIXEL se usa la caja dibujada por código.
-// La caja va ciclando colores: amarillo, rojo, amarillo, azul (0,22 s cada uno).
-const BOXIMGS={};for(const c of ['amarilla','roja','azul']){const im=new Image();im.onload=()=>{BOXIMGS[c]=im};im.src='img/p_'+c+'.png'}
-const BOXSEQ=['amarilla','roja','amarilla','azul'];
+// Arte de las cajas: img/p_amarilla|p_blanca.png y img/vida_roja|vida_blanca.png (recortadas con tools/caja.mjs). Con naves PIXEL se usa la caja dibujada por código.
+// La P alterna amarillo y blanco (0,12 s cada uno). Sin balanceo ni latido.
+// La de vida alterna rojo y blanco. Las dos se dibujan del mismo tamaño. (p_roja, p_azul, vida_rosa y vida_fucsia quedan sin usar.)
+const BOXIMGS={};for(const f of ['p_amarilla','p_blanca','vida_roja','vida_blanca']){const im=new Image();im.onload=()=>{BOXIMGS[f]=im};im.src='img/'+f+'.png'}
+// Cada cuadro: [imagen, duración]. Un solo color por caja con un destello blanco, cuadros parejos de 0,12 s.
+const BOXSEQ={p:[['p_amarilla',.12],['p_blanca',.12]],life:[['vida_roja',.12],['vida_blanca',.12]]};
+const boxFrame=(seq,t)=>{let u=t%seq.reduce((a,f)=>a+f[1],0);for(const f of seq){if(u<f[1])return f[0];u-=f[1]}return seq[0][0]};
 function drawItems(){
   for(const it of F.items){
     const x=it.x,y=it.y,pu=Math.sin(it.t*8),hue=(it.t*180)%360;
-    const bim=BOXIMGS[BOXSEQ[Math.floor(it.t/.22)%BOXSEQ.length]]||BOXIMGS.amarilla;
+    const seq=BOXSEQ[it.kind],bim=BOXIMGS[boxFrame(seq,it.t)]||BOXIMGS[seq[0][0]];
     if(bim&&opts.skin!=='pix'){
-      const w=15*(1+.06*pu),h=w*bim.height/bim.width;
-      ctx.imageSmoothingEnabled=true;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(it.t*2.2)*.05);ctx.drawImage(bim,-w/2,-h/2,w,h);ctx.restore();
+      const w=15,h=w*113/116;   // sin latido; las dos del tamaño de la P   // proporción de la caja P
+      ctx.imageSmoothingEnabled=true;ctx.drawImage(bim,x-w/2,y-h/2,w,h);
       continue}
-    ctx.globalCompositeOperation='lighter';ctx.fillStyle=`hsla(${hue},100%,60%,${.25+.12*pu})`;disc(x,y,10+pu);ctx.globalCompositeOperation='source-over';
+    ctx.globalCompositeOperation='lighter';ctx.fillStyle=it.kind==='life'?`rgba(255,90,150,${.25+.12*pu})`:`hsla(${hue},100%,60%,${.25+.12*pu})`;disc(x,y,10+pu);ctx.globalCompositeOperation='source-over';
     ctx.fillStyle='#0d2a24';ctx.fillRect(Math.round(x-6),Math.round(y-6),12,12);
-    ctx.fillStyle=`hsl(${hue},90%,62%)`;ctx.fillRect(Math.round(x-5),Math.round(y-5),10,10);
+    ctx.fillStyle=it.kind==='life'?'#ff4a8a':`hsl(${hue},90%,62%)`;ctx.fillRect(Math.round(x-5),Math.round(y-5),10,10);
     ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(Math.round(x-5),Math.round(y-5),10,2);
-    ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#08140f';ctx.fillText('P',Math.round(x)+.5,Math.round(y)+1);
+    ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#08140f';ctx.fillText(it.kind==='life'?'1':'P',Math.round(x)+.5,Math.round(y)+1);
   }
 }
 function hurt(){
@@ -883,23 +928,37 @@ function render(){
   if(flashA>0){ctx.globalAlpha=Math.min(1,flashA);ctx.fillStyle=flashC;ctx.fillRect(0,VY0,W,VY1-VY0);ctx.globalAlpha=1}
   if(F&&state!=='title')hud();
 }
+// Alto de las barras del marcador (arriba) y de la bomba (abajo).
+const HUD_TH=27,HUD_BH=15;
+// Dónde empieza la tinta de las letras respecto de la y que se pasa a txt (varía un poco según el navegador).
+let inkTop=null;
 function hud(){
-  ctx.font='8px Silkscreen, monospace';const bl=Math.floor(performance.now()/120)%2;
-  const hy=-VT+SAFE_TU;ctx.save();ctx.translate(0,hy);
-  ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,0,W,23);
-  txt('1P',5,3,'#ff4a5a');txt(String(F.score).padStart(7,'0'),20,3,'#fff');
-  txt('HI '+String(Math.max(best,F.score)).padStart(7,'0'),5,13,'#9a90c0');
-  txt('RIVAL +'+F.sent,96,13,'#ff7a8a');
-  if(F.power>=2)txt('x2',W-40,13,'#7dffc8');
-  const lw=11*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;for(let i=0;i<F.lives;i++)ctx.drawImage(SHIP.M.n,W-40-i*13,4,lw,11);
+  ctx.font='8px Silkscreen, monospace';
+  if(inkTop===null&&document.fonts.check('8px Silkscreen')){ctx.textBaseline='top';const k=ctx.measureText('BOMBA');inkTop={t:-k.actualBoundingBoxAscent,h:k.actualBoundingBoxAscent+k.actualBoundingBoxDescent}}
+  const IT=inkTop?inkTop.t:1.44,IH=inkTop?inkTop.h:5;const bl=Math.floor(performance.now()/120)%2;
+  // Barra de arriba: tres columnas con el mismo margen (M) a los costados. A la derecha queda lugar para el botón de
+  // pausa (HTML: 20 de ancho a M del borde).
+  const M=5,hy=-VT+SAFE_TU;ctx.save();ctx.translate(0,hy);
+  ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,0,W,HUD_TH);
+  txt('1P',M,3,'#ff4a5a');txt(String(F.score).padStart(7,'0'),M+15,3,'#fff');
+  txt('HI',M,13,'#9a90c0');txt(String(Math.max(best,F.score)).padStart(7,'0'),M+15,13,'#9a90c0');
+  txt('RIVAL',W/2,3,'#ff7a8a','center');txt('+'+F.sent,W/2,13,'#ff7a8a','center');
+  const rx=W-M-20-6,lh=9,lw=lh*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;
+  for(let i=0;i<F.lives;i++)ctx.drawImage(SHIP.M.n,rx-lw-i*(lw+3),3,lw,lh);
+  if(F.power>=2)txt('x2',rx,13,'#7dffc8','right');
   ctx.restore();
-  const y=H+VB-SAFE_BU-13;ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,y-3,W,16);
-  txt('BOMBA',5,y,F.ready?(bl?'#fff':'#ffd060'):'#c8b8e8');
-  const bx=44,bw=132,n=12,sw=bw/n;
-  for(let i=0;i<n;i++){const x=Math.round(bx+i*sw),f=clamp(F.charge*n-i,0,1);
-    ctx.fillStyle='#251a3a';ctx.fillRect(x,y,Math.round(sw)-2,7);
-    if(f>0){ctx.fillStyle=F.ready?(bl?'#fff':'#ffd060'):F.firing?'#6a5a80':(i<n/2?'#ff3a7a':'#ff7a5a');ctx.fillRect(x,y,Math.round((sw-2)*f),7)}}
-  if(F.ready)txt('LISTA!',bx+bw+4,y,bl?'#fff':'#ffd060');else if(F.firing&&F.p.alive)txt('PAUSA',bx+bw+4,y,'#8a7aa8');
+  // Barra de abajo: simétrica. BOMBA a la izquierda; a la derecha el estado (CHARGE, PAUSE si disparás, READY!).
+  // Textos y carga centrados en el alto del fondito, y la carga centrada en el ancho.
+  const by=H+VB-SAFE_BU-HUD_BH,cy=by+HUD_BH/2;ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,by,W,HUD_BH);
+  const SW=Math.ceil(Math.max(...['BOMBA','CHARGE','PAUSE','READY!'].map(t=>ctx.measureText(t).width)))+2;
+  const paused=F.firing&&F.p.alive&&!F.ready,cl=F.ready?(bl?'#fff':'#ffd060'):paused?'#8a7aa8':'#c8b8e8';
+  const ty=cy-IH/2-IT;
+  txt('BOMBA',M+SW/2,ty,cl,'center');
+  txt(F.ready?'READY!':paused?'PAUSE':'CHARGE',W-M-SW/2,ty,cl,'center');
+  const bx=M+SW+6,bw=W-2*bx,n=12,gap=2,sw=(bw-gap*(n-1))/n,bh=7,y=cy-bh/2;
+  for(let i=0;i<n;i++){const x=bx+i*(sw+gap),f=clamp(F.charge*n-i,0,1);
+    ctx.fillStyle='#251a3a';ctx.fillRect(x,y,sw,bh);
+    if(f>0){ctx.fillStyle=F.ready?(bl?'#fff':'#ffd060'):F.firing?'#6a5a80':(i<n/2?'#ff3a7a':'#ff7a5a');ctx.fillRect(x,y,sw*f,bh)}}
 }
 
 // ================= INTERFAZ, ESTADOS Y LAYOUT =================
@@ -919,7 +978,7 @@ function layout(){
   const s=Math.min(vw/W,vh/H),edge=FW-W*s<8,cw=edge?FW:Math.round(W*s),left=(FW-cw)/2;   // si casi llena el ancho, hasta el borde
   st.classList.toggle('edge',edge);
   SAFE_TU=r.top/s;SAFE_BU=(FH-r.bottom)/s;
-  const extra=Math.max(0,FH/s-H),nT=SAFE_TU+23,nB=SAFE_BU+16;   // lo que piden el marcador y la barra de bomba
+  const extra=Math.max(0,FH/s-H),nT=SAFE_TU+HUD_TH,nB=SAFE_BU+HUD_BH;   // lo que piden el marcador y la barra de bomba
   VT=extra>=nT+nB?nT:extra*nT/(nT+nB);VB=extra-VT;VY0=-VT;VY1=H+VB;
   Object.assign(st.style,{left:left+'px',top:'0px',width:cw+'px',height:FH+'px'});st.style.setProperty('--s',s);
   // Resolución interna real: el mundo sigue midiendo 270×480, pero se dibuja a RES px por unidad.
@@ -929,10 +988,11 @@ function layout(){
   $('crt').style.backgroundSize=`100% ${Math.max(3,Math.round(s*2))}px,100% 100%`;
   // Mandos: en la franja de abajo; si no alcanza, suben sobre el borde inferior del campo.
   const ctlH=clamp(vh*.25,170,240),zb=(VT+H+VB-SAFE_BU-16)*s,zt=Math.min((VT+H)*s,zb-ctlH),zc=(zt+zb)/2;
-  const fs=clamp(vw*.25,84,112),bs=fs*.78;bR=bs/2;
-  fpos={x:r.right-14-bs*.62-fs/2,y:zc+fs*.14};
-  bpos={x:r.right-6-bs/2,y:Math.max(zt+bs*.3,fpos.y-fs*.78)};
-  rest={x:r.left+Math.min(vw*.24,130),y:zc};
+  // Pad, bomba y FIRE a la misma altura; la bomba al centro (60 px: algo más que el mínimo de 44-48 para tocar sin mirar).
+  const fs=clamp(vw*.25,84,112),bs=60;bR=bs/2;
+  fpos={x:r.right-18-fs/2,y:zc};   // 14 px al borde contando su aro de 4 px
+  bpos={x:(r.left+r.right)/2,y:zc};
+  rest={x:r.left+14+62,y:zc};   // el aro del pad (124 px) a 14 px del borde, igual que el FIRE del otro lado
   const fe=$('fire'),be=$('bomb');
   Object.assign(fe.style,{width:fs+'px',height:fs+'px',margin:-fs/2+'px',left:fpos.x+'px',top:fpos.y+'px'});
   Object.assign(be.style,{width:bs+'px',height:bs+'px',margin:-bs/2+'px',left:bpos.x+'px',top:bpos.y+'px'});
@@ -952,6 +1012,7 @@ function start(){
 }
 function pause(){if(state!=='play')return;state='pause';show('pause',true);musicStop();fireIds.clear();padRelease();refreshToggles()}
 function resume(){if(state!=='pause')return;state='play';show('pause',false);audioInit();musicStart()}
+const OVER_WAIT=800;   // ms antes de poder reintentar, para no saltear el fin de partida con el dedo todavía apoyado
 function gameOver(){
   state='over';const nb=F.score>best;if(nb){best=F.score;save('mb_best',best)}
   $('oScore').textContent=String(F.score).padStart(7,'0');
@@ -961,12 +1022,13 @@ function gameOver(){
 function refreshToggles(){document.querySelectorAll('.tg').forEach(b=>{if(b.dataset.o==='skin'){b.textContent='NAVES: '+SKINS[opts.skin];b.classList.add('y');return}if(b.dataset.o==='bg'){b.textContent='FONDO: '+BGS[opts.bg];b.classList.add('y');return}const on=!!opts[b.dataset.o];b.classList.toggle('y',on);b.textContent=b.textContent.replace(/ (SI|NO)$/,'')+(on?' SI':' NO')})}
 function applyOpts(){applySet();if(A.ctx){A.sfx.gain.value=opts.sfx?.7:0;A.mus.gain.value=opts.music?.4:0}$('crt').classList.toggle('off',!opts.crt);save('mb_opts',opts);refreshToggles()}
 $('title').addEventListener('click',start);
+$('over').addEventListener('click',()=>{audioInit();if(performance.now()-overAt>OVER_WAIT)start()});
 $('pauseBtn').addEventListener('click',()=>{audioInit();pause()});
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{audioInit();
-  if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>700)start()}));
+  if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>OVER_WAIT)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v0.12';$('tVer').textContent=VERSION;
+const VERSION='v0.29';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
@@ -979,8 +1041,34 @@ addEventListener('resize',layout);
 layout();applyOpts();refreshToggles();
 document.fonts&&document.fonts.ready.then(layout);
 
+// Modo debug (?debug en la URL, o tocar el número de versión en la pantalla de inicio; queda guardado):
+// cuadros por segundo, ms de trabajo por cuadro (promedio y peor) y botón para apagar la capa de color.
+// Los ms son lo que tarda el código en pedir el dibujo; si la placa de video no da abasto, se nota en los fps.
+const makeDbg=()=>{
+  const d=document.createElement('div');d.id='dbg';
+  d.style.cssText="position:absolute;left:4px;top:calc(env(safe-area-inset-top) + 64px);z-index:50;font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.7);padding:4px 6px;border-radius:4px;white-space:pre";
+  const t=document.createElement('div'),b=document.createElement('button');
+  b.style.cssText='margin-top:4px;font:11px monospace;padding:4px 8px;width:100%';
+  const lbl=()=>b.textContent='CAPA COLOR: '+(tintOn?'SÍ':'NO');lbl();
+  b.addEventListener('click',e=>{e.stopPropagation();tintOn=!tintOn;lbl()});
+  ['touchstart','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));
+  d.append(t,b);document.body.append(d);
+  let n=0,work=0,worst=0,t0=performance.now();
+  return{add(ms){n++;work+=ms;worst=Math.max(worst,ms)},tick(now){if(now-t0<500)return;
+    const s=(now-t0)/1000;
+    t.textContent=`${VERSION}  ${cv.width}x${cv.height}
+FPS   ${(n/s).toFixed(0)}
+CUADRO ${(work/n).toFixed(1)} ms (peor ${worst.toFixed(1)})
+CAPA  ${(tintMs/n).toFixed(2)} ms  ${BG_BLEND}`;
+    n=0;work=0;worst=0;tintMs=0;t0=now},el:d};
+};
+let DBG=null;
+const setDbg=on=>{if(on&&!DBG)DBG=makeDbg();else if(!on&&DBG){DBG.el.remove();DBG=null;tintOn=true}try{localStorage.setItem('mbDebug',on?'1':'')}catch(e){}};
+try{if(new URLSearchParams(location.search).has('debug')||localStorage.getItem('mbDebug'))setDbg(true)}catch(e){}
+$('tVer').addEventListener('click',e=>{e.stopPropagation();setDbg(!DBG)});
 let last=performance.now();
 function frame(now){
+  const w0=performance.now();
   const rdt=Math.min(.05,(now-last)/1000);last=now;
   let vdt=state==='pause'?0:rdt;
   if(state==='play'){
@@ -991,6 +1079,7 @@ function frame(now){
   updScenery(vdt);
   if(state!=='pause'){shakeT=Math.max(0,shakeT-rdt*1.8);flashA=Math.max(0,flashA-rdt*2.4)}
   render();musicTick();syncUI();
+  if(DBG){DBG.add(performance.now()-w0);DBG.tick(now)}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
