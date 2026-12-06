@@ -33,6 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:non
 body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #07050f;color:#fff;font-family:'Silkscreen',monospace}
 #safe{position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);right:env(safe-area-inset-right);pointer-events:none}
 #stage{position:fixed;overflow:hidden;box-shadow:0 0 0 2px #241838,0 0 40px #000;--s:1}
+#stage.edge{box-shadow:none}   /* ocupa todo el ancho (celular): sin marco */
 #cv{position:absolute;inset:0;width:100%;height:100%;filter:saturate(1.12) contrast(1.05)}
 #crt{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,0) 50%,rgba(0,0,0,.26) 50%),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%);background-size:100% 3px,100% 100%}
 #crt.off{display:none}
@@ -58,6 +59,13 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 .tg{padding:.5em .4em;border-color:#6a5a90;background:#1a1030}
 .tg.y{border-color:#5aff9a;color:#bfffd6}
 #ctl{position:fixed;inset:0;pointer-events:none}
+/* iPhone abierto desde el ícono (iOS 26.1+): la ventana queda más baja que la pantalla y abajo quedaba una franja.
+   Ahí (html.gapfix) la página mide el alto de la pantalla (--fullh) y las capas van con absolute: las fixed se recortan
+   al alto de la ventana. */
+html.gapfix,html.gapfix body{overflow:visible;height:auto}
+html.gapfix{min-height:var(--fullh)}
+html.gapfix :is(#stage,#ctl,.pad,.abtn){position:absolute}
+html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 #ctl.hide{display:none}
 .pad{position:fixed;left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:radial-gradient(circle,rgba(255,255,255,.1),rgba(255,255,255,.02) 70%);opacity:.35;transition:opacity .2s}
 .pad.act{opacity:1;transition:none}
@@ -895,15 +903,21 @@ function hud(){
 }
 
 // ================= INTERFAZ, ESTADOS Y LAYOUT =================
+// Alto de la pantalla en vertical/horizontal, y arreglo de la franja del iPhone instalado (ver html.gapfix en el CSS).
+const screenH=()=>innerHeight>innerWidth?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+const gapfix=!!navigator.standalone&&!!screen.height;
+if(gapfix){document.documentElement.style.setProperty('--fullh',screenH()+'px');document.documentElement.classList.add('gapfix');
+  addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)})}
 function layout(){
-  // Alto visible. (iOS 26.1 instalado en el inicio deja una franja arriba y otra abajo fuera de la página: es un error
-  // de iOS; lo que quede fuera de innerHeight no se ve, así que no hay que dibujar más allá.)
-  const FW=innerWidth,FH=innerHeight;
+  // Alto visible: el de la ventana, salvo en el iPhone instalado, donde se dibuja hasta el borde de la pantalla.
+  if(gapfix)document.documentElement.style.setProperty('--fullh',screenH()+'px');
+  const FW=innerWidth,FH=gapfix?screenH():innerHeight;
   // Zona segura (muesca, hora, barrita de abajo) medida sobre ese alto.
   const cs=getComputedStyle($('safe')),sT=parseFloat(cs.top)||0,sB=parseFloat(cs.bottom)||0,sL=parseFloat(cs.left)||0,sR=parseFloat(cs.right)||0;
   const r={top:sT,bottom:FH-sB,left:sL,right:FW-sR,width:FW-sL-sR,height:FH-sT-sB},vw=r.width,vh=r.height,st=$('stage');
   // El campo entra entero en la zona segura; la vista se estira a todo el alto de la pantalla (también detrás de la hora).
-  const s=Math.min(vw/W,vh/H),cw=Math.round(W*s),left=(FW-cw)/2;
+  const s=Math.min(vw/W,vh/H),edge=FW-W*s<8,cw=edge?FW:Math.round(W*s),left=(FW-cw)/2;   // si casi llena el ancho, hasta el borde
+  st.classList.toggle('edge',edge);
   SAFE_TU=r.top/s;SAFE_BU=(FH-r.bottom)/s;
   const extra=Math.max(0,FH/s-H),nT=SAFE_TU+23,nB=SAFE_BU+16;   // lo que piden el marcador y la barra de bomba
   VT=extra>=nT+nB?nT:extra*nT/(nT+nB);VB=extra-VT;VY0=-VT;VY1=H+VB;
@@ -952,7 +966,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>700)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v0.10';$('tVer').textContent=VERSION;
+const VERSION='v0.12';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
