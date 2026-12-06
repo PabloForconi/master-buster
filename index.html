@@ -43,13 +43,19 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 .ov.on{display:flex}
 #title{background:linear-gradient(rgba(8,4,20,.2),rgba(8,4,20,.75));cursor:pointer}
 /* El logo y el subtítulo van más arriba sin mover el resto de los textos. */
-#title>.logo,#title>.sub:nth-child(2){position:relative;top:calc(var(--s)*-62px)}
+/* Inicio y fin de partida usan los mismos casilleros, así GAME OVER queda a la altura del logo y cada texto en el lugar
+   del de inicio: 1 logo / GAME OVER · 2 subtítulo / puntaje · 3 cómo jugar / datos · 4 tocá para… · 5 récord / vacío. */
+.slot{display:flex;align-items:center;justify-content:center}
+.s2{height:calc(var(--s)*20px)}
+.s3{height:calc(var(--s)*44px)}
+#over .h{height:calc(var(--s)*66px);margin-bottom:calc(var(--s)*-4px);display:flex;align-items:center;justify-content:center}   /* alto del logo */
+#title>:nth-child(5),#over>:nth-child(5){margin-top:calc(var(--s)*14px);min-height:calc(var(--s)*10px)}
+#title>:nth-child(-n+2),#over>:nth-child(-n+2){position:relative;top:calc(var(--s)*-62px)}   /* logo y subtítulo, más arriba */
 .logo{display:block;width:calc(var(--s)*190px);height:auto;margin-bottom:calc(var(--s)*-4px);pointer-events:none}   /* img/logo.png (arte/logo.png recortado a 1000 px) */
 .sub{font-size:calc(var(--s)*7px);color:#b8a8e0;letter-spacing:.08em}
 .ver{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*3px);font-size:calc(var(--s)*6px);color:#b8a8e0;opacity:.55;padding:calc(var(--s)*6px);margin:calc(var(--s)*-6px);cursor:pointer}
 .blink{font-size:calc(var(--s)*10px);color:#ffd060;animation:bl .7s steps(1,end) infinite}
 #over{cursor:pointer}
-#tBest{margin-top:calc(var(--s)*14px)}
 /* Entrada de los textos de inicio y fin de partida: suben un poco desde abajo apareciendo, uno detrás del otro.
    Usa 'translate' (no 'transform') para no pisar la inclinación del logo ni el centrado de la versión.
    Va después de 'bl' en la lista para mandar sobre la opacidad mientras dura; después sigue el titileo. */
@@ -103,8 +109,8 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
   <button id="pauseBtn" aria-label="Pausa">II</button>
   <div id="title" class="ov on">
     <img class="logo" src="img/logo.png" alt="MASTER BUSTER">
-    <div class="sub">PROTOTIPO · 1 JUGADOR</div>
-    <div class="hint" id="hint"></div>
+    <div class="slot s2"><div class="sub">PROTOTIPO · 1 JUGADOR</div></div>
+    <div class="slot s3"><div class="hint" id="hint"></div></div>
     <div class="blink" id="tStart">TOCÁ PARA EMPEZAR</div>
     <div class="sub" id="tBest"></div>
     <div class="ver" id="tVer"></div>
@@ -126,9 +132,10 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
   </div>
   <div id="over" class="ov">
     <div class="h">GAME OVER</div>
-    <div class="big" id="oScore"></div>
-    <div class="info" id="oInfo"></div>
+    <div class="slot s2"><div class="big" id="oScore"></div></div>
+    <div class="slot s3"><div class="info" id="oInfo"></div></div>
     <div class="blink" id="oStart">TOCÁ PARA JUGAR OTRA VEZ</div>
+    <div class="sub"></div>
   </div>
 </div>
 <div id="ctl" class="hide">
@@ -146,7 +153,7 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 let RES=1;   // px reales por unidad de juego (lo fija layout)
 // Vista: el campo de juego mide siempre W×H, pero en pantallas más alargadas la cámara muestra VT unidades extra
 // arriba y VB abajo (sólo fondo, interfaz y lo que entra o sale). VY0..VY1 = lo que se ve, en coordenadas del mundo.
-let VT=0,VB=0,VY0=0,VY1=H,SAFE_TU=0,SAFE_BU=0;
+let VT=0,VB=0,VY0=0,VY1=H,SAFE_TU=0,SAFE_BU=0,VL=0;   // VL: vista extra a cada costado (sólo fondo y barras)
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const pick=a=>a[Math.random()*a.length|0];
 function angLerp(a,b,k){const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*Math.min(1,k)}
@@ -299,6 +306,17 @@ const ROLLS={ship:ROLL,
 const ROLL360_HOLD=.25,ROLL360_T=.7,ROLL360_COOL=1.5,ROLL360_SCALE=.82;
 let ARTSHIPS={};
 const HUE={green:null,red:'hue-rotate(-95deg)',blue:'hue-rotate(125deg)'};
+// ================= JEFES =================
+// img/jefe1.png y jefe2.png (arte/jefes.png cortado). Aparecen en horarios fijos (iguales para ambos jugadores):
+// BOSS_FIRST s, y después cada BOSS_EVERY s, alternando los dos. Mientras hay jefe no entran oleadas.
+// Cañones: posición desde el centro, en fracciones del ancho del jefe (c centro, i internos, o externos).
+// Ataques en orden, cada uno avisado BOSS_TELE s antes con los cañones que van a disparar titilando.
+const BOSSDEF={
+  1:{file:'jefe1',w:118,name:'AGUIJÓN',guns:{c:[0,.34],i:[[-.19,.14],[.19,.14]],o:[[-.32,.22],[.32,.22]]},atk:['fan','aim','rain']},
+  2:{file:'jefe2',w:104,name:'ANILLO',guns:{c:[0,.40],i:[],o:[[-.35,.25],[.35,.25]]},atk:['ring','spiral','aim']}};
+const BOSS_FIRST=150,BOSS_EVERY=150,BOSS_WARN=3.5,BOSS_Y=95,BOSS_HP=200,BOSS_HP_ADD=90,BOSS_TELE=.6,BOSS_BOMB=.15,BOSS_TIMEOUT=60;
+const BOSS_ART={};
+for(const k in BOSSDEF){const im=new Image();im.onload=()=>{BOSS_ART[k]={};for(const team in PAL)BOSS_ART[k][team]=imgSprite(im,BOSSDEF[k].w,HUE[team])};im.src='img/'+BOSSDEF[k].file+'.png'}
 Promise.all(Object.entries(ART_FILES).map(([k,f])=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok([k,im]);im.onerror=ko;im.src='img/'+f+'.png'}))).then(list=>{
   const I=Object.fromEntries(list);
   const sw=ART_W.ship;
@@ -500,7 +518,7 @@ function updSpace(dt){
 function drawStars(i){
   const L=SL[i],sz=Math.max(L.sz,1/RES),len=Math.max(sz,L.sp*warp*SHUT),off=spx*L.par;
   for(const s of STARS[i]){
-    const x=((s.x-off)%W+W)%W,al=L.a*s.b*(i?1:.9+.1*Math.sin(s.tw));
+    const WW=W+2*VL,x=((s.x+VL-off)%WW+WW)%WW-VL,al=L.a*s.b*(i?1:.9+.1*Math.sin(s.tw));
     if(len<2.5){   // punto (o trazo muy corto) alineado al píxel real, para que no parpadee al moverse
       const sx=Math.round((x-sz/2)*RES)/RES,sy=Math.round((s.y-len)*RES)/RES;
       ctx.fillStyle=`rgba(${PAL_SP.star},${al})`;ctx.fillRect(sx,sy,sz,len)}
@@ -510,7 +528,7 @@ function drawStars(i){
 }
 function drawSpace(){
   ctx.imageSmoothingEnabled=true;
-  ctx.fillStyle='#0a0a0c';ctx.fillRect(0,VY0,W,VY1-VY0);
+  ctx.fillStyle='#0a0a0c';ctx.fillRect(-VL,VY0,W+2*VL,VY1-VY0);
   for(const hz of hazes)if(hz.y<VY1&&hz.y>VY0-560)ctx.drawImage(hz.c,hz.x-spx*zPar(Z.haze),hz.y,280,560);
   drawStars(0);
   for(const q of plas){const c=q.p.c,w=c.width/PSS;ctx.drawImage(c,q.x-spx*zPar(Z.plan)-w/2,q.y-w/2,w,w)}
@@ -520,7 +538,7 @@ function drawSpace(){
   // la capa de color: un solo rectángulo con modo de fusión sobre todo el fondo (nada del juego está dibujado todavía)
   const tg=ctx.createLinearGradient(0,VY0,0,VY1),h=VY1-VY0;
   tg.addColorStop(0,BG_TINT[nebTop()]);tg.addColorStop(.35,BG_TINT[nebTop()]);tg.addColorStop(.65,BG_TINT[nebBot()]);tg.addColorStop(1,BG_TINT[nebBot()]);
-  if(tintOn){const t0=performance.now();ctx.globalCompositeOperation=BG_BLEND;ctx.fillStyle=tg;ctx.fillRect(0,VY0,W,h);tintMs+=performance.now()-t0}
+  if(tintOn){const t0=performance.now();ctx.globalCompositeOperation=BG_BLEND;ctx.fillStyle=tg;ctx.fillRect(-VL,VY0,W+2*VL,h);tintMs+=performance.now()-t0}
   ctx.globalCompositeOperation='source-over';
 }
 
@@ -566,6 +584,7 @@ const SFX={
   ready:()=>[0,4,7,12].forEach((n,i)=>tone({type:'sine',f:mtof(81+n),dur:.4,v:.14,fm:3.5,fd:2,fd2:.05,at:i*.065})),
   bomb:()=>{noise({ft:'bandpass',f:250,f2:5000,dur:.32,v:.4,q:1.2});noise({f:3500,f2:50,dur:1.7,v:.65,at:.08,r:.6});tone({type:'sine',f:85,f2:22,dur:1.4,v:.85,at:.05});tone({type:'sawtooth',f:240,f2:30,dur:1,v:.16,fm:.5,fd:4,at:.05})},
   tele:()=>tone({type:'square',f:1320,dur:.05,v:.035}),
+  warn:()=>[0,.6,1.2,1.8].forEach(t=>{tone({type:'sawtooth',f:420,f2:640,dur:.25,v:.07,at:t});tone({type:'sawtooth',f:640,f2:420,dur:.25,v:.07,at:t+.27})}),
   sparkle:()=>tone({type:'sine',f:rnd(1800,2600),dur:.06,v:.05}),
   roll:()=>noise({ft:'bandpass',f:600,f2:2600,dur:.38,v:.18,q:1.5}),
   dodge:()=>[0,7].forEach((n,i)=>tone({type:'sine',f:mtof(88+n),dur:.09,v:.08,at:i*.05})),
@@ -606,7 +625,7 @@ function newField(){
   return {t:0,diff:1,score:0,lives:3,sent:0,outbox:[],charge:0,ready:false,firing:false,
     p:{x:W/2,y:H+24,vx:0,vy:0,bank:0,holdT:0,holdDir:0,rolled:false,rollT:0,rollDir:0,rollCD:0,dodged:false,alive:true,inv:2.6,respawn:0,enter:.8,recoil:0,fireT:0,muzzle:0},
     en:[],pb:[],eb:[],pt:[],pops:[],bomb:null,next:2.2,q:[],lastHeavy:-99,overT:0,
-    power:1,items:[],itemIdx:0};
+    power:1,items:[],itemIdx:0,bossIdx:0,boss:null,warned:false,warnT:0,bossShift:0};
 }
 const hitstop=t=>{hitT=Math.max(hitT,t)};
 const slow=(s,d)=>{tscale=Math.min(tscale,s);slowT=Math.max(slowT,d)};
@@ -661,7 +680,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;fireIds.clear();p
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
 // ================= DIRECTOR DE OLEADAS =================
-const ET={drone:{hp:1,r:6,score:100},gunner:{hp:4,r:8,score:300},heavy:{hp:24,r:13,score:1000},diver:{hp:2,r:6,score:150}};
+const ET={boss:{hp:1,r:40,score:5000},drone:{hp:1,r:6,score:100},gunner:{hp:4,r:8,score:300},heavy:{hp:24,r:13,score:1000},diver:{hp:2,r:6,score:150}};
 function spawn(type,x,y,o){const d=ET[type];const e=Object.assign({type,x,y,x0:x,vx:0,vy:60,hp:d.hp,max:d.hp,r:d.r,score:d.score,age:0,flash:0,team:'green',cool:rnd(1,1.8),state:0,ang:Math.PI/2,amp:0,w:2,ph:0},o);F.en.push(e);return e}
 const PATTERNS=[
   {w:3,min:1,fn:D=>{const n=4+Math.min(3,D-1|0),vy=50+D*8;for(let i=0;i<n;i++)spawn('drone',W*(i+1)/(n+1),-12,{vy,amp:9,w:2.2,ph:i*.8})}},
@@ -688,9 +707,59 @@ const sideRnd=()=>Math.random()<.5?1:-1;
 // x0Abs: la x ya es absoluta y sólo se espeja el sentido de giro (para el rizo, que entra por arriba).
 function pathDrone(D,m,x,y,ang,sp,prog,x0Abs){const k=1+Math.min(.5,(D-1)*.1);
   return spawn('drone',m<0&&!x0Abs?W-x:x,y,{ang:m<0?Math.PI-ang:ang,sp:sp*k,k,prog:prog.map(s=>[s[0],s[1]*m,s[2]]),pi:0,pt:0})}
+const bossTime=i=>BOSS_FIRST+i*BOSS_EVERY;
+function spawnBoss(){
+  const n=F.bossIdx,k=n%2?2:1,d=BOSSDEF[k],hp=BOSS_HP+BOSS_HP_ADD*n;
+  F.boss=spawn('boss',W/2,-70,{kind:k,n,hp,max:hp,r:d.w*.36,rx:d.w*.42,ry:d.w*.32,score:5000*(n+1),vy:0,state:'enter',ai:0,cool:.8,shots:[]});
+}
+const bossGun=(e,g)=>[e.x+g[0]*BOSSDEF[e.kind].w,e.y+g[1]*BOSSDEF[e.kind].w];
+function bossGuns(e,a){const G=BOSSDEF[e.kind].guns;return a==='fan'||a==='ring'?[G.c]:a==='aim'?[...G.i,...G.o]:a==='rain'?G.o:[[0,0]]}
+function bossAttack(e,a){
+  const d=BOSSDEF[e.kind],sp=1+e.n*.08,q=(t,fn)=>e.shots.push({at:t,fn}),p=F.p;
+  if(a==='fan')for(const t of [0,.4])q(t,()=>{const [x,y]=bossGun(e,d.guns.c);for(let i=0;i<7;i++){const an=Math.PI/2+(i/6-.5)*1.3;eShot(x,y,Math.cos(an)*100*sp,Math.sin(an)*100*sp)}});
+  else if(a==='aim')for(let b=0;b<3;b++)q(b*.13,()=>{for(const g of [...d.guns.i,...d.guns.o]){const [x,y]=bossGun(e,g),an=p.alive?Math.atan2(p.y-y,p.x-x):Math.PI/2;eShot(x,y,Math.cos(an)*130*sp,Math.sin(an)*130*sp)}});
+  else if(a==='rain')for(let b=0;b<7;b++)q(b*.16,()=>{for(const g of d.guns.o){const [x,y]=bossGun(e,g);eShot(x,y,Math.sin(b*.9)*25,115*sp)}});
+  else if(a==='ring')for(const [t,o] of [[0,0],[.5,.5]])q(t,()=>{const [x,y]=bossGun(e,d.guns.c),n=14;for(let i=0;i<n;i++){const an=(i+o)/n*TAU;eShot(x,y-.2*d.w,Math.cos(an)*80*sp,Math.sin(an)*80*sp)}});
+  else if(a==='spiral')for(let b=0;b<24;b++)q(b*.09,()=>{const an=b*.55;for(const s2 of [0,Math.PI])eShot(e.x,e.y,Math.cos(an+s2)*88*sp,Math.sin(an+s2)*88*sp)});
+}
+function updBoss(e,dt){
+  const d=BOSSDEF[e.kind];
+  if(e.state==='enter'){e.y=lerp(e.y,BOSS_Y,Math.min(1,dt*1.6));if(e.age>2.4){e.state='fight';e.t0=e.age}return}
+  if(e.state==='dying'){e.dt-=dt;e.y+=8*dt;e.x+=rnd(-1,1)*20*dt;
+    if(Math.random()<dt*14)explode(e.x+rnd(-.4,.4)*d.w,e.y+rnd(-.3,.3)*d.w,rnd(.8,1.4),PAL[e.team]);
+    if(Math.random()<dt*7)sfx('boomM');addShake(dt*.5);if(e.dt<=0)bossFinal(e);return}
+  if(e.state==='leave'){e.y-=80*dt;if(e.y<-150)e.gone=true;return}
+  const ft=e.age-e.t0;
+  e.x=lerp(e.x,W/2+(W/2-d.w*.5-6)*Math.sin(ft*.45),Math.min(1,dt*3));e.y=BOSS_Y+8*Math.sin(ft*.9);
+  if(ft>BOSS_TIMEOUT){e.state='leave';e.tele=false;e.shots=[];pop(e.x,e.y+20,'¡SE ESCAPÓ!','#ff7a8a');return}
+  if(e.hp<e.max*.4&&Math.random()<dt*20)P({k:'smoke',x:e.x+rnd(-.35,.35)*d.w,y:e.y+rnd(-.2,.2)*d.w,vy:30,r:rnd(2,5),life:.8,max:.8});
+  for(let i=e.shots.length-1;i>=0;i--){const sh=e.shots[i];sh.at-=dt;if(sh.at<=0){e.shots.splice(i,1);sh.fn()}}
+  if(e.shots.length)return;
+  const rage=e.hp<e.max*.4?.7:1;   // con poca vida ataca más seguido
+  if(!e.tele){e.cool-=dt;if(e.cool<=0){e.tele=true;e.tw=BOSS_TELE;e.atk=d.atk[e.ai++%d.atk.length];sfx('tele')}}
+  else{e.tw-=dt;if(e.tw<=0){e.tele=false;bossAttack(e,e.atk);e.cool=Math.max(.9,1.9-e.n*.15)*rage}}
+}
+function bossDie(e){
+  e.state='dying';e.dt=1.5;e.tele=false;e.shots=[];
+  for(const q of F.eb){q.dead=true;P({k:'spark',x:q.x,y:q.y,vx:rnd(-30,30),vy:rnd(-30,30),life:.3,max:.3,c:'#ffb0e8'})}   // limpia las balas
+  hitstop(.12);slow(.35,1);flash(.4,'#fff6d0');addShake(.7);buzz([80,40,80]);sfx('boomL');
+}
+function bossFinal(e){
+  e.dead=true;const d=BOSSDEF[e.kind];
+  F.score+=e.score;F.sent++;F.outbox.push('boss');
+  explode(e.x,e.y,3.2,PAL[e.team]);for(let i=0;i<8;i++)explode(e.x+rnd(-.45,.45)*d.w,e.y+rnd(-.35,.35)*d.w,1.4,PAL[e.team],.05+i*.07);
+  hitstop(.15);slow(.3,.8);flash(.8,'#fff');addShake(1);buzz([120,60,200]);sfx('bomb');
+  F.pops.push({x:e.x,y:e.y,txt:'¡JEFE DERROTADO!',c:'#ffd060',life:1.6},{x:e.x,y:e.y+12,txt:String(e.score),c:'#fff',life:1.6});
+}
 function director(dt){
   const D=F.diff;
   for(let i=F.q.length-1;i>=0;i--)if(F.q[i].at<=F.t){const f=F.q[i].fn;F.q.splice(i,1);f()}
+  // Jefe: 2 s de calma, aviso de BOSS_WARN s y entrada. Mientras está, no hay oleadas.
+  const bt=bossTime(F.bossIdx),tb=F.t+F.bossShift;
+  if(!F.boss&&!F.warned&&tb>=bt-BOSS_WARN){F.warned=true;F.warnT=BOSS_WARN;sfx('warn');buzz([60,80,60])}
+  if(!F.boss&&tb>=bt){spawnBoss();F.bossIdx++;F.warned=false}
+  F.warnT=Math.max(0,F.warnT-dt);
+  if(F.boss||tb>=bt-BOSS_WARN-2)return;
   F.next-=dt;
   if(F.next<=0){
     if(F.en.filter(e=>e.y<H+30).length<8+D*5){   // los que ya salieron del campo no cuentan
@@ -706,6 +775,7 @@ function eShot(x,y,vx,vy){F.eb.push({x,y,vx,vy,t:0});sfx('eshot')}
 function aimAng(e){const p=F.p;return p.alive?Math.atan2(p.y-e.y,p.x-e.x):Math.PI/2}
 function updEnemy(e,dt){
   e.age+=dt;e.flash=Math.max(0,e.flash-dt);const D=F.diff,p=F.p,inShot=e.y>8&&e.y<H*.72;
+  if(e.type==='boss'){updBoss(e,dt);return}
   if(e.type==='drone'){
     if(e.prog){   // recorrido: tramos [duración, giro rad/s, velocidad opcional]
       const s=e.prog[e.pi];if(s){e.pt+=dt;e.ang+=s[1]*dt;if(s[2]!=null)e.sp=lerp(e.sp,s[2]*e.k,Math.min(1,dt*4));if(e.pt>=s[0]){e.pi++;e.pt=0}}
@@ -746,6 +816,9 @@ function updEnemy(e,dt){
   if(e.y>VY1+30||e.y<-220||e.x<-50||e.x>W+50||(e.prog&&e.age>1&&e.y<-30))e.gone=true;
 }
 function hitEnemy(e,x,y,dmg){
+  if(e.type==='boss'){   // entrando no recibe daño; al quedarse sin vida empieza a explotar
+    for(let i=0;i<2;i++){const a=-Math.PI/2+rnd(-1.3,1.3),s=rnd(60,170);P({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.08,.2),max:.2,c:'#ffe080'})}
+    if(e.state!=='fight')return;e.hp-=dmg;e.flash=.05;if(e.hp<=0){e.hp=0;bossDie(e)}else sfx('hit');return}
   e.hp-=dmg;e.flash=.06;e.y-=1.2;
   for(let i=0;i<3;i++){const a=-Math.PI/2+rnd(-1.3,1.3),s=rnd(60,170);P({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.08,.2),max:.2,c:'#ffe080'})}
   if(e.type==='heavy')addShake(.03);
@@ -865,15 +938,16 @@ function update(dt){
   director(dt);updPlayer(dt);
   const p=F.p;
   for(const b of F.pb){b.y-=600*dt;if(b.y+600*dt<=-12)continue;   // fuera del alcance de siempre: sólo se ve
-    for(const e of F.en){if(e.dead||e.gone)continue;if(Math.abs(b.x-e.x)<e.r+1.5&&Math.abs(b.y-e.y)<e.r+5){b.dead=true;hitEnemy(e,b.x,b.y,1);break}}}
+    for(const e of F.en){if(e.dead||e.gone||e.state==='dying'||e.state==='leave')continue;if(Math.abs(b.x-e.x)<(e.rx||e.r)+1.5&&Math.abs(b.y-e.y)<(e.ry||e.r)+5){b.dead=true;hitEnemy(e,b.x,b.y,1);break}}}
   F.pb=F.pb.filter(b=>!b.dead&&b.y>VY0-12);
   for(const e of F.en){if(e.dead)continue;updEnemy(e,dt);
-    if(p.alive&&p.inv<=0&&!e.gone&&Math.hypot(e.x-p.x,e.y-p.y)<e.r*.7+2.5){if(p.rollT>0)p.dodged=true;else{hurt();e.hp-=6;e.flash=.06;if(e.hp<=0)kill(e)}}}
+    if(p.alive&&p.inv<=0&&!e.gone&&e.state!=='dying'&&e.state!=='leave'&&Math.hypot(e.x-p.x,e.y-p.y)<e.r*.7+2.5){if(p.rollT>0)p.dodged=true;else{hurt();if(e.type!=='boss'){e.hp-=6;e.flash=.06;if(e.hp<=0)kill(e)}}}}
   if(F.bomb){const b=F.bomb;b.t+=dt;b.r=(1-Math.pow(1-Math.min(1,b.t/.75),3))*620;
-    for(const e of F.en)if(!e.dead&&!e.gone&&Math.hypot(e.x-b.x,e.y-b.y)<b.r+e.r){if(e.y>H+30){e.gone=true;continue}e.hp=0;kill(e,true)}
+    for(const e of F.en)if(!e.dead&&!e.gone&&Math.hypot(e.x-b.x,e.y-b.y)<b.r+e.r){if(e.type==='boss'){if(e.bombHit!==b){e.bombHit=b;hitEnemy(e,e.x,e.y,Math.ceil(e.max*BOSS_BOMB))}continue}if(e.y>H+30){e.gone=true;continue}e.hp=0;kill(e,true)}
     for(const q of F.eb)if(Math.hypot(q.x-b.x,q.y-b.y)<b.r){q.dead=true;if(q.y>H+8||q.y<-8)continue;F.score+=10;sfx('sparkle');P({k:'spark',x:q.x,y:q.y,vx:rnd(-40,40),vy:rnd(-60,0),life:.3,max:.3,c:'#ffb0e8'})}
     if(b.t>.75)F.bomb=null}
   F.en=F.en.filter(e=>!e.dead&&!e.gone);
+  if(F.boss&&(F.boss.dead||F.boss.gone)){F.boss=null;F.next=2.5}
   for(const q of F.eb){q.x+=q.vx*dt;q.y+=q.vy*dt;q.t+=dt;
     if(p.alive&&p.inv<=0&&(q.x-p.x)**2+(q.y-p.y-1)**2<4.2*4.2){if(p.rollT>0)p.dodged=true;else hurt()}
     if(q.y>VY1+8||q.y<VY0-8||q.x<-8||q.x>W+8)q.dead=true}
@@ -897,6 +971,15 @@ function flame(x,y0,fl){
   else{ctx.fillStyle='#ff5a20';ctx.fillRect(Math.round(x-2),Math.round(y0),4,Math.round(fl*.6));ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x-1),Math.round(y0),2,Math.round(fl));ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-1),Math.round(y0),2,2)}}
 const fireCol=f=>f<.12?'#ffffff':f<.3?'#fff0a0':f<.5?'#ffb040':f<.72?'#ff5a28':'#a02040';
 function txt(s,x,y,c,al){ctx.textAlign=al||'left';ctx.textBaseline='top';ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillText(s,x+1,y+1);ctx.fillStyle=c;ctx.fillText(s,x,y)}
+function drawBoss(e,ft){
+  const d=BOSSDEF[e.kind],sp=BOSS_ART[e.kind]&&BOSS_ART[e.kind][e.team];
+  if(!sp){ctx.fillStyle='#4a8a2a';disc(e.x,e.y,d.w*.4);return}
+  if(e.state==='dying'&&Math.floor(ft*20)%2)ctx.globalAlpha=.6;
+  drawSpr(sp,e.x,e.y);
+  if(e.flash>0){ctx.globalAlpha=.45;drawSpr(sp,e.x,e.y,true)}   // golpe: destello blanco suave (no todo blanco con el fuego continuo)
+  ctx.globalAlpha=1;
+  if(e.tele&&Math.floor(ft*16)%2){ctx.globalCompositeOperation='lighter';for(const g of bossGuns(e,e.atk)){const [x,y]=bossGun(e,g);ctx.fillStyle='rgba(255,170,40,.5)';disc(x,y,6);ctx.fillStyle='#fff0a0';disc(x,y,3)}ctx.globalCompositeOperation='source-over'}
+}
 function drawPlayer(p,ft){
   // Tonel: la nave baja hacia el fondo y vuelve (d de 0 a 1 y a 0), con dos copias fantasma detrás.
   const u=p.rollT>0?1-p.rollT/ROLL360_T:0,d=Math.sin(Math.PI*u),k=1-(1-ROLL360_SCALE)*d;
@@ -921,19 +1004,19 @@ function drawPlayer(p,ft){
   if(d>0)ctx.restore();
 }
 function render(){
-  ctx.setTransform(RES,0,0,RES,0,VT*RES);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#07050f';ctx.fillRect(0,VY0,W,VY1-VY0);
+  ctx.setTransform(RES,0,0,RES,VL*RES,VT*RES);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#07050f';ctx.fillRect(-VL,VY0,W+2*VL,VY1-VY0);
   ctx.save();
   const sk=opts.shake?shakeT*shakeT*7:0;if(sk>.3)ctx.translate(Math.round(rnd(-sk,sk)),Math.round(rnd(-sk,sk)));
   if(opts.bg==='space')drawSpace();else{drawGround();drawClouds(false)}
   if(F){
     const p=F.p,ft=F.t;
-    if(opts.bg!=='space'){ctx.globalAlpha=.3;for(const e of F.en)shadow(SPR[e.type][e.team],e.x,e.y);if(p.alive)shadow(SHIP.M,p.x,p.y);ctx.globalAlpha=1}
+    if(opts.bg!=='space'){ctx.globalAlpha=.3;for(const e of F.en)if(e.type!=='boss')shadow(SPR[e.type][e.team],e.x,e.y);if(p.alive)shadow(SHIP.M,p.x,p.y);ctx.globalAlpha=1}
     for(const q of F.pt){if(q.delay>0)continue;const f=1-q.life/q.max;
       if(q.k==='smoke'){ctx.fillStyle=`rgba(28,18,40,${.55*(1-f)})`;disc(q.x,q.y,q.r)}
       else if(q.k==='deb'){ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),q.sz,q.sz)}}
     drawItems();
     if(p.alive&&p.rollT>0)drawPlayer(p,ft);   // en el tonel va al fondo: enemigos y balas pasan por encima
-    for(const e of F.en){const sp=SPR[e.type][e.team],wh=e.flash>0||(e.state===1&&Math.floor(ft*20)%2);
+    for(const e of F.en){if(e.type==='boss'){drawBoss(e,ft);continue}const sp=SPR[e.type][e.team],wh=e.flash>0||(e.state===1&&Math.floor(ft*20)%2);
       if(e.type==='diver'||e.track||e.prog){ctx.save();ctx.translate(Math.round(e.x),Math.round(e.y));ctx.rotate(e.ang-Math.PI/2);drawSpr(sp,0,0,wh);ctx.restore()}
       else drawSpr(sp,e.x,e.y,wh);
       if(e.tele&&Math.floor(ft*24)%2){ctx.fillStyle='#ffc040';disc(e.x+Math.cos(e.ang)*sp.h/2,e.y+Math.sin(e.ang)*sp.h/2,2.5)}}
@@ -949,18 +1032,18 @@ function render(){
       else if(q.k==='flash'){ctx.fillStyle='#fff';disc(q.x,q.y,q.r*(1-f*.5))}
       else if(q.k==='ring'){ctx.strokeStyle=`rgba(255,220,170,${1-f})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.stroke()}}
     if(F.bomb){const b=F.bomb,a=1-b.t/.75;ctx.lineWidth=8;ctx.strokeStyle=`rgba(255,90,190,${.8*a})`;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();
-      ctx.lineWidth=2;ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(b.x,b.y,Math.max(0,b.r-7),0,TAU);ctx.stroke();ctx.fillStyle=`rgba(255,60,170,${.12*a})`;ctx.fillRect(0,VY0,W,VY1-VY0)}
+      ctx.lineWidth=2;ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(b.x,b.y,Math.max(0,b.r-7),0,TAU);ctx.stroke();ctx.fillStyle=`rgba(255,60,170,${.12*a})`;ctx.fillRect(-VL,VY0,W+2*VL,VY1-VY0)}
     ctx.globalCompositeOperation='source-over';
     ctx.font='8px Silkscreen, monospace';
     for(const o of F.pops){ctx.globalAlpha=Math.min(1,o.life*3);txt(o.txt,Math.round(o.x),Math.round(o.y),o.c,'center')}ctx.globalAlpha=1;
   }
   if(opts.bg!=='space')drawClouds(true);
   ctx.restore();
-  if(flashA>0){ctx.globalAlpha=Math.min(1,flashA);ctx.fillStyle=flashC;ctx.fillRect(0,VY0,W,VY1-VY0);ctx.globalAlpha=1}
+  if(flashA>0){ctx.globalAlpha=Math.min(1,flashA);ctx.fillStyle=flashC;ctx.fillRect(-VL,VY0,W+2*VL,VY1-VY0);ctx.globalAlpha=1}
   if(F&&state!=='title')hud();
 }
 // Alto de las barras del marcador (arriba) y de la bomba (abajo).
-const HUD_TH=27,HUD_BH=15;
+const HUD_TH=27,HUD_BH=15,SIDE_MAX=24;   // SIDE_MAX: hasta cuánto se estira la vista a cada costado
 // Dónde empieza la tinta de las letras respecto de la y que se pasa a txt (varía un poco según el navegador).
 let inkTop=null;
 function hud(){
@@ -969,27 +1052,40 @@ function hud(){
   const IT=inkTop?inkTop.t:1.44,IH=inkTop?inkTop.h:5;const bl=Math.floor(performance.now()/120)%2;
   // Barra de arriba: tres columnas con el mismo margen (M) a los costados. A la derecha queda lugar para el botón de
   // pausa (HTML: 20 de ancho a M del borde).
-  const M=5,hy=-VT+SAFE_TU;ctx.save();ctx.translate(0,hy);
-  ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,0,W,HUD_TH);
+  // Con vista estirada (VL), los márgenes se cuentan desde los bordes de la pantalla.
+  const M=5,hy=-VT+SAFE_TU;ctx.save();ctx.translate(-VL,hy);const WS=W+2*VL;
+  ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,0,WS,HUD_TH);
   txt('1P',M,3,'#ff4a5a');txt(String(F.score).padStart(7,'0'),M+15,3,'#fff');
   txt('HI',M,13,'#9a90c0');txt(String(Math.max(best,F.score)).padStart(7,'0'),M+15,13,'#9a90c0');
-  txt('RIVAL',W/2,3,'#ff7a8a','center');txt('+'+F.sent,W/2,13,'#ff7a8a','center');
-  const rx=W-M-20-6,lh=9,lw=lh*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;
+  txt('RIVAL',WS/2,3,'#ff7a8a','center');txt('+'+F.sent,WS/2,13,'#ff7a8a','center');
+  const rx=WS-M-20-6,lh=9,lw=lh*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;
   for(let i=0;i<F.lives;i++)ctx.drawImage(SHIP.M.n,rx-lw-i*(lw+3),3,lw,lh);
   if(F.power>=2)txt('x2',rx,13,'#7dffc8','right');
+  const B=F.boss;
+  if(B&&B.state!=='leave'){   // nombre y barra de vida del jefe, debajo del marcador
+    const bw=150,bx0=(WS-bw)/2,y0=HUD_TH+4;
+    txt(BOSSDEF[B.kind].name,WS/2,y0,'#ff7a8a','center');
+    ctx.fillStyle='rgba(6,3,16,.7)';ctx.fillRect(bx0-1,y0+10,bw+2,6);ctx.fillStyle='#251a3a';ctx.fillRect(bx0,y0+11,bw,4);
+    const f=B.state==='enter'?Math.min(1,B.age/2.4):B.hp/B.max;ctx.fillStyle=B.hp<B.max*.4?(bl?'#fff':'#ff3a5a'):'#ff3a7a';ctx.fillRect(bx0,y0+11,bw*f,4)}
   ctx.restore();
+  if(F.warnT>0&&Math.floor(F.warnT*4)%2===0){   // aviso de jefe: franja roja en el medio
+    const y=H*.38;ctx.fillStyle='rgba(120,10,30,.55)';ctx.fillRect(-VL,y-12,W+2*VL,26);
+    ctx.font='16px Silkscreen, monospace';txt('¡ATENCIÓN!',W/2,y-9,'#ff4a5a','center');ctx.font='8px Silkscreen, monospace';
+    txt('SE ACERCA UN JEFE',W/2,y+7,'#ffd0d8','center')}
   // Barra de abajo: simétrica. BOMBA a la izquierda; a la derecha el estado (CHARGE, PAUSE si disparás, READY!).
   // Textos y carga centrados en el alto del fondito, y la carga centrada en el ancho.
-  const by=H+VB-SAFE_BU-HUD_BH,cy=by+HUD_BH/2;ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,by,W,HUD_BH);
+  ctx.save();ctx.translate(-VL,0);
+  const by=H+VB-SAFE_BU-HUD_BH,cy=by+HUD_BH/2;ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,by,WS,HUD_BH);
   const SW=Math.ceil(Math.max(...['BOMBA','CHARGE','PAUSE','READY!'].map(t=>ctx.measureText(t).width)))+2;
   const paused=F.firing&&F.p.alive&&!F.ready,cl=F.ready?(bl?'#fff':'#ffd060'):paused?'#8a7aa8':'#c8b8e8';
   const ty=cy-IH/2-IT;
   txt('BOMBA',M+SW/2,ty,cl,'center');
-  txt(F.ready?'READY!':paused?'PAUSE':'CHARGE',W-M-SW/2,ty,cl,'center');
-  const bx=M+SW+6,bw=W-2*bx,n=12,gap=2,sw=(bw-gap*(n-1))/n,bh=7,y=cy-bh/2;
+  txt(F.ready?'READY!':paused?'PAUSE':'CHARGE',WS-M-SW/2,ty,cl,'center');
+  const bx=M+SW+6,bw=WS-2*bx,n=12,gap=2,sw=(bw-gap*(n-1))/n,bh=7,y=cy-bh/2;
   for(let i=0;i<n;i++){const x=bx+i*(sw+gap),f=clamp(F.charge*n-i,0,1);
     ctx.fillStyle='#251a3a';ctx.fillRect(x,y,sw,bh);
     if(f>0){ctx.fillStyle=F.ready?(bl?'#fff':'#ffd060'):F.firing?'#6a5a80':(i<n/2?'#ff3a7a':'#ff7a5a');ctx.fillRect(x,y,sw*f,bh)}}
+  ctx.restore();
 }
 
 // ================= INTERFAZ, ESTADOS Y LAYOUT =================
@@ -1006,15 +1102,17 @@ function layout(){
   const cs=getComputedStyle($('safe')),sT=parseFloat(cs.top)||0,sB=parseFloat(cs.bottom)||0,sL=parseFloat(cs.left)||0,sR=parseFloat(cs.right)||0;
   const r={top:sT,bottom:FH-sB,left:sL,right:FW-sR,width:FW-sL-sR,height:FH-sT-sB},vw=r.width,vh=r.height,st=$('stage');
   // El campo entra entero en la zona segura; la vista se estira a todo el alto de la pantalla (también detrás de la hora).
-  const s=Math.min(vw/W,vh/H),edge=FW-W*s<8,cw=edge?FW:Math.round(W*s),left=(FW-cw)/2;   // si casi llena el ancho, hasta el borde
-  st.classList.toggle('edge',edge);
+  // Si al campo le sobra poco a los costados (celular con la barra del navegador, por ejemplo), la vista se estira hasta
+  // los bordes: a los costados se ve el fondo y las barras, pero se juega en los mismos 270 del centro.
+  const s=Math.min(vw/W,vh/H),side=(FW/s-W)/2,edge=side<=SIDE_MAX,cw=edge?FW:Math.round(W*s),left=(FW-cw)/2;
+  VL=edge?Math.max(0,side):0;st.classList.toggle('edge',edge);
   SAFE_TU=r.top/s;SAFE_BU=(FH-r.bottom)/s;
   const extra=Math.max(0,FH/s-H),nT=SAFE_TU+HUD_TH,nB=SAFE_BU+HUD_BH;   // lo que piden el marcador y la barra de bomba
   VT=extra>=nT+nB?nT:extra*nT/(nT+nB);VB=extra-VT;VY0=-VT;VY1=H+VB;
   Object.assign(st.style,{left:left+'px',top:'0px',width:cw+'px',height:FH+'px'});st.style.setProperty('--s',s);
   // Resolución interna real: el mundo sigue midiendo 270×480, pero se dibuja a RES px por unidad.
   RES=clamp(Math.ceil(s*(window.devicePixelRatio||1)),1,3);
-  const ch=Math.round((H+VT+VB)*RES);if(cv.width!==W*RES||cv.height!==ch){cv.width=W*RES;cv.height=ch}
+  const ch=Math.round((H+VT+VB)*RES),cw2=Math.round((W+2*VL)*RES);if(cv.width!==cw2||cv.height!==ch){cv.width=cw2;cv.height=ch}
   buildRows();
   $('crt').style.backgroundSize=`100% ${Math.max(3,Math.round(s*2))}px,100% 100%`;
   // Mandos: en la franja de abajo; si no alcanza, suben sobre el borde inferior del campo.
@@ -1059,7 +1157,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>OVER_WAIT)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v0.40';$('tVer').textContent=VERSION;
+const VERSION='v0.43';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
@@ -1079,11 +1177,14 @@ const makeDbg=()=>{
   const d=document.createElement('div');d.id='dbg';
   d.style.cssText="position:absolute;left:4px;top:calc(env(safe-area-inset-top) + 64px);z-index:50;font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.7);padding:4px 6px;border-radius:4px;white-space:pre";
   const t=document.createElement('div'),b=document.createElement('button');
-  b.style.cssText='margin-top:4px;font:11px monospace;padding:4px 8px;width:100%';
+  b.style.cssText='display:block;margin-top:4px;font:11px monospace;padding:4px 8px;width:100%;box-sizing:border-box';
   const lbl=()=>b.textContent='CAPA COLOR: '+(tintOn?'SÍ':'NO');lbl();
   b.addEventListener('click',e=>{e.stopPropagation();tintOn=!tintOn;lbl()});
   ['touchstart','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));
-  d.append(t,b);document.body.append(d);
+  const bb=document.createElement('button');bb.style.cssText=b.style.cssText;bb.textContent='TRAER JEFE';
+  bb.addEventListener('click',e=>{e.stopPropagation();if(F&&!F.boss)F.bossShift=bossTime(F.bossIdx)-BOSS_WARN-F.t});
+  ['touchstart','pointerdown'].forEach(ev=>bb.addEventListener(ev,e=>e.stopPropagation()));
+  d.append(t,b,bb);document.body.append(d);
   let n=0,work=0,worst=0,t0=performance.now();
   return{add(ms){n++;work+=ms;worst=Math.max(worst,ms)},tick(now){if(now-t0<500)return;
     const s=(now-t0)/1000;
