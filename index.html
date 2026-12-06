@@ -36,14 +36,14 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 #cv{position:absolute;inset:0;width:100%;height:100%;filter:saturate(1.12) contrast(1.05)}
 #crt{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,0) 50%,rgba(0,0,0,.26) 50%),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%);background-size:100% 3px,100% 100%}
 #crt.off{display:none}
-#pauseBtn{position:absolute;top:calc(var(--s)*2px);right:calc(var(--s)*3px);width:calc(var(--s)*20px);height:calc(var(--s)*18px);border:2px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(10,6,24,.55);color:#fff;font:700 calc(var(--s)*8px) 'Silkscreen',monospace;padding:0;cursor:pointer;display:none}
+#pauseBtn{position:absolute;top:calc(env(safe-area-inset-top) + var(--s)*2px);right:calc(var(--s)*3px);width:calc(var(--s)*20px);height:calc(var(--s)*18px);border:2px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(10,6,24,.55);color:#fff;font:700 calc(var(--s)*8px) 'Silkscreen',monospace;padding:0;cursor:pointer;display:none}
 #pauseBtn.on{display:block}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*12px);text-align:center;background:rgba(8,4,20,.6);padding:8%}
 .ov.on{display:flex}
 #title{background:linear-gradient(rgba(8,4,20,.2),rgba(8,4,20,.75));cursor:pointer}
 .logo{font-family:'Russo One',sans-serif;font-style:italic;line-height:.9;padding:.04em .22em .06em .12em;font-size:calc(var(--s)*40px);letter-spacing:-.02em;background:linear-gradient(#fff 0,#d8deff 36%,#4a5cff 49%,#ff4a8a 60%,#ffd2e6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 calc(var(--s)*3px) 0 #2a0a3a) drop-shadow(0 0 calc(var(--s)*10px) rgba(255,80,150,.55));transform:skewX(-8deg)}
 .sub{font-size:calc(var(--s)*7px);color:#b8a8e0;letter-spacing:.08em}
-.ver{position:absolute;right:calc(var(--s)*4px);bottom:calc(var(--s)*3px);font-size:calc(var(--s)*6px);color:#b8a8e0;opacity:.55}
+.ver{position:absolute;right:calc(var(--s)*4px);bottom:calc(env(safe-area-inset-bottom) + var(--s)*3px);font-size:calc(var(--s)*6px);color:#b8a8e0;opacity:.55}
 .blink{font-size:calc(var(--s)*10px);color:#ffd060;animation:bl 1s steps(2) infinite}
 @keyframes bl{50%{opacity:0}}
 .hint{font-size:calc(var(--s)*7px);line-height:1.6;color:#d8cff0;max-width:30em}
@@ -120,6 +120,9 @@ const W=270,H=480,STEP=1/120,CHARGE_T=30,PSPEED=165,FIRE_RATE=13;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let RES=1;   // px reales por unidad de juego (lo fija layout)
+// Vista: el campo de juego mide siempre W×H, pero en pantallas más alargadas la cámara muestra VT unidades extra
+// arriba y VB abajo (sólo fondo, interfaz y lo que entra o sale). VY0..VY1 = lo que se ve, en coordenadas del mundo.
+let VT=0,VB=0,VY0=0,VY1=H,SAFE_TU=0,SAFE_BU=0;
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const pick=a=>a[Math.random()*a.length|0];
 function angLerp(a,b,k){const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*Math.min(1,k)}
@@ -307,19 +310,25 @@ function makeGround(fine){
   return mips;
 }
 const GROUND=makeGround(false),GROUND_FLAT=makeGround(true);
-const HOR=-260,PB=H-HOR,S0=.55,KK=S0*PB*PB*.9,ROWS=[];
-for(let y=0;y<H;y+=2){const p=y+1-HOR,step=2*KK/(p*p);ROWS.push({y,sc:S0*PB/p,dz:KK/p,lv:clamp(Math.floor(Math.log2(step*.8)),0,3)})}
-// Vista cenital (100% desde arriba): escala constante, 2 px de pantalla por texel.
-const FLAT=[];for(let y=0;y<H;y+=2)FLAT.push({y,sc:.5,dz:(H-y)*.5,lv:0});
-const SHADE=ctx.createLinearGradient(0,0,0,H);
-SHADE.addColorStop(0,'rgba(24,10,44,.5)');SHADE.addColorStop(1,'rgba(6,3,16,.32)');
-const FOG=ctx.createLinearGradient(0,0,0,H);
-FOG.addColorStop(0,'rgba(255,90,150,.42)');FOG.addColorStop(.03,'rgba(90,30,100,.78)');FOG.addColorStop(.4,'rgba(30,14,52,.38)');FOG.addColorStop(1,'rgba(6,3,16,.3)');
+const HOR=-260,PB=H-HOR,S0=.55,KK=S0*PB*PB*.9;
+let ROWS,FLAT,SHADE,FOG;
+// Filas del suelo para toda la vista (se rehacen cuando cambia el alto visible).
+function buildRows(){
+  ROWS=[];FLAT=[];const y0=Math.floor(VY0/2)*2;
+  for(let y=y0;y<VY1;y+=2){const p=y+1-HOR,step=2*KK/(p*p);ROWS.push({y,sc:S0*PB/p,dz:KK/p,lv:clamp(Math.floor(Math.log2(step*.8)),0,3)})}
+  // Vista cenital (100% desde arriba): escala constante, 2 px de pantalla por texel.
+  for(let y=y0;y<VY1;y+=2)FLAT.push({y,sc:.5,dz:(H-y)*.5,lv:0});
+  SHADE=ctx.createLinearGradient(0,VY0,0,VY1);
+  SHADE.addColorStop(0,'rgba(24,10,44,.5)');SHADE.addColorStop(1,'rgba(6,3,16,.32)');
+  FOG=ctx.createLinearGradient(0,VY0,0,VY1);
+  FOG.addColorStop(0,'rgba(255,90,150,.42)');FOG.addColorStop(.03,'rgba(90,30,100,.78)');FOG.addColorStop(.4,'rgba(30,14,52,.38)');FOG.addColorStop(1,'rgba(6,3,16,.3)');
+}
+buildRows();
 const cam={x:128,y:0};
 function drawGround(){
   ctx.imageSmoothingEnabled=false;
   for(const r of (opts.persp?ROWS:FLAT)){const d=1<<r.lv,ts=T/d,sw=W*r.sc/d;let v=Math.floor((cam.y-r.dz)/d)%ts;if(v<0)v+=ts;let sx=((cam.x-W*r.sc/2)/d)%ts;if(sx<0)sx+=ts;ctx.drawImage((opts.persp?GROUND:GROUND_FLAT)[r.lv],sx+ts,v,sw,1,0,r.y,W,2)}
-  ctx.fillStyle=opts.persp?FOG:SHADE;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=opts.persp?FOG:SHADE;ctx.fillRect(0,VY0,W,VY1-VY0);
 }
 // Nubes: densidad suave cuantizada a 3 tonos con tramado ordenado (look 16 bits), luz desde arriba.
 const CLOUD=[0,1,2,3].map(i=>{
@@ -349,7 +358,7 @@ function updScenery(dt){
   // Paralaje lateral: en cenital tiene que ser muy sutil (≈8%), si no el suelo "arrastra" y los enemigos parecen deslizarse.
   cam.x=lerp(cam.x,128+(F?(F.p.x-W/2)*(opts.persp?.32:.04):0),Math.min(1,dt*4));
   updSpace(dt);
-  for(const c of clouds){c.y+=c.sp*dt;if(c.y>H+10){c.y=-36*c.sc-rnd(0,c.hi?400:120);c.x=rnd(-50,W-20);c.c=pick(CLOUD)}}
+  for(const c of clouds){c.y+=c.sp*dt;if(c.y>VY1+10){c.y=VY0-36*c.sc-rnd(0,c.hi?400:120);c.x=rnd(-50,W-20);c.c=pick(CLOUD)}}
 }
 
 // ================= FONDO ESPACIAL =================
@@ -431,12 +440,12 @@ function updSpace(dt){
   warp=lerp(warp,1+(F&&F.p.alive&&F.p.vy<-20?.35:0)+warpBoost,Math.min(1,dt*3));warpBoost=Math.max(0,warpBoost-dt*2.2);
   spx=lerp(spx,F?F.p.x-W/2:0,Math.min(1,dt*3));   // paralaje lateral suavizado
   const k=warp*dt;
-  SL.forEach((L,i)=>{for(const s of STARS[i]){s.y+=L.sp*k;s.tw+=dt*2;if(s.y>H+40){s.y=-rnd(0,40);s.x=rnd(0,W)}}});
-  for(const hz of hazes){hz.y+=zSpeed(Z.haze)*k;if(hz.y>H){hz.y=Math.min(...hazes.map(q=>q.y))-560-rnd(40,220);hz.x=rnd(-12,2);hz.c=pick(HAZE)}}
-  for(const nb of nebs){nb.y+=zSpeed(Z.neb)*k;if(nb.y>H){nb.y=Math.min(...nebs.map(q=>q.y))-560-rnd(80,320);nb.x=rnd(-12,2);nb.c=pick(NEB)}}
+  SL.forEach((L,i)=>{for(const s of STARS[i]){s.y+=L.sp*k;s.tw+=dt*2;if(s.y>VY1+40){s.y=VY0-rnd(0,40);s.x=rnd(0,W)}}});
+  for(const hz of hazes){hz.y+=zSpeed(Z.haze)*k;if(hz.y>VY1){hz.y=Math.min(...hazes.map(q=>q.y))-560-rnd(40,220);hz.x=rnd(-12,2);hz.c=pick(HAZE)}}
+  for(const nb of nebs){nb.y+=zSpeed(Z.neb)*k;if(nb.y>VY1){nb.y=Math.min(...nebs.map(q=>q.y))-560-rnd(80,320);nb.x=rnd(-12,2);nb.c=pick(NEB)}}
   for(const q of plas)q.y+=zSpeed(Z.plan)*k;
-  for(let i=plas.length-1;i>=0;i--)if(plas[i].y-plas[i].p.c.height/PSS/2>H)plas.splice(i,1);
-  plaT-=dt;if(plaT<=0&&plas.length<2){const P=pick(PLANETS.filter(P=>!plas.some(q=>q.p===P)));plas.push({p:P,x:rnd(10,W-10),y:-P.c.height/PSS/2-4});plaT=rnd(40,70)}
+  for(let i=plas.length-1;i>=0;i--)if(plas[i].y-plas[i].p.c.height/PSS/2>VY1)plas.splice(i,1);
+  plaT-=dt;if(plaT<=0&&plas.length<2){const P=pick(PLANETS.filter(P=>!plas.some(q=>q.p===P)));plas.push({p:P,x:rnd(10,W-10),y:VY0-P.c.height/PSS/2-4});plaT=rnd(40,70)}
 }
 function drawStars(i){
   const L=SL[i],sz=Math.max(L.sz,1/RES),len=Math.max(sz,L.sp*warp*SHUT),off=spx*L.par;
@@ -450,11 +459,11 @@ function drawStars(i){
       ctx.fillStyle=gr;ctx.fillRect(x-sz/2,s.y-len,sz,len)}}
 }
 function drawSpace(){
-  ctx.imageSmoothingEnabled=true;ctx.fillStyle=SPACE_BG;ctx.fillRect(0,0,W,H);
-  for(const hz of hazes)if(hz.y<H&&hz.y>-560)ctx.drawImage(hz.c,hz.x-spx*zPar(Z.haze),hz.y,280,560);
+  ctx.imageSmoothingEnabled=true;ctx.fillStyle=SPACE_BG;ctx.fillRect(0,VY0,W,VY1-VY0);
+  for(const hz of hazes)if(hz.y<VY1&&hz.y>VY0-560)ctx.drawImage(hz.c,hz.x-spx*zPar(Z.haze),hz.y,280,560);
   drawStars(0);
   for(const q of plas){const c=q.p.c,w=c.width/PSS;ctx.drawImage(c,q.x-spx*zPar(Z.plan)-w/2,q.y-w/2,w,w)}
-  for(const nb of nebs)if(nb.y<H&&nb.y>-560)ctx.drawImage(nb.c,nb.x-spx*zPar(Z.neb),nb.y,280,560);
+  for(const nb of nebs)if(nb.y<VY1&&nb.y>VY0-560)ctx.drawImage(nb.c,nb.x-spx*zPar(Z.neb),nb.y,280,560);
   ctx.globalCompositeOperation='lighter';
   for(let i=1;i<SL.length;i++)drawStars(i);
   ctx.globalCompositeOperation='source-over';
@@ -627,7 +636,7 @@ function director(dt){
   for(let i=F.q.length-1;i>=0;i--)if(F.q[i].at<=F.t){const f=F.q[i].fn;F.q.splice(i,1);f()}
   F.next-=dt;
   if(F.next<=0){
-    if(F.en.length<8+D*5){
+    if(F.en.filter(e=>e.y<H+30).length<8+D*5){   // los que ya salieron del campo no cuentan
       const ok=PATTERNS.filter(p=>D>=p.min&&(!p.cd||F.t-F.lastHeavy>p.cd));
       let r=Math.random()*ok.reduce((s,p)=>s+p.w,0);for(const p of ok){r-=p.w;if(r<=0){p.fn(D);break}}
     }
@@ -674,7 +683,7 @@ function updEnemy(e,dt){
     if(e.back){e.bt2+=dt;
       if(e.willShoot&&p.alive&&Math.abs(d)<.3&&e.bt2>.4){e.tw=(e.tw||0)+dt;e.tele=true;
         if(e.tw>=.35){e.willShoot=false;e.tele=false;if(e.type==='gunner'){e.burst=2;e.bt=0}else{const a=e.ang;eShot(e.x+Math.cos(a)*6,e.y+Math.sin(a)*6,Math.cos(a)*115,Math.sin(a)*115)}}}}}
-  if(e.y>H+30||e.y<-220||e.x<-50||e.x>W+50||(e.prog&&e.age>1&&e.y<-30))e.gone=true;
+  if(e.y>VY1+30||e.y<-220||e.x<-50||e.x>W+50||(e.prog&&e.age>1&&e.y<-30))e.gone=true;
 }
 function hitEnemy(e,x,y,dmg){
   e.hp-=dmg;e.flash=.06;e.y-=1.2;
@@ -722,7 +731,7 @@ function updItems(dt){
   for(const it of F.items){it.t+=dt;it.x=it.x0+it.amp*Math.sin(it.t*1.15+it.ph);it.y+=it.vy*dt;
     // Movimiento en S (como los básicos que serpentean, pero más lento); nunca llega a 24 u del borde.
     if(p.alive&&p.enter<=0&&Math.hypot(it.x-p.x,it.y-p.y)<12)pickup(it);
-    if(it.y>H+14)it.gone=true}
+    if(it.y>VY1+14)it.gone=true}
   F.items=F.items.filter(it=>!it.gone);
 }
 function pickup(it){
@@ -780,19 +789,19 @@ function update(dt){
   F.t+=dt;F.diff=1+F.t/55;
   director(dt);updPlayer(dt);
   const p=F.p;
-  for(const b of F.pb){b.y-=600*dt;
+  for(const b of F.pb){b.y-=600*dt;if(b.y+600*dt<=-12)continue;   // fuera del alcance de siempre: sólo se ve
     for(const e of F.en){if(e.dead||e.gone)continue;if(Math.abs(b.x-e.x)<e.r+1.5&&Math.abs(b.y-e.y)<e.r+5){b.dead=true;hitEnemy(e,b.x,b.y,1);break}}}
-  F.pb=F.pb.filter(b=>!b.dead&&b.y>-12);
+  F.pb=F.pb.filter(b=>!b.dead&&b.y>VY0-12);
   for(const e of F.en){if(e.dead)continue;updEnemy(e,dt);
     if(p.alive&&p.inv<=0&&!e.gone&&Math.hypot(e.x-p.x,e.y-p.y)<e.r*.7+2.5){hurt();e.hp-=6;e.flash=.06;if(e.hp<=0)kill(e)}}
   if(F.bomb){const b=F.bomb;b.t+=dt;b.r=(1-Math.pow(1-Math.min(1,b.t/.75),3))*620;
-    for(const e of F.en)if(!e.dead&&!e.gone&&Math.hypot(e.x-b.x,e.y-b.y)<b.r+e.r){e.hp=0;kill(e,true)}
-    for(const q of F.eb)if(Math.hypot(q.x-b.x,q.y-b.y)<b.r){q.dead=true;F.score+=10;sfx('sparkle');P({k:'spark',x:q.x,y:q.y,vx:rnd(-40,40),vy:rnd(-60,0),life:.3,max:.3,c:'#ffb0e8'})}
+    for(const e of F.en)if(!e.dead&&!e.gone&&Math.hypot(e.x-b.x,e.y-b.y)<b.r+e.r){if(e.y>H+30){e.gone=true;continue}e.hp=0;kill(e,true)}
+    for(const q of F.eb)if(Math.hypot(q.x-b.x,q.y-b.y)<b.r){q.dead=true;if(q.y>H+8||q.y<-8)continue;F.score+=10;sfx('sparkle');P({k:'spark',x:q.x,y:q.y,vx:rnd(-40,40),vy:rnd(-60,0),life:.3,max:.3,c:'#ffb0e8'})}
     if(b.t>.75)F.bomb=null}
   F.en=F.en.filter(e=>!e.dead&&!e.gone);
   for(const q of F.eb){q.x+=q.vx*dt;q.y+=q.vy*dt;q.t+=dt;
     if(p.alive&&p.inv<=0&&(q.x-p.x)**2+(q.y-p.y-1)**2<4.2*4.2)hurt();
-    if(q.y>H+8||q.y<-8||q.x<-8||q.x>W+8)q.dead=true}
+    if(q.y>VY1+8||q.y<VY0-8||q.x<-8||q.x>W+8)q.dead=true}
   F.eb=F.eb.filter(q=>!q.dead);
   for(const q of F.pt){if(q.delay>0){q.delay-=dt;continue}q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
     if(q.k==='fire'||q.k==='spark'){q.vx*=1-dt*3;q.vy*=1-dt*3}else if(q.k==='deb'){q.vx*=1-dt*1.5;q.vy*=1-dt*1.5}
@@ -814,7 +823,7 @@ function flame(x,y0,fl){
 const fireCol=f=>f<.12?'#ffffff':f<.3?'#fff0a0':f<.5?'#ffb040':f<.72?'#ff5a28':'#a02040';
 function txt(s,x,y,c,al){ctx.textAlign=al||'left';ctx.textBaseline='top';ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillText(s,x+1,y+1);ctx.fillStyle=c;ctx.fillText(s,x,y)}
 function render(){
-  ctx.setTransform(RES,0,0,RES,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#07050f';ctx.fillRect(0,0,W,H);
+  ctx.setTransform(RES,0,0,RES,0,VT*RES);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#07050f';ctx.fillRect(0,VY0,W,VY1-VY0);
   ctx.save();
   const sk=opts.shake?shakeT*shakeT*7:0;if(sk>.3)ctx.translate(Math.round(rnd(-sk,sk)),Math.round(rnd(-sk,sk)));
   if(opts.bg==='space')drawSpace();else{drawGround();drawClouds(false)}
@@ -855,25 +864,27 @@ function render(){
       else if(q.k==='flash'){ctx.fillStyle='#fff';disc(q.x,q.y,q.r*(1-f*.5))}
       else if(q.k==='ring'){ctx.strokeStyle=`rgba(255,220,170,${1-f})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.stroke()}}
     if(F.bomb){const b=F.bomb,a=1-b.t/.75;ctx.lineWidth=8;ctx.strokeStyle=`rgba(255,90,190,${.8*a})`;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();
-      ctx.lineWidth=2;ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(b.x,b.y,Math.max(0,b.r-7),0,TAU);ctx.stroke();ctx.fillStyle=`rgba(255,60,170,${.12*a})`;ctx.fillRect(0,0,W,H)}
+      ctx.lineWidth=2;ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(b.x,b.y,Math.max(0,b.r-7),0,TAU);ctx.stroke();ctx.fillStyle=`rgba(255,60,170,${.12*a})`;ctx.fillRect(0,VY0,W,VY1-VY0)}
     ctx.globalCompositeOperation='source-over';
     ctx.font='8px Silkscreen, monospace';
     for(const o of F.pops){ctx.globalAlpha=Math.min(1,o.life*3);txt(o.txt,Math.round(o.x),Math.round(o.y),o.c,'center')}ctx.globalAlpha=1;
   }
   if(opts.bg!=='space')drawClouds(true);
   ctx.restore();
-  if(flashA>0){ctx.globalAlpha=Math.min(1,flashA);ctx.fillStyle=flashC;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+  if(flashA>0){ctx.globalAlpha=Math.min(1,flashA);ctx.fillStyle=flashC;ctx.fillRect(0,VY0,W,VY1-VY0);ctx.globalAlpha=1}
   if(F&&state!=='title')hud();
 }
 function hud(){
   ctx.font='8px Silkscreen, monospace';const bl=Math.floor(performance.now()/120)%2;
-  ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,0,W,23);
+  const hy=-VT+SAFE_TU;ctx.save();ctx.translate(0,hy);
+  ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,-SAFE_TU-1,W,23+SAFE_TU+1);
   txt('1P',5,3,'#ff4a5a');txt(String(F.score).padStart(7,'0'),20,3,'#fff');
   txt('HI '+String(Math.max(best,F.score)).padStart(7,'0'),5,13,'#9a90c0');
   txt('RIVAL +'+F.sent,96,13,'#ff7a8a');
   if(F.power>=2)txt('x2',W-40,13,'#7dffc8');
   const lw=11*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;for(let i=0;i<F.lives;i++)ctx.drawImage(SHIP.M.n,W-40-i*13,4,lw,11);
-  const y=H-13;ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,y-3,W,16);
+  ctx.restore();
+  const y=H+VB-SAFE_BU-13;ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,y-3,W,16+SAFE_BU+1);
   txt('BOMBA',5,y,F.ready?(bl?'#fff':'#ffd060'):'#c8b8e8');
   const bx=44,bw=132,n=12,sw=bw/n;
   for(let i=0;i<n;i++){const x=Math.round(bx+i*sw),f=clamp(F.charge*n-i,0,1);
@@ -884,18 +895,20 @@ function hud(){
 
 // ================= INTERFAZ, ESTADOS Y LAYOUT =================
 function layout(){
-  const r=$('safe').getBoundingClientRect(),vw=r.width,vh=r.height,st=$('stage');
-  const ctlH=touch?clamp(vh*.25,170,240):0;
-  let s=Math.min(vw/W,(vh-ctlH)/H),over=false;
-  if(touch&&s*W<vw*.8){s=Math.min(vw/W,vh/H);over=true}
-  if(!touch)s=Math.min(vw/W,vh/H);
-  const cw=Math.round(W*s),ch=Math.round(H*s),left=r.left+(vw-cw)/2,top=r.top+(touch&&!over?Math.max(0,(vh-ctlH-ch)/2):(vh-ch)/2);
-  Object.assign(st.style,{left:left+'px',top:top+'px',width:cw+'px',height:ch+'px'});st.style.setProperty('--s',s);
+  const r=$('safe').getBoundingClientRect(),vw=r.width,vh=r.height,st=$('stage'),FW=innerWidth,FH=innerHeight;
+  // El campo entra entero en la zona segura; la vista se estira a todo el alto de la pantalla (también detrás de la hora).
+  const s=Math.min(vw/W,vh/H),cw=Math.round(W*s),left=(FW-cw)/2;
+  SAFE_TU=r.top/s;SAFE_BU=(FH-r.bottom)/s;
+  const extra=Math.max(0,FH/s-H),nT=SAFE_TU+23,nB=SAFE_BU+16;   // lo que piden el marcador y la barra de bomba
+  VT=extra>=nT+nB?nT:extra*nT/(nT+nB);VB=extra-VT;VY0=-VT;VY1=H+VB;
+  Object.assign(st.style,{left:left+'px',top:'0px',width:cw+'px',height:FH+'px'});st.style.setProperty('--s',s);
   // Resolución interna real: el mundo sigue midiendo 270×480, pero se dibuja a RES px por unidad.
-  const res=clamp(Math.ceil(s*(window.devicePixelRatio||1)),1,3);
-  if(res!==RES){RES=res;cv.width=W*RES;cv.height=H*RES}
+  RES=clamp(Math.ceil(s*(window.devicePixelRatio||1)),1,3);
+  const ch=Math.round((H+VT+VB)*RES);if(cv.width!==W*RES||cv.height!==ch){cv.width=W*RES;cv.height=ch}
+  buildRows();
   $('crt').style.backgroundSize=`100% ${Math.max(3,Math.round(s*2))}px,100% 100%`;
-  const zt=over?r.bottom-ctlH:top+ch,zc=(zt+r.bottom)/2;
+  // Mandos: en la franja de abajo; si no alcanza, suben sobre el borde inferior del campo.
+  const ctlH=clamp(vh*.25,170,240),zb=(VT+H+VB-SAFE_BU-16)*s,zt=Math.min((VT+H)*s,zb-ctlH),zc=(zt+zb)/2;
   const fs=clamp(vw*.25,84,112),bs=fs*.78;bR=bs/2;
   fpos={x:r.right-14-bs*.62-fs/2,y:zc+fs*.14};
   bpos={x:r.right-6-bs/2,y:Math.max(zt+bs*.3,fpos.y-fs*.78)};
@@ -933,7 +946,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>700)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v0.7';$('tVer').textContent=VERSION;
+const VERSION='v0.8';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
