@@ -20,6 +20,7 @@ Shooter vertical arcade, competitivo a pantalla dividida: todo lo que matás se 
 | Disparo | Arranca simple. La caja "P" da doble disparo; si ya lo tenés, da 500 puntos. Al perder una vida volvés a simple. |
 | Cajas de mejora | Caen lento haciendo una S (como los básicos que serpentean), sin llegar a los bordes. Salen en horarios FIJOS (18 s, 63 s, 108 s… cada 45 s), iguales para ambos jugadores en versus; sólo el punto de entrada y el sentido de la S son al azar. |
 | Enemigos | Básico (1 golpe), Tirador (frena pero no del todo, ráfagas apuntadas), Tanque (aguanta, abanico), Kamikaze (apunta y se lanza). |
+| Formaciones | Básicos: fila ondulante, columna que serpentea, V. Con recorrido (giran según el rumbo): arco lateral, pinza desde los dos costados, rizo, vuelta en U, escalera en diagonal y muro con un hueco (sólo con dificultad alta). Nada entra por abajo ni por detrás. |
 | Modo | Oleadas infinitas con dificultad creciente y puntaje. |
 | Audio | Efectos y música sintetizados (FM estilo 16 bits). Vibración en el celular. |
 
