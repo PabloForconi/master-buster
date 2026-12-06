@@ -610,7 +610,7 @@ const PATTERNS=[
   {w:3,min:1,fn:D=>{const n=4+Math.min(3,D-1|0),vy=50+D*8;for(let i=0;i<n;i++)spawn('drone',W*(i+1)/(n+1),-12,{vy,amp:9,w:2.2,ph:i*.8})}},
   {w:3,min:1,fn:D=>{const x=rnd(70,W-70),n=6+Math.min(4,D|0);for(let i=0;i<n;i++)later(i*.2,()=>spawn('drone',x,-12,{vy:68+D*6,amp:50,w:2.4}))}},
   {w:2,min:1.15,fn:D=>{const cx=rnd(70,W-70);[0,-1,1,-2,2].forEach(o=>spawn('drone',cx+o*20,-12-Math.abs(o)*14,{vy:62+D*6}))}},
-  {w:2.5,min:1.25,fn:D=>{const n=D>2.3?2:1;for(let i=0;i<n;i++)spawn('gunner',n===1?rnd(50,W-50):W*(.3+.4*i),-14,{vy:170})}},
+  {w:2.5,min:1.1,fn:D=>{const n=D>1.8?2:1;for(let i=0;i<n;i++)spawn('gunner',n===1?rnd(50,W-50):W*(.3+.4*i),-14,{vy:170})}},
   {w:2,min:1.5,fn:D=>{const n=D>2.5?4:3;for(let i=0;i<n;i++)later(i*.35,()=>spawn('diver',rnd(30,W-30),-12,{ty:rnd(50,150),vy:0}))}},
   {w:1.4,min:1.9,cd:14,fn:D=>{F.lastHeavy=F.t;spawn('heavy',rnd(70,W-70),-22,{vy:22});spawn('drone',40,-30,{vy:60,amp:20});spawn('drone',W-40,-30,{vy:60,amp:20,ph:Math.PI})}},
   // Formaciones clásicas con recorrido (básicos que siguen un camino; m=-1 las espeja).
@@ -654,7 +654,8 @@ function updEnemy(e,dt){
       const s=e.prog[e.pi];if(s){e.pt+=dt;e.ang+=s[1]*dt;if(s[2]!=null)e.sp=lerp(e.sp,s[2]*e.k,Math.min(1,dt*4));if(e.pt>=s[0]){e.pi++;e.pt=0}}
       e.x+=Math.cos(e.ang)*e.sp*dt;e.y+=Math.sin(e.ang)*e.sp*dt}
     else{e.y+=e.vy*dt;e.x=e.x0+e.amp*Math.sin(e.age*e.w+e.ph)}
-    if(D>2.2&&inShot&&!e.back){e.cool-=dt;if(e.cool<=0){e.cool=rnd(3,6)/(D*.5);if(Math.random()<.5){const a=aimAng(e);eShot(e.x,e.y+4,Math.cos(a)*105,Math.sin(a)*105)}}}
+    if(D>1.3&&inShot&&!e.back){e.cool-=dt;   // los básicos disparan desde los ~17 s (antes ~66 s)
+      if(e.cool<=0){e.cool=rnd(3,6)/(D*.5);if(Math.random()<.5){const a=aimAng(e);eShot(e.x,e.y+4,Math.cos(a)*105,Math.sin(a)*105)}}}
   }else if(e.type==='gunner'){
     if(e.y>50)e.vy=Math.max(16,e.vy-230*dt);   // frena fuerte pero nunca se detiene
     e.y+=e.vy*dt;e.x+=clamp(p.x-e.x,-1,1)*12*dt;
@@ -877,14 +878,14 @@ function render(){
 function hud(){
   ctx.font='8px Silkscreen, monospace';const bl=Math.floor(performance.now()/120)%2;
   const hy=-VT+SAFE_TU;ctx.save();ctx.translate(0,hy);
-  ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,-SAFE_TU-1,W,23+SAFE_TU+1);
+  ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,0,W,23);
   txt('1P',5,3,'#ff4a5a');txt(String(F.score).padStart(7,'0'),20,3,'#fff');
   txt('HI '+String(Math.max(best,F.score)).padStart(7,'0'),5,13,'#9a90c0');
   txt('RIVAL +'+F.sent,96,13,'#ff7a8a');
   if(F.power>=2)txt('x2',W-40,13,'#7dffc8');
   const lw=11*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;for(let i=0;i<F.lives;i++)ctx.drawImage(SHIP.M.n,W-40-i*13,4,lw,11);
   ctx.restore();
-  const y=H+VB-SAFE_BU-13;ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,y-3,W,16+SAFE_BU+1);
+  const y=H+VB-SAFE_BU-13;ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,y-3,W,16);
   txt('BOMBA',5,y,F.ready?(bl?'#fff':'#ffd060'):'#c8b8e8');
   const bx=44,bw=132,n=12,sw=bw/n;
   for(let i=0;i<n;i++){const x=Math.round(bx+i*sw),f=clamp(F.charge*n-i,0,1);
@@ -895,7 +896,12 @@ function hud(){
 
 // ================= INTERFAZ, ESTADOS Y LAYOUT =================
 function layout(){
-  const r=$('safe').getBoundingClientRect(),vw=r.width,vh=r.height,st=$('stage'),FW=innerWidth,FH=innerHeight;
+  // Alto real de la pantalla. En el iPhone, instalado en el inicio con la barra de estado transparente, innerHeight
+  // viene corto (le resta la barra de estado) y abajo quedaba una franja negra: ahí se usa el alto de la pantalla.
+  const FW=innerWidth,FH=navigator.standalone&&FW<screen.width+1&&screen.height>innerHeight?screen.height:innerHeight;
+  // Zona segura (muesca, hora, barrita de abajo) medida sobre ese alto.
+  const cs=getComputedStyle($('safe')),sT=parseFloat(cs.top)||0,sB=parseFloat(cs.bottom)||0,sL=parseFloat(cs.left)||0,sR=parseFloat(cs.right)||0;
+  const r={top:sT,bottom:FH-sB,left:sL,right:FW-sR,width:FW-sL-sR,height:FH-sT-sB},vw=r.width,vh=r.height,st=$('stage');
   // El campo entra entero en la zona segura; la vista se estira a todo el alto de la pantalla (también detrás de la hora).
   const s=Math.min(vw/W,vh/H),cw=Math.round(W*s),left=(FW-cw)/2;
   SAFE_TU=r.top/s;SAFE_BU=(FH-r.bottom)/s;
@@ -946,7 +952,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>700)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v0.8';$('tVer').textContent=VERSION;
+const VERSION='v0.9';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
