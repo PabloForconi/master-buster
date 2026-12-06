@@ -42,7 +42,9 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*12px);text-align:center;background:rgba(8,4,20,.6);padding:8%}
 .ov.on{display:flex}
 #title{background:linear-gradient(rgba(8,4,20,.2),rgba(8,4,20,.75));cursor:pointer}
-.logo{font-family:'Russo One',sans-serif;font-style:italic;line-height:.9;padding:.04em .22em .06em .12em;font-size:calc(var(--s)*40px);letter-spacing:-.02em;background:linear-gradient(#fff 0,#d8deff 36%,#4a5cff 49%,#ff4a8a 60%,#ffd2e6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 calc(var(--s)*3px) 0 #2a0a3a) drop-shadow(0 0 calc(var(--s)*10px) rgba(255,80,150,.55));transform:skewX(-8deg)}
+/* El logo y el subtítulo van más arriba sin mover el resto de los textos. */
+#title>.logo,#title>.sub:nth-child(2){position:relative;top:calc(var(--s)*-62px)}
+.logo{display:block;width:calc(var(--s)*190px);height:auto;margin-bottom:calc(var(--s)*-4px);pointer-events:none}   /* img/logo.png (arte/logo.png recortado a 1000 px) */
 .sub{font-size:calc(var(--s)*7px);color:#b8a8e0;letter-spacing:.08em}
 .ver{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*3px);font-size:calc(var(--s)*6px);color:#b8a8e0;opacity:.55;padding:calc(var(--s)*6px);margin:calc(var(--s)*-6px);cursor:pointer}
 .blink{font-size:calc(var(--s)*10px);color:#ffd060;animation:bl .7s steps(1,end) infinite}
@@ -100,7 +102,7 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
   <div id="crt"></div>
   <button id="pauseBtn" aria-label="Pausa">II</button>
   <div id="title" class="ov on">
-    <div class="logo">MASTER<br>BUSTER</div>
+    <img class="logo" src="img/logo.png" alt="MASTER BUSTER">
     <div class="sub">PROTOTIPO · 1 JUGADOR</div>
     <div class="hint" id="hint"></div>
     <div class="blink" id="tStart">TOCÁ PARA EMPEZAR</div>
@@ -153,8 +155,8 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 const opts=Object.assign({music:true,sfx:true,vib:true,crt:true,hitbox:true,shake:true,persp:false,skin:'j1'},load('mb_opts',{}));
 const BGS={space:'ESPACIO',flat:'CIUDAD',['3d']:'CIUDAD 3D'};if(!BGS[opts.bg])opts.bg='space';opts.persp=opts.bg==='3d';
 delete opts.vec;
-const SKINS={j1:'J1 ROSA',j2:'J2 CELESTE',art:'ARTE',vec:'VECTOR',pix:'PIXEL'};if(!SKINS[opts.skin])opts.skin='j1';
-if(opts.skinV!==2){opts.skin='j1';opts.skinV=2}   // al llegar las naves J1/J2, arrancar con la nueva
+const SKINS={j3:'ROSA 360',j1:'J1 ROSA',j2:'J2 CELESTE',art:'ARTE',vec:'VECTOR',pix:'PIXEL'};if(!SKINS[opts.skin])opts.skin='j1';
+if(opts.skinV!==3){opts.skin='j3';opts.skinV=3}   // al llegar una nave nueva, arrancar con ella (una sola vez)
 const smooth=()=>opts.skin!=='pix';
 let best=load('mb_best',0);
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -278,6 +280,7 @@ let SHIP,SPR,EB;
 let ARTSET=null;
 const ART_FILES={drone:'basico',diver:'kamikaze',gunner:'tirador',heavy:'tanque'};
 for(let i=0;i<7;i++){ART_FILES['ship'+i]='nave_'+i;ART_FILES['j1_'+i]='j1_'+i;ART_FILES['j2_'+i]='j2_'+i}
+for(let i=0;i<8;i++)ART_FILES['j3_'+i]='j3_'+i;
 const ART_W={ship:22,drone:18,diver:15,gunner:20,heavy:34};
 // 7 cuadros de giro sobre el eje (45°,30°,15° izq · centro · 15°,30°,45° der).
 // Toberas medidas en cada cuadro: dx/dy en fracciones del ancho de celda, desde el centro.
@@ -285,15 +288,23 @@ const ROLL=[{dx:[-.1774,.0494],dy:.6532},{dx:[-.2075,.0935],dy:.6383},{dx:[-.194
 // Naves del jugador 1 (rosa) y 2 (celeste): img/j1_*.png, img/j2_*.png, cortadas con tools/slicenaves.mjs (que imprime esta tabla).
 const ROLLS={ship:ROLL,
   j1:[{dx:[-0.2045,-0.011],dy:0.5564},{dx:[-0.2121,0.0495],dy:0.5564},{dx:[-0.1394,0.1558],dy:0.5564},{dx:[-0.1416,0.1615],dy:0.5564},{dx:[-0.099,0.1755],dy:0.5564},{dx:[-0.014,0.2195],dy:0.5564},{dx:[-0.0151,0.1732],dy:0.5527}],
-  j2:[{dx:[-0.2062,-0.0145],dy:0.5509},{dx:[-0.2145,0.0535],dy:0.5545},{dx:[-0.1382,0.1582],dy:0.5545},{dx:[-0.1455,0.1652],dy:0.5545},{dx:[-0.0995,0.1788],dy:0.5545},{dx:[-0.0167,0.2201],dy:0.5545},{dx:[-0.0147,0.1719],dy:0.5545}]};
+  j2:[{dx:[-0.2062,-0.0145],dy:0.5509},{dx:[-0.2145,0.0535],dy:0.5545},{dx:[-0.1382,0.1582],dy:0.5545},{dx:[-0.1455,0.1652],dy:0.5545},{dx:[-0.0995,0.1788],dy:0.5545},{dx:[-0.0167,0.2201],dy:0.5545},{dx:[-0.0147,0.1719],dy:0.5545}],
+  // Giro completo en 8 cuadros (img/j3_*.png, tools/slicenaves.mjs ... j3 8 caja): 0 de frente, 1 inclinada a la derecha,
+  // 2 de canto, 3-5 panza arriba, 6 de canto, 7 inclinada a la izquierda. Ver ROLL360_*.
+  j3:[{dx:[-0.1513,0.1476],dy:0.4968},{dx:[-0.0998,0.1598],dy:0.4755},{dx:[-0.0332,0.0124],dy:0.4968},{dx:[-0.2084,0.014],dy:0.4947},{dx:[-0.1531,0.1467],dy:0.4947},{dx:[-0.0161,0.2063],dy:0.4947},{dx:[-0.0166,0.0289],dy:0.4968},{dx:[-0.1619,0.0977],dy:0.4755}]};
+// Giro de 360°: con una nave de giro completo, mantener el pad a fondo hacia un lado ROLL360_HOLD s hace un tonel
+// (una vez por cada vez que se mantiene; hay que soltar o cambiar de lado para otro).
+// Durante el tonel la nave baja hacia el fondo (se achica hasta ROLL360_SCALE) y esquiva balas y enemigos,
+// y sigue disparando; después hay que esperar ROLL360_COOL s para otro.
+const ROLL360_HOLD=.25,ROLL360_T=.7,ROLL360_COOL=1.5,ROLL360_SCALE=.82;
 let ARTSHIPS={};
 const HUE={green:null,red:'hue-rotate(-95deg)',blue:'hue-rotate(125deg)'};
 Promise.all(Object.entries(ART_FILES).map(([k,f])=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok([k,im]);im.onerror=ko;im.src='img/'+f+'.png'}))).then(list=>{
   const I=Object.fromEntries(list);
   const sw=ART_W.ship;
-  for(const [k,pre] of [['art','ship'],['j1','j1_'],['j2','j2_']]){
+  for(const [k,pre] of [['art','ship'],['j1','j1_'],['j2','j2_'],['j3','j3_']]){
     const frames=ROLLS[k==='art'?'ship':k].map((r,i)=>Object.assign(imgSprite(I[pre+i],sw),{eng:r.dx.map(v=>v*sw),engY:r.dy*sw-.6}));
-    ARTSHIPS[k]={M:frames[3],L:frames[1],R:frames[5],roll:frames}}
+    ARTSHIPS[k]=frames.length===8?{M:frames[0],L:frames[7],R:frames[1],full:frames}:{M:frames[3],L:frames[1],R:frames[5],roll:frames}}
   const set={SHIP:ARTSHIPS.art,SPR:{},EB:VEC.EB};
   for(const t of ['drone','gunner','heavy','diver']){set.SPR[t]={};for(const team in PAL)set.SPR[t][team]=imgSprite(I[t],ART_W[t],HUE[team])}
   ARTSET=set;applySet();
@@ -556,6 +567,8 @@ const SFX={
   bomb:()=>{noise({ft:'bandpass',f:250,f2:5000,dur:.32,v:.4,q:1.2});noise({f:3500,f2:50,dur:1.7,v:.65,at:.08,r:.6});tone({type:'sine',f:85,f2:22,dur:1.4,v:.85,at:.05});tone({type:'sawtooth',f:240,f2:30,dur:1,v:.16,fm:.5,fd:4,at:.05})},
   tele:()=>tone({type:'square',f:1320,dur:.05,v:.035}),
   sparkle:()=>tone({type:'sine',f:rnd(1800,2600),dur:.06,v:.05}),
+  roll:()=>noise({ft:'bandpass',f:600,f2:2600,dur:.38,v:.18,q:1.5}),
+  dodge:()=>[0,7].forEach((n,i)=>tone({type:'sine',f:mtof(88+n),dur:.09,v:.08,at:i*.05})),
   respawn:()=>[0,5,10].forEach((n,i)=>tone({type:'triangle',f:mtof(72+n),dur:.12,v:.09,at:i*.05})),
   start:()=>[0,7,12,19].forEach((n,i)=>tone({type:'square',f:mtof(64+n),dur:.13,v:.08,at:i*.07,fm:1,fd:1.5})),
   power:()=>[0,4,7,12,16].forEach((n,i)=>tone({type:'square',f:mtof(72+n),dur:.1,v:.08,at:i*.045,fm:2,fd:.8})),
@@ -591,7 +604,7 @@ function playStep(s,t){
 let F=null,state='title',hitT=0,slowT=0,tscale=1,shakeT=0,flashA=0,flashC='#fff',acc=0,overAt=0;
 function newField(){
   return {t:0,diff:1,score:0,lives:3,sent:0,outbox:[],charge:0,ready:false,firing:false,
-    p:{x:W/2,y:H+24,vx:0,vy:0,bank:0,alive:true,inv:2.6,respawn:0,enter:.8,recoil:0,fireT:0,muzzle:0},
+    p:{x:W/2,y:H+24,vx:0,vy:0,bank:0,holdT:0,holdDir:0,rolled:false,rollT:0,rollDir:0,rollCD:0,dodged:false,alive:true,inv:2.6,respawn:0,enter:.8,recoil:0,fireT:0,muzzle:0},
     en:[],pb:[],eb:[],pt:[],pops:[],bomb:null,next:2.2,q:[],lastHeavy:-99,overT:0,
     power:1,items:[],itemIdx:0};
 }
@@ -821,8 +834,13 @@ function hurt(){
   F.eb=[];addShake(1);hitstop(.14);slow(.18,1.1);flash(.45,'#ff3048');buzz([90,50,180]);sfx('phit');
   if(F.lives<=0)F.overT=2;else p.respawn=1.3;
 }
+// Al terminar un tonel en el que esquivó algo: chispas y un sonido corto.
+function dodgeFx(p){sfx('dodge');buzz(15);for(let i=0;i<10;i++){const a=i/10*TAU;P({k:'spark',x:p.x,y:p.y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.3,max:.3,c:'#9ff0ff'})}
+  F.pops.push({x:p.x,y:p.y-18,txt:'¡ESQUIVA!',c:'#9ff0ff',life:.8})}
 function updPlayer(dt){
   const p=F.p;
+  p.rollCD=Math.max(0,p.rollCD-dt);
+  if(p.rollT>0){p.rollT=Math.max(0,p.rollT-dt);if(p.rollT===0&&p.dodged&&p.alive){p.dodged=false;dodgeFx(p)}}
   p.inv=Math.max(0,p.inv-dt);p.recoil=Math.max(0,p.recoil-dt*14);p.muzzle=Math.max(0,p.muzzle-dt);p.fireT=Math.max(0,p.fireT-dt);
   F.firing=false;
   if(!p.alive){if(F.lives>0){p.respawn-=dt;if(p.respawn<=0){p.alive=true;p.x=W/2;p.y=H+24;p.vx=p.vy=0;p.enter=.7;p.inv=2.8;sfx('respawn')}}}
@@ -831,6 +849,9 @@ function updPlayer(dt){
     const k=Math.min(1,dt*24);p.vx+=(inp.x*PSPEED-p.vx)*k;p.vy+=(inp.y*PSPEED-p.vy)*k;
     p.x=clamp(p.x+p.vx*dt,9,W-9);p.y=clamp(p.y+p.vy*dt,30,H-26);
     p.bank=lerp(p.bank,clamp(p.vx/PSPEED,-1,1),Math.min(1,dt*12));
+    const hx=inp.x>.8?1:inp.x<-.8?-1:0;
+    if(hx&&hx===p.holdDir)p.holdT+=dt;else{p.holdDir=hx;p.holdT=0;p.rolled=false}
+    if(SHIP.full&&hx&&!p.rolled&&p.rollCD<=0&&p.holdT>=ROLL360_HOLD){p.rolled=true;p.rollT=ROLL360_T;p.rollDir=hx;p.rollCD=ROLL360_T+ROLL360_COOL;p.dodged=false;sfx('roll')}
     if(inp.fire){F.firing=true;if(p.fireT<=0){p.fireT=1/FIRE_RATE;if(F.power>=2)F.pb.push({x:p.x-4,y:p.y-8},{x:p.x+4,y:p.y-8});else F.pb.push({x:p.x,y:p.y-14});p.recoil=1;p.muzzle=.045;sfx('shot')}}
   }
   if(!F.firing&&F.charge<1){F.charge=Math.min(1,F.charge+dt/CHARGE_T);if(F.charge>=1)bombReady()}
@@ -847,14 +868,14 @@ function update(dt){
     for(const e of F.en){if(e.dead||e.gone)continue;if(Math.abs(b.x-e.x)<e.r+1.5&&Math.abs(b.y-e.y)<e.r+5){b.dead=true;hitEnemy(e,b.x,b.y,1);break}}}
   F.pb=F.pb.filter(b=>!b.dead&&b.y>VY0-12);
   for(const e of F.en){if(e.dead)continue;updEnemy(e,dt);
-    if(p.alive&&p.inv<=0&&!e.gone&&Math.hypot(e.x-p.x,e.y-p.y)<e.r*.7+2.5){hurt();e.hp-=6;e.flash=.06;if(e.hp<=0)kill(e)}}
+    if(p.alive&&p.inv<=0&&!e.gone&&Math.hypot(e.x-p.x,e.y-p.y)<e.r*.7+2.5){if(p.rollT>0)p.dodged=true;else{hurt();e.hp-=6;e.flash=.06;if(e.hp<=0)kill(e)}}}
   if(F.bomb){const b=F.bomb;b.t+=dt;b.r=(1-Math.pow(1-Math.min(1,b.t/.75),3))*620;
     for(const e of F.en)if(!e.dead&&!e.gone&&Math.hypot(e.x-b.x,e.y-b.y)<b.r+e.r){if(e.y>H+30){e.gone=true;continue}e.hp=0;kill(e,true)}
     for(const q of F.eb)if(Math.hypot(q.x-b.x,q.y-b.y)<b.r){q.dead=true;if(q.y>H+8||q.y<-8)continue;F.score+=10;sfx('sparkle');P({k:'spark',x:q.x,y:q.y,vx:rnd(-40,40),vy:rnd(-60,0),life:.3,max:.3,c:'#ffb0e8'})}
     if(b.t>.75)F.bomb=null}
   F.en=F.en.filter(e=>!e.dead&&!e.gone);
   for(const q of F.eb){q.x+=q.vx*dt;q.y+=q.vy*dt;q.t+=dt;
-    if(p.alive&&p.inv<=0&&(q.x-p.x)**2+(q.y-p.y-1)**2<4.2*4.2)hurt();
+    if(p.alive&&p.inv<=0&&(q.x-p.x)**2+(q.y-p.y-1)**2<4.2*4.2){if(p.rollT>0)p.dodged=true;else hurt()}
     if(q.y>VY1+8||q.y<VY0-8||q.x<-8||q.x>W+8)q.dead=true}
   F.eb=F.eb.filter(q=>!q.dead);
   for(const q of F.pt){if(q.delay>0){q.delay-=dt;continue}q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
@@ -876,6 +897,29 @@ function flame(x,y0,fl){
   else{ctx.fillStyle='#ff5a20';ctx.fillRect(Math.round(x-2),Math.round(y0),4,Math.round(fl*.6));ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x-1),Math.round(y0),2,Math.round(fl));ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-1),Math.round(y0),2,2)}}
 const fireCol=f=>f<.12?'#ffffff':f<.3?'#fff0a0':f<.5?'#ffb040':f<.72?'#ff5a28':'#a02040';
 function txt(s,x,y,c,al){ctx.textAlign=al||'left';ctx.textBaseline='top';ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillText(s,x+1,y+1);ctx.fillStyle=c;ctx.fillText(s,x,y)}
+function drawPlayer(p,ft){
+  // Tonel: la nave baja hacia el fondo y vuelve (d de 0 a 1 y a 0), con dos copias fantasma detrás.
+  const u=p.rollT>0?1-p.rollT/ROLL360_T:0,d=Math.sin(Math.PI*u),k=1-(1-ROLL360_SCALE)*d;
+  if(d>0){ctx.save();ctx.translate(p.x,p.y);ctx.scale(k,k);ctx.translate(-p.x,-p.y)}
+  const a0=p.inv>0&&Math.floor(ft*18)%2?.35:1;   // en el tonel no se oscurece (probado y sacado)
+  ctx.globalAlpha=a0;
+  // Giro completo: durante el tonel recorre los cuadros 2..7,0 (derecha) o 6..0 (izquierda); si no, de frente o inclinada.
+  const fr=SHIP.full?(p.rollT>0?SHIP.full[(p.rollDir>0?2+Math.floor((1-p.rollT/ROLL360_T)*7):14-Math.floor((1-p.rollT/ROLL360_T)*7))%8]:p.bank<-.35?SHIP.L:p.bank>.35?SHIP.R:SHIP.M)
+    :SHIP.roll?SHIP.roll[clamp(Math.round(p.bank*3)+3,0,6)]:p.bank<-.35?SHIP.L:p.bank>.35?SHIP.R:SHIP.M;
+  const fullArt=SHIP.roll||SHIP.full,y=p.y+p.recoil,top=Math.round(y-fr.h/2),sq=fullArt||fr===SHIP.M?1:.76,en=fullArt?fr:SHIP.M;
+  if(d>0){for(const g of [2,1]){ctx.globalAlpha=a0*.22/g;drawSpr(fr,p.x-p.vx*.03*g/k,y+5*g*d/k)}ctx.globalAlpha=a0}
+  drawSpr(fr,p.x,y);
+  // Fuego encima de la nave, naciendo sobre el brillo de la tobera.
+  ctx.globalCompositeOperation='lighter';
+  const fl=4+Math.random()*3+(p.vy<-20?5:0)-(p.vy>20?2:0);
+  for(const dx of en.eng)flame(p.x+dx*sq,y+en.engY-(fullArt?1.6:0),fl+(fullArt?1.6:0));
+  ctx.globalCompositeOperation='source-over';
+  if(p.muzzle>0){ctx.globalCompositeOperation='lighter';for(const o of (F.power>=2?[-4,4]:[0])){ctx.fillStyle='#fff8c0';ctx.fillRect(Math.round(p.x+o)-1,top-3,2,5);ctx.fillStyle='rgba(255,110,60,.85)';ctx.fillRect(Math.round(p.x+o)-2,top-1,4,2)}ctx.globalCompositeOperation='source-over'}
+  ctx.globalAlpha=1;
+  if(F.ready){ctx.strokeStyle=`rgba(255,210,90,${.45+.3*Math.sin(ft*12)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(p.x),Math.round(y),15+Math.sin(ft*12)*1.5,0,TAU);ctx.stroke()}
+  if(opts.hitbox&&!d){ctx.fillStyle='#ff2a4a';disc(p.x,p.y+1,2.4);ctx.fillStyle='#fff';disc(p.x,p.y+1,1.2)}
+  if(d>0)ctx.restore();
+}
 function render(){
   ctx.setTransform(RES,0,0,RES,0,VT*RES);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#07050f';ctx.fillRect(0,VY0,W,VY1-VY0);
   ctx.save();
@@ -888,6 +932,7 @@ function render(){
       if(q.k==='smoke'){ctx.fillStyle=`rgba(28,18,40,${.55*(1-f)})`;disc(q.x,q.y,q.r)}
       else if(q.k==='deb'){ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),q.sz,q.sz)}}
     drawItems();
+    if(p.alive&&p.rollT>0)drawPlayer(p,ft);   // en el tonel va al fondo: enemigos y balas pasan por encima
     for(const e of F.en){const sp=SPR[e.type][e.team],wh=e.flash>0||(e.state===1&&Math.floor(ft*20)%2);
       if(e.type==='diver'||e.track||e.prog){ctx.save();ctx.translate(Math.round(e.x),Math.round(e.y));ctx.rotate(e.ang-Math.PI/2);drawSpr(sp,0,0,wh);ctx.restore()}
       else drawSpr(sp,e.x,e.y,wh);
@@ -895,21 +940,7 @@ function render(){
     ctx.globalCompositeOperation='lighter';
     for(const b of F.pb){const x=Math.round(b.x),y=Math.round(b.y);ctx.fillStyle='rgba(255,70,50,.75)';ctx.fillRect(x-2,y-6,4,12);ctx.fillStyle='#ffe8c8';ctx.fillRect(x-1,y-5,2,10)}
     ctx.globalCompositeOperation='source-over';
-    if(p.alive){
-      if(p.inv>0&&Math.floor(ft*18)%2)ctx.globalAlpha=.35;
-      const fr=SHIP.roll?SHIP.roll[clamp(Math.round(p.bank*3)+3,0,6)]:p.bank<-.35?SHIP.L:p.bank>.35?SHIP.R:SHIP.M;
-      const y=p.y+p.recoil,top=Math.round(y-fr.h/2),sq=SHIP.roll||fr===SHIP.M?1:.76,en=SHIP.roll?fr:SHIP.M;
-      drawSpr(fr,p.x,y);
-      // Fuego encima de la nave, naciendo sobre el brillo de la tobera.
-      ctx.globalCompositeOperation='lighter';
-      const fl=4+Math.random()*3+(p.vy<-20?5:0)-(p.vy>20?2:0);
-      for(const dx of en.eng)flame(p.x+dx*sq,y+en.engY-(SHIP.roll?1.6:0),fl+(SHIP.roll?1.6:0));
-      ctx.globalCompositeOperation='source-over';
-      if(p.muzzle>0){ctx.globalCompositeOperation='lighter';for(const o of (F.power>=2?[-4,4]:[0])){ctx.fillStyle='#fff8c0';ctx.fillRect(Math.round(p.x+o)-1,top-3,2,5);ctx.fillStyle='rgba(255,110,60,.85)';ctx.fillRect(Math.round(p.x+o)-2,top-1,4,2)}ctx.globalCompositeOperation='source-over'}
-      ctx.globalAlpha=1;
-      if(F.ready){ctx.strokeStyle=`rgba(255,210,90,${.45+.3*Math.sin(ft*12)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(p.x),Math.round(y),15+Math.sin(ft*12)*1.5,0,TAU);ctx.stroke()}
-      if(opts.hitbox){ctx.fillStyle='#ff2a4a';disc(p.x,p.y+1,2.4);ctx.fillStyle='#fff';disc(p.x,p.y+1,1.2)}
-    }
+    if(p.alive&&p.rollT<=0)drawPlayer(p,ft);
     for(const q of F.eb)drawSpr(EB[Math.floor((q.t+ft)*12)%2],q.x,q.y);
     ctx.globalCompositeOperation='lighter';
     for(const q of F.pt){if(q.delay>0)continue;const f=1-q.life/q.max;
@@ -1028,7 +1059,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>OVER_WAIT)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v0.29';$('tVer').textContent=VERSION;
+const VERSION='v0.40';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){

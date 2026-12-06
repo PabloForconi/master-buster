@@ -22,6 +22,7 @@ Shooter vertical arcade, competitivo a pantalla dividida: todo lo que matás se 
 | Enemigos | Básico (1 golpe), Tirador (frena pero no del todo, ráfagas apuntadas), Tanque (aguanta, abanico), Kamikaze (apunta y se lanza). |
 | Formaciones | Básicos: fila ondulante, columna que serpentea, V. Con recorrido (giran según el rumbo): arco lateral, pinza desde los dos costados, rizo, vuelta en U, escalera en diagonal y muro con un hueco (sólo con dificultad alta). Nada entra por abajo ni por detrás. |
 | Caja de vida | Una de cada tres cajas (108 s, 243 s, 378 s… cada 135 s, iguales para ambos): marco que alterna rojo y blanco (la P, amarillo y blanco; 0,12 s cada uno, sin latido), del mismo tamaño que la P, con la silueta blanca de la nave adentro. Da una vida, con tope de 5; si ya tenés 5, da 1000 puntos. |
+| Giro 360° | Con la nave de giro completo (ROSA 360, 8 cuadros): mantener el pad a fondo hacia un lado 0,25 s hace un tonel de 0,7 s. Baja un poco hacia el fondo (82 % del tamaño, dos copias fantasma), esquiva balas y enemigos y sigue disparando. Si esquivó algo: chispas y "¡ESQUIVA!". 1,5 s de espera entre giros. |
 | Modo | Oleadas infinitas con dificultad creciente y puntaje. |
 | Audio | Efectos y música sintetizados (FM estilo 16 bits). Vibración en el celular. |
 

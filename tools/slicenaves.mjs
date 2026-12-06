@@ -1,12 +1,15 @@
 // Corta una hoja con varias tiras de 7 cuadros de giro de la nave (una tira por fila, una por jugador).
 // Limpia las motas sueltas del fondo, corta entre nave y nave por los huecos, y saca todos los cuadros con el mismo
 // tamaño y el mismo centro de tira (para que la nave no salte al girar). Imprime la tabla ROLL de cada tira.
-// Uso: node tools/slicenaves.mjs <hoja.png> <carpeta> j2,j1      (nombres de las filas, de arriba abajo)
+// Uso: node tools/slicenaves.mjs <hoja.png> <carpeta> j2,j1 [cuadros] [caja]
+//   nombres de las filas de arriba abajo; cuadros por tira (7 por defecto).
+//   'caja': centra cada cuadro en su propia caja en vez de repartirlos parejo (para tiras de giro completo,
+//   donde las naves de canto son angostas y el espaciado de la hoja no es parejo).
 import fs from 'node:fs';
 import { decode, cropScale } from './slice.mjs';
 
 const [, , file, outDir, namesArg] = process.argv;
-const im = decode(file), N = 7, names = namesArg.split(',');
+const im = decode(file), N = +(process.argv[5] || 7), BOXC = process.argv[6] === 'caja', names = namesArg.split(',');
 const A = (x, y) => im.px[(y * im.w + x) * 4 + 3];
 
 // filas: bandas con alfa, separadas por huecos
@@ -39,7 +42,7 @@ rows.forEach(([ry0, ry1], ri) => {
   const box = []; for (let i = 0; i < N; i++) { let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; for (let y = 0; y < bh; y++) for (let x = cuts[i]; x < cuts[i + 1]; x++) if (mask[y * bw + x] && a[y * bw + x] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } box.push([x0, x1, y0, y1]); }
   // centros parejos (ajuste lineal de los centros de caja) y medio ancho que alcance para todas
   const cx = box.map(b => (b[0] + b[1]) / 2), mi = (N - 1) / 2, mc = cx.reduce((s, v) => s + v) / N;
-  let num = 0, den = 0; cx.forEach((v, i) => { num += (i - mi) * (v - mc); den += (i - mi) ** 2; }); const step = num / den, C = i => mc + (i - mi) * step;
+  let num = 0, den = 0; cx.forEach((v, i) => { num += (i - mi) * (v - mc); den += (i - mi) ** 2; }); const step = num / den, C = i => BOXC ? cx[i] : mc + (i - mi) * step;
   const half = Math.ceil(Math.max(...box.map((b, i) => Math.max(C(i) - b[0], b[1] - C(i))))) + 3;
   const fy0 = Math.max(0, Math.min(...box.map(b => b[2])) - 3), fy1 = Math.min(bh - 1, Math.max(...box.map(b => b[3])) + 3);
   const meta = [];
@@ -55,7 +58,7 @@ rows.forEach(([ry0, ry1], ri) => {
     // toberas: brillo amarillo-naranja en la parte de abajo, en dos grupos
     const pts = []; for (let y = Math.round(fh * .6); y < fh; y++) for (let x = 0; x < fw; x++) { const o = (y * fw + x) * 4; if (px[o + 3] > 200 && px[o] > 230 && px[o + 1] > 140 && px[o + 1] < 235 && px[o + 2] < 90) pts.push([x, y]); }
     let c = [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0]))];
-    for (let it = 0; it < 10; it++) { const g = [[], []]; for (const p of pts) g[Math.abs(p[0] - c[0]) < Math.abs(p[0] - c[1]) ? 0 : 1].push(p); c = g.map(q => q.reduce((s, p) => s + p[0], 0) / q.length); }
+    for (let it = 0; it < 10; it++) { const g = [[], []]; for (const p of pts) g[Math.abs(p[0] - c[0]) < Math.abs(p[0] - c[1]) ? 0 : 1].push(p); c = g.map((q, j) => q.length ? q.reduce((s, p) => s + p[0], 0) / q.length : c[j]); }
     const bottom = Math.max(...pts.map(p => p[1]));
     meta.push({ dx: c.map(v => +((v - fw / 2) / fw).toFixed(4)), dy: +((bottom - fh / 2) / fw).toFixed(4) });
     if (i === 0) console.log(names[ri], 'cuadro', fw + 'x' + fh, '->', r.w + 'x' + r.h);
