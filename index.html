@@ -60,7 +60,7 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 #over .oTop{align-self:end}
 /* GAME OVER sube hasta donde estaba el puntaje, y el puntaje sube con él (misma separación); lo de abajo queda donde está. */
 #over .oTop,#over>.h{position:relative;top:calc(var(--s)*-36px)}
-#over .oBot{align-self:start;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*14px)}
+#over .oBot{position:relative;top:calc(var(--s)*-36px);align-self:start;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*14px)}
 #title>:nth-child(5){margin-top:calc(var(--s)*14px);min-height:calc(var(--s)*10px)}
 #title>:nth-child(-n+2){position:relative;top:calc(var(--s)*-62px)}   /* logo y subtítulo, más arriba */
 .logo{display:block;width:calc(var(--s)*190px);height:auto;margin-bottom:calc(var(--s)*-4px);pointer-events:none}   /* img/logo.png (arte/logo.png recortado a 1000 px) */
@@ -92,10 +92,26 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 .btn:focus-visible,.tg:focus-visible{outline:2px solid #ffd060;outline-offset:2px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--s)*5px);width:100%;max-width:calc(var(--s)*200px)}
 /* Pausa: CONTINUAR destacado, opciones en grupos con título, REINICIAR e INICIO apagados abajo (INICIO pregunta antes). */
-#pause{gap:calc(var(--s)*9px)}
-.pMain{font-size:calc(var(--s)*11px);padding:.7em 2.2em;margin-bottom:calc(var(--s)*4px);box-shadow:0 3px 0 #0a0210,0 0 16px rgba(255,74,122,.45)}
+/* El título y las opciones quedan en el medio; CONTINUAR/VOLVER y REINICIAR·INICIO van abajo, a mano del pulgar:
+   CONTINUAR arriba en --lowy - 15 (lo fija layout); los botones principales de las otras pantallas van en el mismo lugar. */
+/* Todo en unidades del campo (--fy: donde empieza el campo), así queda igual en cualquier pantalla:
+   título arriba, los tres grupos repartidos parejo entre el título y CONTINUAR. */
+#pause>.h{position:absolute;left:0;right:0;top:calc(var(--fy) + var(--s)*113.6px)}
+.pMid{position:absolute;left:0;right:0;top:calc(var(--fy) + var(--s)*147px);height:calc(var(--lowy) - var(--fy) - var(--s)*147px);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+/* Pausa y Opciones: todo el bloque más arriba (--up, el doble del alto del título); el VERSUS del inicio y el INICIO del Game Over no se mueven. */
+#pause{--up:calc(var(--s)*67px)}
+#pause>.h{translate:0 calc(var(--up)*-1)}
+#pause .pMid{translate:0 calc(var(--up)*-1)}
+/* Botón principal de cada pantalla, todos en el mismo lugar y con el mismo alto que VOLVER/CONTINUAR (arriba en --lowy - 15):
+   VERSUS EN LÍNEA, VOLVER de la sala, SALIR del fin de versus e INICIO del Game Over. */
+.bigBtn{font-size:calc(var(--s)*11px);padding:.7em 1.6em;min-height:44px;white-space:nowrap}
+#tVs,#vsBack,#oExit,#oHome{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--lowy) - var(--s)*15px);bottom:auto}
+#tVs:active,#vsBack:active,#oExit:active,#oHome:active{transform:translateX(-50%) translateY(2px)}
+.pLow{position:absolute;left:0;right:0;top:calc(var(--lowy) - var(--s)*15px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*6px)}
+.pMain{font-size:calc(var(--s)*11px);padding:.7em 2.2em;box-shadow:0 3px 0 #0a0210,0 0 16px rgba(255,74,122,.45)}
+#over.vs #oHome{display:none}
 .pGrp{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*4px);width:100%;max-width:calc(var(--s)*200px)}
-.pBot{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*6px);margin-top:calc(var(--s)*8px)}
+.pBot{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*6px);margin-top:calc(var(--s)*6px)}
 .pDim{border-color:#6a5a90;background:#1a1030;color:#c8b8e8;font-size:calc(var(--s)*8px);min-height:40px;padding:.5em 1em}
 /* La pregunta de INICIO ocupa siempre su lugar (invisible) para que al aparecer no se mueva nada. */
 #pRowAsk{display:none}
@@ -130,7 +146,10 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 #bomb.on{transform:scale(1);animation:pu .6s infinite alternate}
 @keyframes pu{to{border-color:rgba(255,230,120,1);background:rgba(255,190,40,.22);box-shadow:0 0 14px rgba(255,200,70,.35)}}
 /* Versus en línea: botón en el inicio, pantalla de sala y salir en el fin de partida. */
-#tVs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*30px);padding:.5em 1.2em;min-height:0}
+/* El récord va justo debajo de VERSUS (antes ocupaba ese lugar); el padding de abajo compensa lo que deja en la columna,
+   así logo, subtítulo, ayuda y "tocá para empezar" no se mueven. */
+#tBest{position:absolute;left:0;right:0;top:calc(var(--lowy) + var(--s)*20px);margin:0}
+#title{padding-bottom:calc(8% + var(--s)*36.5px)}
 #vs{background:rgba(8,4,20,.86);justify-content:flex-start;padding-top:calc(var(--s)*70px)}
 #vs .vsP{display:none;flex-direction:column;align-items:center;gap:calc(var(--s)*10px);margin-top:calc(var(--s)*14px)}
 #vs .vsP.on{display:flex;animation:rise .3s cubic-bezier(.2,.8,.3,1) backwards}
@@ -153,12 +172,10 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 #vsMsg{font-size:calc(var(--s)*8px);color:#d8cff0;line-height:1.7;min-height:3.4em;margin-top:calc(var(--s)*14px)}
 #vsMsg.wait::after{content:'';display:inline-block;width:1.5em;text-align:left;animation:dots 1.2s steps(4,end) infinite}
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-#vsBack{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*30px);padding:.5em 1.2em;min-height:0}
-#vsBack:active{transform:translateX(-50%) translateY(2px)}
 #vsCount{font-family:'Russo One',sans-serif;font-style:italic;font-size:calc(var(--s)*54px);color:#fff;text-shadow:0 0 18px #ff2a6a;min-width:1.1em;height:1.2em;line-height:1.2em}
 #vsCount.pop{animation:vsPop .5s cubic-bezier(.2,.8,.3,1)}
 @keyframes vsPop{from{transform:scale(1.9);opacity:0}to{transform:none;opacity:1}}
-#oExit{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*30px);padding:.5em 1.2em;min-height:0;display:none}
+#oExit{display:none}
 #over.vs #oExit{display:block}
 @media (prefers-reduced-motion:reduce){.blink,#bomb.on,#title.on>*,#over.on>*,#over.on .info,#over.on #oStart{animation:none!important}}
 </style>
@@ -177,7 +194,7 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
     <div class="sub" id="tBest"></div>
     <div class="ver" id="tVer"></div>
     <button id="cfgBtn" aria-label="Opciones"><svg viewBox="0 0 24 24" width="62%" height="62%" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
-    <button class="btn" id="tVs">VERSUS EN LÍNEA</button>
+    <button class="btn bigBtn" id="tVs">VERSUS EN LÍNEA</button>
   </div>
   <div id="vs" class="ov">
     <div class="h">VERSUS</div>
@@ -211,12 +228,11 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
       <div id="vsCount"></div>
     </div>
     <div id="vsMsg"></div>
-    <button class="btn" id="vsBack">VOLVER</button>
+    <button class="btn bigBtn" id="vsBack">VOLVER</button>
   </div>
   <div id="pause" class="ov">
     <div class="h">PAUSA</div>
-    <button class="btn pMain" data-a="resume">CONTINUAR</button>
-    <div class="pGrp"><div class="vsLbl">SONIDO</div><div class="opts">
+    <div class="pMid"><div class="pGrp"><div class="vsLbl">SONIDO</div><div class="opts">
       <button class="tg" data-o="music">MÚSICA</button>
       <button class="tg" data-o="sfx">EFECTOS</button></div></div>
     <div class="pGrp"><div class="vsLbl">SENSACIÓN</div><div class="opts">
@@ -224,18 +240,20 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
       <button class="tg" data-o="shake">TEMBLOR</button></div></div>
     <div class="pGrp"><div class="vsLbl">PANTALLA Y CONTROLES</div><div class="opts">
       <button class="tg" data-o="crt">CRT</button>
-      <button class="tg" data-o="lefty">PAD</button></div></div>
+      <button class="tg" data-o="lefty">PAD</button></div></div></div>
+    <div class="pLow"><button class="btn pMain" data-a="resume">CONTINUAR</button>
     <div class="pBot" id="pBot">
       <div class="pRow" id="pRowGame"><button class="btn pDim" data-a="restart">REINICIAR</button><button class="btn pDim" data-a="home">INICIO</button></div>
       <div class="pRow" id="pRowAsk"><button class="btn pDim" data-a="homeYes">SÍ, SALIR</button><button class="btn pDim" data-a="homeNo">NO</button></div>
       <div class="pQ">¿VOLVER AL INICIO?<br>SE PIERDE LA PARTIDA</div>
-    </div>
+    </div></div>
   </div>
   <div id="over" class="ov">
     <div class="oTop"><div class="big" id="oScore"></div></div>
     <div class="h">GAME OVER</div>
     <div class="oBot"><div class="info" id="oInfo"></div><div class="blink" id="oStart">TOCÁ PARA JUGAR OTRA VEZ</div></div>
-    <button class="btn" id="oExit">SALIR</button>
+    <button class="btn bigBtn" id="oHome">INICIO</button>
+    <button class="btn bigBtn" id="oExit">SALIR</button>
   </div>
 </div>
 <div id="ctl" class="hide">
@@ -1070,7 +1088,13 @@ const ROCK_LOOSE=[10,18],ROCK_RAIN_T=12,ROCK_RAIN_EVERY=[.45,.85],ROCK_GRAY=['#5
 const rainTime=i=>BOSS_FIRST/2+i*BOSS_EVERY;
 function rock(lvl,x,y,o={}){const d=ROCK[lvl],i=pick(d.imgs),q=Object.assign({lvl,x,y,vx:0,vy:40,va:0,ix:0,iy:0,hp:d.hp,s:d.s*rnd(.9,1.1),i,flash:0},o);
   q.a=AST_ROT[i]+clamp(o.dev??rnd(-.1,.1),-ROCK_DEV,ROCK_DEV);delete q.dev;q.r=q.s*.4;F.rocks.push(q)}
-function rockFromTop(lvl){const s=ROCK[lvl].s;rock(lvl,rnd(s*.6,W-s*.6),VY0-s,{vx:rnd(-14,14),vy:lvl===2?rnd(32,48):rnd(48,70)})}
+// Los que entran por arriba nunca pasan cerca de los bordes: el borde del asteroide queda al menos a ROCK_EDGE del costado
+// (el ancho del botón de pausa con su margen) en todo el camino hasta abajo; si la deriva no entra, se achica.
+const ROCK_EDGE=25;
+function rockFromTop(lvl){const s=ROCK[lvl].s*1.1,vy=lvl===2?rnd(32,48):rnd(48,70),D=VY1-VY0+2*s;
+  const T=lvl===2?D/vy:(Math.sqrt(vy*vy+40*D)-vy)/20;   // tiempo de caída (los medianos van tomando caída, 20 u/s²)
+  const lo=ROCK_EDGE+s/2,hi=W-ROCK_EDGE-s/2,vmax=Math.min(14,(hi-lo)/T),vx=rnd(-vmax,vmax),dx=vx*T;
+  rock(lvl,rnd(lo+Math.max(0,-dx),hi-Math.max(0,dx)),VY0-s,{vx,vy})}
 function hitRock(q,dmg,mine,x,y){
   if(q.dead)return;q.hp-=dmg;q.flash=.06;
   if(q.hp>0)q.y-=ROCK_NUDGE[q.lvl];   // como las naves que aguantan: cada golpe los corre un poquito hacia atrás
@@ -1418,6 +1442,7 @@ const screenH=()=>innerHeight>innerWidth?Math.max(screen.width,screen.height):Ma
 const gapfix=!!navigator.standalone&&!!screen.height;
 if(gapfix){document.documentElement.style.setProperty('--fullh',screenH()+'px');document.documentElement.classList.add('gapfix');
   addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)})}
+const LOW_Y=H-119;   // en unidades del campo (la nave entra hasta H-80): botón principal de pausa, opciones, inicio y fin de partida
 function layout(){
   // Alto visible: el de la ventana, salvo en el iPhone instalado, donde se dibuja hasta el borde de la pantalla.
   if(gapfix)document.documentElement.style.setProperty('--fullh',screenH()+'px');
@@ -1434,6 +1459,7 @@ function layout(){
   const extra=Math.max(0,FH/s-H),nT=SAFE_TU+HUD_TH,nB=SAFE_BU+HUD_BH;   // lo que piden el marcador y la barra de bomba
   VT=extra>=nT+nB?nT:extra*nT/(nT+nB);VB=extra-VT;VY0=-VT;VY1=H+VB;
   Object.assign(st.style,{left:left+'px',top:'0px',width:cw+'px',height:FH+'px'});st.style.setProperty('--s',s);
+  st.style.setProperty('--lowy',(VT+LOW_Y)*s+'px');st.style.setProperty('--fy',VT*s+'px');   // botones de pausa/fin de partida: a la altura de la nave al arrancar
   // Resolución interna real: el mundo sigue midiendo 270×480, pero se dibuja a RES px por unidad.
   RES=clamp(Math.ceil(s*(window.devicePixelRatio||1)),1,3);
   const ch=Math.round((H+VT+VB)*RES),cw2=Math.round((W+2*VL)*RES);if(cv.width!==cw2||cv.height!==ch){cv.width=cw2;cv.height=ch}
@@ -1577,8 +1603,10 @@ vsBtn('vsGo',()=>{const c=$('vsCode').value.toUpperCase().replace(/[^A-Z]/g,'');
 $('vsCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('vsGo').click()});
 vsBtn('vsBack',()=>{if(!$('vsPMenu').classList.contains('on')){vsDrop();VS.st='lobby';skinOver=null;applySet();vsUI('menu');vsMsg('');return}vsLeave();show('title',true)});   // desde la sala vuelve al menú de versus; desde el menú, al inicio
 vsBtn('oExit',()=>{vsLeave();show('over',false);state='title';show('title',true)});
+// Fin de partida: INICIO a la misma altura que en la pausa (tocar en cualquier otro lado es jugar otra vez)
+vsBtn('oHome',()=>{if(performance.now()-overAt>OVER_WAIT)goHome()});
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v1.08';$('tVer').textContent=VERSION;
+const VERSION='v1.09';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
