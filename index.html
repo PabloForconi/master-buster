@@ -37,8 +37,15 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 #cv{position:absolute;inset:0;width:100%;height:100%;filter:saturate(1.12) contrast(1.05)}
 #crt{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,0) 50%,rgba(0,0,0,.26) 50%),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%);background-size:100% 3px,100% 100%}
 #crt.off{display:none}
-#pauseBtn{position:absolute;top:calc(env(safe-area-inset-top) + var(--s)*3px);right:calc(var(--s)*5px);width:calc(var(--s)*20px);height:calc(var(--s)*18px);border:2px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(10,6,24,.55);color:#fff;font:700 calc(var(--s)*8px) 'Silkscreen',monospace;padding:0;cursor:pointer;display:none}
+#pauseBtn{position:absolute;top:calc(env(safe-area-inset-top) + var(--s)*4.5px);right:calc(var(--s)*5px);width:calc(var(--s)*20px);height:calc(var(--s)*18px);border:2px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(10,6,24,.55);color:#fff;font:700 calc(var(--s)*8px) 'Silkscreen',monospace;padding:0;cursor:pointer;display:none}
 #pauseBtn.on{display:block}
+#pauseBtn::before,#pauseBtn::after{content:'';position:absolute;top:50%;width:calc(var(--s)*2.5px);height:calc(var(--s)*8px);margin-top:calc(var(--s)*-4px);background:#fff;border-radius:1px}
+#pauseBtn::before{left:calc(50% - var(--s)*3.75px)}
+#pauseBtn::after{left:calc(50% + var(--s)*1.25px)}
+/* Engranaje del inicio: mismo lugar y tamaño que el botón de pausa; abre el panel de la pausa sin lo de la partida. */
+#cfgBtn{position:absolute;top:calc(env(safe-area-inset-top) + var(--s)*4.5px);right:calc(var(--s)*5px);width:calc(var(--s)*20px);height:calc(var(--s)*18px);border:2px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(10,6,24,.55);color:#fff;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;animation:none!important}
+/* En OPCIONES todo queda en el mismo lugar que en la pausa: el botón grande dice VOLVER y lo de la partida no se ve. */
+#pause.cfg #pBot{visibility:hidden}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*12px);text-align:center;background:rgba(8,4,20,.6);padding:8%}
 .ov.on{display:flex}
 #title{background:linear-gradient(rgba(8,4,20,.2),rgba(8,4,20,.75));cursor:pointer}
@@ -84,8 +91,25 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 .btn:active,.tg:active{transform:translateY(2px);box-shadow:none}
 .btn:focus-visible,.tg:focus-visible{outline:2px solid #ffd060;outline-offset:2px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--s)*5px);width:100%;max-width:calc(var(--s)*200px)}
+/* Pausa: CONTINUAR destacado, opciones en grupos con título, REINICIAR e INICIO apagados abajo (INICIO pregunta antes). */
+#pause{gap:calc(var(--s)*9px)}
+.pMain{font-size:calc(var(--s)*11px);padding:.7em 2.2em;margin-bottom:calc(var(--s)*4px);box-shadow:0 3px 0 #0a0210,0 0 16px rgba(255,74,122,.45)}
+.pGrp{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*4px);width:100%;max-width:calc(var(--s)*200px)}
+.pBot{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*6px);margin-top:calc(var(--s)*8px)}
+.pDim{border-color:#6a5a90;background:#1a1030;color:#c8b8e8;font-size:calc(var(--s)*8px);min-height:40px;padding:.5em 1em}
+/* La pregunta de INICIO ocupa siempre su lugar (invisible) para que al aparecer no se mueva nada. */
+#pRowAsk{display:none}
+#pause.ask #pRowGame{display:none}
+#pause.ask #pRowAsk{display:flex}
+.pBot .pQ{visibility:hidden}
+#pause.ask .pQ{visibility:visible}
+.pQ{font-size:calc(var(--s)*8px);color:#ffd060;line-height:1.7}
+.pRow{display:flex;gap:calc(var(--s)*8px)}
 .tg{padding:.5em .4em;border-color:#6a5a90;background:#1a1030}
 .tg.y{border-color:#5aff9a;color:#bfffd6}
+.tg.flash{animation:tgFlash .35s ease-out}   /* al cambiar el pad: un instante en blanco, para que se note el toque */
+@keyframes tgFlash{0%{background:#fff;color:#1a1030;border-color:#fff}100%{}}
+.tg[data-o=lefty]{font-size:calc(var(--s)*8px);white-space:nowrap;padding-left:.2em;padding-right:.2em}
 #ctl{position:fixed;inset:0;pointer-events:none}
 /* iPhone abierto desde el ícono (iOS 26.1+): la ventana queda más baja que la pantalla y abajo quedaba una franja.
    Ahí (html.gapfix) la página mide el alto de la pantalla (--fullh) y las capas van con absolute: las fixed se recortan
@@ -144,7 +168,7 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 <div id="stage">
   <canvas id="cv" width="270" height="480"></canvas>
   <div id="crt"></div>
-  <button id="pauseBtn" aria-label="Pausa">II</button>
+  <button id="pauseBtn" aria-label="Pausa"></button>
   <div id="title" class="ov on">
     <img class="logo" src="img/logo.png" alt="MASTER BUSTER">
     <div class="slot s2"><div class="sub">PROTOTIPO · 1 JUGADOR</div></div>
@@ -152,6 +176,7 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
     <div class="blink" id="tStart">TOCÁ PARA EMPEZAR</div>
     <div class="sub" id="tBest"></div>
     <div class="ver" id="tVer"></div>
+    <button id="cfgBtn" aria-label="Opciones"><svg viewBox="0 0 24 24" width="62%" height="62%" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
     <button class="btn" id="tVs">VERSUS EN LÍNEA</button>
   </div>
   <div id="vs" class="ov">
@@ -190,18 +215,21 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
   </div>
   <div id="pause" class="ov">
     <div class="h">PAUSA</div>
-    <button class="btn" data-a="resume">CONTINUAR</button>
-    <div class="opts">
+    <button class="btn pMain" data-a="resume">CONTINUAR</button>
+    <div class="pGrp"><div class="vsLbl">SONIDO</div><div class="opts">
       <button class="tg" data-o="music">MÚSICA</button>
-      <button class="tg" data-o="sfx">EFECTOS</button>
+      <button class="tg" data-o="sfx">EFECTOS</button></div></div>
+    <div class="pGrp"><div class="vsLbl">SENSACIÓN</div><div class="opts">
       <button class="tg" data-o="vib">VIBRAR</button>
+      <button class="tg" data-o="shake">TEMBLOR</button></div></div>
+    <div class="pGrp"><div class="vsLbl">PANTALLA Y CONTROLES</div><div class="opts">
       <button class="tg" data-o="crt">CRT</button>
-      <button class="tg" data-o="hitbox">HITBOX</button>
-      <button class="tg" data-o="shake">TEMBLOR</button>
-      <button class="tg" data-o="bg">FONDO</button>
-      <button class="tg" data-o="skin">NAVES</button>
+      <button class="tg" data-o="lefty">PAD</button></div></div>
+    <div class="pBot" id="pBot">
+      <div class="pRow" id="pRowGame"><button class="btn pDim" data-a="restart">REINICIAR</button><button class="btn pDim" data-a="home">INICIO</button></div>
+      <div class="pRow" id="pRowAsk"><button class="btn pDim" data-a="homeYes">SÍ, SALIR</button><button class="btn pDim" data-a="homeNo">NO</button></div>
+      <div class="pQ">¿VOLVER AL INICIO?<br>SE PIERDE LA PARTIDA</div>
     </div>
-    <button class="btn" data-a="restart">REINICIAR</button>
   </div>
   <div id="over" class="ov">
     <div class="oTop"><div class="big" id="oScore"></div></div>
@@ -232,11 +260,10 @@ const pick=a=>a[Math.random()*a.length|0];
 function angLerp(a,b,k){const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*Math.min(1,k)}
 function load(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-const opts=Object.assign({music:true,sfx:true,vib:true,crt:true,hitbox:true,shake:true,persp:false,skin:'j1'},load('mb_opts',{}));
+const opts=Object.assign({music:true,sfx:true,vib:true,crt:true,shake:true,persp:false,skin:'j3',lefty:false},load('mb_opts',{}));
 const BGS={space:'ESPACIO',flat:'CIUDAD',['3d']:'CIUDAD 3D'};if(!BGS[opts.bg])opts.bg='space';opts.persp=opts.bg==='3d';
 delete opts.vec;
-const SKINS={j3:'ROSA 360',j1:'J1 ROSA',j2:'J2 CELESTE',art:'ARTE',vec:'VECTOR',pix:'PIXEL'};if(!SKINS[opts.skin])opts.skin='j1';
-if(opts.skinV!==3){opts.skin='j3';opts.skinV=3}   // al llegar una nave nueva, arrancar con ella (una sola vez)
+opts.skin='j3';delete opts.hitbox;   // la nave oficial es la de giro 360 (j3); en versus, la misma en azul (j3c)
 // En versus cada uno usa la nave de giro 360 (j3): el que crea la sala rosa, el que se une la misma teñida de azul (j3c, del tono del enemigo azul).
 const VS_SKIN={j3:{name:'ROSA',col:'#ff5aa8'},j3c:{name:'AZUL',col:'#5a9cff'}},NAVE_AZUL='hue-rotate(-110deg)';
 let skinOver=null;   // nave forzada mientras dura un versus (no toca la elegida en opciones)
@@ -377,19 +404,13 @@ let SHIP,SPR,EB;
 // Los equipos rojo/azul (enemigos enviados al rival) se obtienen rotando el tono del verde.
 let ARTSET=null;
 const ART_FILES={drone:'basico',diver:'kamikaze',gunner:'tirador',heavy:'tanque'};
-for(let i=0;i<7;i++){ART_FILES['ship'+i]='nave_'+i;ART_FILES['j1_'+i]='j1_'+i;ART_FILES['j2_'+i]='j2_'+i}
 for(let i=0;i<8;i++)ART_FILES['j3_'+i]='j3_'+i;
 // SHIP_SCALE agranda todas las naves (la tuya, enemigos y jefes); los enemigos agrandan también su caja de choque.
 // SHIP_EXTRA: un extra por tipo encima de SHIP_SCALE (los kamikazes quedan 10 % más grandes en vez de 5 %).
 const SHIP_SCALE=1.1*1.05,SHIP_EXTRA={diver:1.1/1.05};
 const ART_W=Object.fromEntries(Object.entries({ship:22,drone:18,diver:15,gunner:20,heavy:34}).map(([k,v])=>[k,v*SHIP_SCALE*(SHIP_EXTRA[k]||1)]));
-// 7 cuadros de giro sobre el eje (45°,30°,15° izq · centro · 15°,30°,45° der).
 // Toberas medidas en cada cuadro: dx/dy en fracciones del ancho de celda, desde el centro.
-const ROLL=[{dx:[-.1774,.0494],dy:.6532},{dx:[-.2075,.0935],dy:.6383},{dx:[-.1946,.1418],dy:.6371},{dx:[-.1796,.174],dy:.6371},{dx:[-.1412,.1917],dy:.6371},{dx:[-.0918,.2051],dy:.6415},{dx:[-.0454,.1788],dy:.6532}];
-// Naves del jugador 1 (rosa) y 2 (celeste): img/j1_*.png, img/j2_*.png, cortadas con tools/slicenaves.mjs (que imprime esta tabla).
-const ROLLS={ship:ROLL,
-  j1:[{dx:[-0.2045,-0.011],dy:0.5564},{dx:[-0.2121,0.0495],dy:0.5564},{dx:[-0.1394,0.1558],dy:0.5564},{dx:[-0.1416,0.1615],dy:0.5564},{dx:[-0.099,0.1755],dy:0.5564},{dx:[-0.014,0.2195],dy:0.5564},{dx:[-0.0151,0.1732],dy:0.5527}],
-  j2:[{dx:[-0.2062,-0.0145],dy:0.5509},{dx:[-0.2145,0.0535],dy:0.5545},{dx:[-0.1382,0.1582],dy:0.5545},{dx:[-0.1455,0.1652],dy:0.5545},{dx:[-0.0995,0.1788],dy:0.5545},{dx:[-0.0167,0.2201],dy:0.5545},{dx:[-0.0147,0.1719],dy:0.5545}],
+const ROLLS={
   // Giro completo en 8 cuadros (img/j3_*.png, tools/slicenaves.mjs ... j3 8 caja): 0 de frente, 1 inclinada a la derecha,
   // 2 de canto, 3-5 panza arriba, 6 de canto, 7 inclinada a la izquierda. Ver ROLL360_*.
   j3:[{dx:[-0.1513,0.1476],dy:0.4968},{dx:[-0.0998,0.1598],dy:0.4755},{dx:[-0.0332,0.0124],dy:0.4968},{dx:[-0.2084,0.014],dy:0.4947},{dx:[-0.1531,0.1467],dy:0.4947},{dx:[-0.0161,0.2063],dy:0.4947},{dx:[-0.0166,0.0289],dy:0.4968},{dx:[-0.1619,0.0977],dy:0.4755}]};
@@ -420,10 +441,10 @@ for(const k in BOSSDEF){const im=new Image();im.onload=()=>{BOSS_ART[k]={};for(c
 Promise.all(Object.entries(ART_FILES).map(([k,f])=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok([k,im]);im.onerror=ko;im.src='img/'+f+'.png'}))).then(list=>{
   const I=Object.fromEntries(list);
   const sw=ART_W.ship;
-  for(const [k,pre,flt] of [['art','ship'],['j1','j1_'],['j2','j2_'],['j3','j3_'],['j3c','j3_',NAVE_AZUL]]){
-    const frames=ROLLS[k==='art'?'ship':k==='j3c'?'j3':k].map((r,i)=>Object.assign(imgSprite(I[pre+i],sw,flt),{eng:r.dx.map(v=>v*sw),engY:r.dy*sw-.6}));
+  for(const [k,pre,flt] of [['j3','j3_'],['j3c','j3_',NAVE_AZUL]]){
+    const frames=ROLLS.j3.map((r,i)=>Object.assign(imgSprite(I[pre+i],sw,flt),{eng:r.dx.map(v=>v*sw),engY:r.dy*sw-.6}));
     ARTSHIPS[k]=frames.length===8?{M:frames[0],L:frames[7],R:frames[1],full:frames}:{M:frames[3],L:frames[1],R:frames[5],roll:frames}}
-  const set={SHIP:ARTSHIPS.art,SPR:{},EB:VEC.EB};
+  const set={SHIP:ARTSHIPS.j3,SPR:{},EB:VEC.EB};
   for(const t of ['drone','gunner','heavy','diver']){set.SPR[t]={};for(const team in PAL)set.SPR[t][team]=imgSprite(I[t],ART_W[t],HUE[team])}
   ARTSET=set;applySet();
 }).catch(()=>{});
@@ -570,7 +591,7 @@ const NEB=[0,1,2].map(i=>{
   blurGA(o,w,h,NEB_BLUR,3);
   g.putImageData(img,0,0);
   return c});
-const blueShip=()=>['j2','j3c'].includes(skinNow());   // con nave azul o celeste el fondo se invierte: azul arriba, rosa abajo
+const blueShip=()=>skinNow()==='j3c';   // con nave azul el fondo se invierte: azul arriba, rosa abajo
 const nebTop=()=>blueShip()?'cyan':'pink',nebBot=()=>blueShip()?'pink':'cyan';
 // Bruma tenue (manchas tipo vía láctea, mismo verde aclarado), lo más lejano después del fondo. 70×140 texels dibujados a 4×.
 const HAZE=[0,1].map(i=>{
@@ -797,7 +818,7 @@ addEventListener('pointerdown',e=>{
   if(state!=='play'||e.target.closest('button')||e.pointerType==='mouse')return;
   const x=e.clientX,y=e.clientY;
   if($('bomb').classList.contains('on')&&Math.hypot(x-bpos.x,y-bpos.y)<bR*1.4){inp.bomb=true;return}
-  if(x<innerWidth*.5){if(pad.id==null){pad.id=e.pointerId;pad.ox=x;pad.oy=y;pad.ax=pad.ay=0;$('pad').classList.add('act');placePad(x,y,x,y)}}
+  if((x<innerWidth*.5)!==!!opts.lefty){if(pad.id==null){pad.id=e.pointerId;pad.ox=x;pad.oy=y;pad.ax=pad.ay=0;$('pad').classList.add('act');placePad(x,y,x,y)}}
   else fireIds.add(e.pointerId);
 });
 addEventListener('pointermove',e=>{
@@ -813,7 +834,7 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{
   if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
   if(e.repeat)return;keys[e.code]=true;
-  if(VS.st!=='off'&&state!=='play'){}   // en la sala o el fin de un versus el teclado no arranca una partida suelta
+  if((VS.st!=='off'&&state!=='play')||$('pause').classList.contains('cfg')){}   // en la sala o el fin de un versus el teclado no arranca una partida suelta
   else if(state==='title'&&['Enter','Space','KeyZ'].includes(e.code))start();
   else if(state==='over'&&['Enter','Space','KeyZ'].includes(e.code)&&performance.now()-overAt>OVER_WAIT)start();
   else if(state==='play'){if(['KeyX','KeyK','ShiftLeft','ShiftRight'].includes(e.code))inp.bomb=true;if(e.code==='Escape'||e.code==='KeyP')pause()}
@@ -1173,12 +1194,21 @@ function updPlayer(dt){
   if(p.rollT>0){p.rollT=Math.max(0,p.rollT-dt);if(p.rollT===0&&p.dodged&&p.alive){p.dodged=false;dodgeFx(p)}}
   p.inv=Math.max(0,p.inv-dt);p.recoil=Math.max(0,p.recoil-dt*14);p.muzzle=Math.max(0,p.muzzle-dt);p.fireT=Math.max(0,p.fireT-dt);
   F.firing=false;
-  if(!p.alive){if(F.lives>0){p.respawn-=dt;if(p.respawn<=0){p.alive=true;p.x=W/2;p.y=H+24;p.vx=p.vy=0;p.enter=.7;p.inv=2.8;sfx('respawn')}}}
+  if(!p.alive){if(F.lives>0){p.respawn-=dt;if(p.respawn<=0){p.alive=true;p.x=W/2;p.y=H+24;p.vx=p.vy=0;p.idle=p.bobX=p.bobY=p.bvx=p.bvy=0;p.enter=.7;p.inv=2.8;sfx('respawn')}}}
   else if(p.enter>0){p.enter-=dt;p.y=lerp(p.y,H-80,Math.min(1,dt*7));p.bank=lerp(p.bank,0,dt*10)}
   else{
     const k=Math.min(1,dt*24);p.vx+=(inp.x*PSPEED-p.vx)*k;p.vy+=(inp.y*PSPEED-p.vy)*k;
-    p.x=clamp(p.x+p.vx*dt,9,W-9);p.y=clamp(p.y+p.vy*dt,30,H-26);
-    p.bank=lerp(p.bank,clamp(p.vx/PSPEED,-1,1),Math.min(1,dt*12));
+    // Bamboleo: con el pad suelto la nave flota sola. Un punto guía deambula (dos ondas de distinto ritmo, para que no
+    // se vea mecánico) y la nave lo sigue con un resorte: acelera, frena y se pasa un poquito, como si tuviera peso.
+    // Se suma como desplazamiento (lo que cambió desde el cuadro anterior), así al moverla se apaga sin saltos.
+    const still=Math.hypot(inp.x,inp.y)<.05;p.idle=clamp((p.idle||0)+(still?dt*BOB_IN:-dt*BOB_OUT),0,1);
+    p.bobT=(p.bobT||0)+dt;const e=p.idle*p.idle*(3-2*p.idle),T=p.bobT;
+    const gx=(Math.sin(T*BOB_WX)*.75+Math.sin(T*BOB_WX*2.37+1.3)*.25)*BOB_X*e,gy=(Math.sin(T*BOB_WY)*.7+Math.sin(T*BOB_WY*1.61+.6)*.3)*BOB_Y*e;
+    const ox0=p.bobX||0,oy0=p.bobY||0;
+    p.bvx=(p.bvx||0)+((gx-ox0)*BOB_K-(p.bvx||0)*BOB_D)*dt;p.bvy=(p.bvy||0)+((gy-oy0)*BOB_K-(p.bvy||0)*BOB_D)*dt;
+    p.bobX=ox0+p.bvx*dt;p.bobY=oy0+p.bvy*dt;const bdx=p.bobX-ox0,bdy=p.bobY-oy0;
+    p.x=clamp(p.x+p.vx*dt+bdx,9,W-9);p.y=clamp(p.y+p.vy*dt+bdy,30,H-26);
+    p.bank=lerp(p.bank,clamp(p.vx/PSPEED+p.bvx*BOB_TILT,-1,1),Math.min(1,dt*12));   // se inclina hacia donde va
     const hx=inp.x>.8?1:inp.x<-.8?-1:0;
     if(hx&&hx===p.holdDir)p.holdT+=dt;else{p.holdDir=hx;p.holdT=0;p.rolled=false}
     if(SHIP.full&&hx&&!p.rolled&&p.rollCD<=0&&p.holdT>=ROLL360_HOLD){p.rolled=true;p.rollT=ROLL360_T;p.rollDir=hx;p.rollCD=ROLL360_T+ROLL360_COOL;p.dodged=false;sfx('roll')}
@@ -1189,6 +1219,10 @@ function updPlayer(dt){
   if(inp.bomb){inp.bomb=false;if(F.charge>=1&&p.alive&&!F.bomb)doBomb()}
 }
 
+// Bamboleo de la nave quieta: BOB_X/BOB_Y de amplitud del punto guía, BOB_WX/BOB_WY rad/s, BOB_K/BOB_D resorte y
+// freno con que la nave lo sigue (poco freno = se pasa un poco), BOB_TILT inclinación por unidad de velocidad;
+// entra en 1/BOB_IN s después de soltar el pad y se va en 1/BOB_OUT s al moverla.
+const BOB_X=2.9,BOB_Y=2,BOB_WX=1.05,BOB_WY=1.9,BOB_K=14,BOB_D=3.2,BOB_TILT=.045,BOB_IN=4,BOB_OUT=6;
 // ================= BUCLE DE SIMULACIÓN =================
 function update(dt){
   readInput();
@@ -1265,7 +1299,6 @@ function drawPlayer(p,ft){
   if(p.muzzle>0){ctx.globalCompositeOperation='lighter';for(const o of (F.power>=3?[-5,0,5]:F.power>=2?[-4,4]:[0])){ctx.fillStyle='#fff8c0';ctx.fillRect(Math.round(p.x+o)-1,top-3,2,5);ctx.fillStyle='rgba(255,110,60,.85)';ctx.fillRect(Math.round(p.x+o)-2,top-1,4,2)}ctx.globalCompositeOperation='source-over'}
   ctx.globalAlpha=1;
   if(F.ready){ctx.strokeStyle=`rgba(255,210,90,${.45+.3*Math.sin(ft*12)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(p.x),Math.round(y),15+Math.sin(ft*12)*1.5,0,TAU);ctx.stroke()}
-  if(opts.hitbox&&!d){ctx.fillStyle='#ff2a4a';disc(p.x,p.y+1,2.4);ctx.fillStyle='#fff';disc(p.x,p.y+1,1.2)}
   if(d>0)ctx.restore();
 }
 function render(){
@@ -1312,6 +1345,9 @@ function render(){
 // Alto de las barras del marcador (arriba) y de la bomba (abajo).
 const HUD_TH=27,HUD_BH=15,SIDE_MAX=24;   // SIDE_MAX: hasta cuánto se estira la vista a cada costado
 // Dónde empieza la tinta de las letras respecto de la y que se pasa a txt (varía un poco según el navegador).
+// Colores del marcador: lo tuyo (1P, barra de bomba) en el color de tu nave; lo del rival en el color de la suya
+// (el mismo de los enemigos que te manda). Los avisos de jefe siguen en rojo.
+const hudCol=()=>blueShip()?{me:'#4a9cff',bar:['#3a7aff','#5ac8ff'],rv:'#ff96d0'}:{me:'#ff4a5a',bar:['#ff3a7a','#ff7a5a'],rv:'#8cd8ff'};   // rival: claros y parejos
 let inkTop=null;
 function hud(){
   ctx.font='8px Silkscreen, monospace';
@@ -1322,12 +1358,13 @@ function hud(){
   // Con vista estirada (VL), los márgenes se cuentan desde los bordes de la pantalla.
   const M=5,hy=-VT+SAFE_TU;ctx.save();ctx.translate(-VL,hy);const WS=W+2*VL;
   ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,0,WS,HUD_TH);
-  txt('1P',M,3,'#ff4a5a');txt(String(F.score).padStart(7,'0'),M+15,3,'#fff');
+  const HC=hudCol();
+  txt('1P',M,3,HC.me);txt(String(F.score).padStart(7,'0'),M+15,3,'#fff');
   txt('HI',M,13,'#9a90c0');txt(String(Math.max(best,F.score)).padStart(7,'0'),M+15,13,'#9a90c0');
-  txt('RIVAL',WS/2,3,'#ff7a8a','center');txt(VS.live?String(VS.rv.sc).padStart(7,'0')+' x'+VS.rv.lv:'+'+F.sent,WS/2,13,'#ff7a8a','center');
+  txt('RIVAL',WS/2,3,HC.rv,'center');txt(VS.live?String(VS.rv.sc).padStart(7,'0')+' x'+VS.rv.lv:'+'+F.sent,WS/2,13,HC.rv,'center');
   const rx=WS-M-20-6,lh=9,lw=lh*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;
   for(let i=0;i<F.lives;i++)ctx.drawImage(SHIP.M.n,rx-lw-i*(lw+3),3,lw,lh);
-  if(F.power>=2)txt('x'+F.power,rx,13,'#7dffc8','right');
+  if(F.power>=2)txt('x'+F.power,rx,13,'#9a90c0','right');   // mismo color que el récord
   // Nombre y barra de vida del jefe, debajo del marcador. Cuando terminó de entrar: el nombre baja apareciendo, la barra
   // se abre desde el centro y después se llena. Al morir se desvanecen.
   const B=F.boss,ez=t=>1-Math.pow(1-clamp(t,0,1),3);
@@ -1371,7 +1408,7 @@ function hud(){
   const bx=M+SW+6,bw=WS-2*bx,n=12,gap=2,sw=(bw-gap*(n-1))/n,bh=7,y=cy-bh/2;
   for(let i=0;i<n;i++){const x=bx+i*(sw+gap),f=clamp(F.charge*n-i,0,1);
     ctx.fillStyle='#251a3a';ctx.fillRect(x,y,sw,bh);
-    if(f>0){ctx.fillStyle=F.ready?(bl?'#fff':'#ffd060'):F.firing?'#6a5a80':(i<n/2?'#ff3a7a':'#ff7a5a');ctx.fillRect(x,y,sw*f,bh)}}
+    if(f>0){ctx.fillStyle=F.ready?(bl?'#fff':'#ffd060'):F.firing?'#6a5a80':(i<n/2?HC.bar[0]:HC.bar[1]);ctx.fillRect(x,y,sw*f,bh)}}
   ctx.restore();
 }
 
@@ -1406,14 +1443,16 @@ function layout(){
   const ctlH=clamp(vh*.25,170,240),zb=(VT+H+VB-SAFE_BU-16)*s,zt=Math.min((VT+H)*s,zb-ctlH),zc=(zt+zb)/2;
   // Pad, bomba y FIRE a la misma altura; la bomba al centro (60 px: algo más que el mínimo de 44-48 para tocar sin mirar).
   const fs=clamp(vw*.25,84,112),bs=60;bR=bs/2;
-  fpos={x:r.right-14-fs/2,y:zc};   // 14 px al borde, igual que el pad
+  // Zurdos (opts.lefty): el pad va a la derecha y el FIRE a la izquierda.
+  const L=!!opts.lefty;
+  fpos={x:L?r.left+14+fs/2:r.right-14-fs/2,y:zc};   // 14 px al borde, igual que el pad
   bpos={x:(r.left+r.right)/2,y:zc};
-  rest={x:r.left+14+62,y:zc};   // el aro del pad (124 px) a 14 px del borde, igual que el FIRE del otro lado
+  rest={x:L?r.right-14-62:r.left+14+62,y:zc};   // el aro del pad (124 px) a 14 px del borde, igual que el FIRE del otro lado
   const fe=$('fire'),be=$('bomb');
   Object.assign(fe.style,{width:fs+'px',height:fs+'px',margin:-fs/2+'px',left:fpos.x+'px',top:fpos.y+'px'});
   Object.assign(be.style,{width:bs+'px',height:bs+'px',margin:-bs/2+'px',left:bpos.x+'px',top:bpos.y+'px'});
   if(pad.id==null)placePad(rest.x,rest.y,rest.x,rest.y);
-  $('hint').innerHTML=touch?'<b>PAD</b> a la izquierda · <b>FIRE</b> a la derecha<br>La bomba se carga sólo si <b>no disparás</b>':'<b>FLECHAS/WASD</b> mover · <b>Z</b> disparar · <b>X</b> bomba<br><b>P</b> pausa · <b>M</b> música<br>La bomba se carga sólo si <b>no disparás</b>';
+  $('hint').innerHTML=touch?(opts.lefty?'<b>PAD</b> a la derecha · <b>FIRE</b> a la izquierda<br>':'<b>PAD</b> a la izquierda · <b>FIRE</b> a la derecha<br>')+'La bomba se carga sólo si <b>no disparás</b>':'<b>FLECHAS/WASD</b> mover · <b>Z</b> disparar · <b>X</b> bomba<br><b>P</b> pausa · <b>M</b> música<br>La bomba se carga sólo si <b>no disparás</b>';
 }
 function show(id,on){$(id).classList.toggle('on',on)}
 // Pantalla completa en el celular al empezar (Android; el iPhone no lo permite fuera de videos: ahí se instala con "Agregar a inicio").
@@ -1428,7 +1467,7 @@ function start(versus){
   show('title',false);show('over',false);show('pause',false);show('vs',false);musicStart();sfx('start');
 }
 function pause(){if(state!=='play'||VS.live)return;   // en versus no hay pausa: el rival sigue jugando
-  state='pause';show('pause',true);musicStop();fireIds.clear();padRelease();refreshToggles()}
+  state='pause';$('pause').classList.remove('ask','cfg');$('pause').querySelector('.h').textContent='PAUSA';$('pause').querySelector('.pMain').textContent='CONTINUAR';show('pause',true);musicStop();fireIds.clear();padRelease();refreshToggles()}
 function resume(){if(state!=='pause')return;state='play';show('pause',false);audioInit();musicStart()}
 const OVER_WAIT=800;   // ms antes de poder reintentar, para no saltear el fin de partida con el dedo todavía apoyado
 function gameOver(){
@@ -1439,14 +1478,17 @@ function gameOver(){
   $('oInfo').innerHTML=(nb?'¡NUEVO RÉCORD!<br>':'RÉCORD '+best+'<br>')+'ENVIADOS AL RIVAL: '+F.sent+'<br>TIEMPO: '+Math.floor(F.t)+'s';
   show('over',true);musicStop();sfx('over');overAt=performance.now();fireIds.clear();padRelease();
 }
-function refreshToggles(){document.querySelectorAll('.tg').forEach(b=>{if(b.dataset.o==='skin'){b.textContent='NAVES: '+SKINS[opts.skin];b.classList.add('y');return}if(b.dataset.o==='bg'){b.textContent='FONDO: '+BGS[opts.bg];b.classList.add('y');return}const on=!!opts[b.dataset.o];b.classList.toggle('y',on);b.textContent=b.textContent.replace(/ (SI|NO)$/,'')+(on?' SI':' NO')})}
+function refreshToggles(){document.querySelectorAll('.tg').forEach(b=>{if(b.dataset.o==='bg'){b.textContent='FONDO: '+BGS[opts.bg];b.classList.add('y');return}if(b.dataset.o==='lefty'){b.textContent=opts.lefty?'PAD DERECHO':'PAD IZQUIERDO';b.classList.add('y');return}const on=!!opts[b.dataset.o];b.classList.toggle('y',on);b.textContent=b.textContent.replace(/ (SI|NO)$/,'')+(on?' SI':' NO')})}
 function applyOpts(){applySet();if(A.ctx){A.sfx.gain.value=opts.sfx?.7:0;A.mus.gain.value=opts.music?.4:0}$('crt').classList.toggle('off',!opts.crt);save('mb_opts',opts);refreshToggles()}
 $('title').addEventListener('click',()=>start());
 $('over').addEventListener('click',()=>{audioInit();if(performance.now()-overAt<=OVER_WAIT)return;if(VS.st!=='off')vsRematch();else start()});
 $('pauseBtn').addEventListener('click',()=>{audioInit();pause()});
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{audioInit();
-  if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>OVER_WAIT)start()}));
-document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
+  const a=b.dataset.a;if(a==='resume'){if($('pause').classList.contains('cfg'))cfgClose();else resume()}else if(a==='home')$('pause').classList.add('ask');else if(a==='homeNo')$('pause').classList.remove('ask');else if(a==='homeYes')goHome();else if(state==='pause'||performance.now()-overAt>OVER_WAIT)start()}));
+// INICIO (desde la pausa): deja la partida y vuelve a la pantalla de inicio.
+function goHome(){state='title';F=null;   // como al abrir el juego: sin enemigos congelados detrás del inicio
+  show('pause',false);show('over',false);show('title',true);musicStop();fireIds.clear();padRelease()}
+document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='lefty'){layout();b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');clearTimeout(b.flashT);b.flashT=setTimeout(()=>b.classList.remove('flash'),400)}if(k==='vib'&&opts.vib)buzz(40)}));
 // ================= VERSUS EN LÍNEA =================
 // Cada celular juega su propia partida; por Supabase Realtime (broadcast, sin tablas) viajan sólo mensajes cortos:
 //   k {e}: maté un enemigo de tipo e → al rival le aparece uno igual, con el color de la nave del que lo manda
@@ -1524,6 +1566,10 @@ function vsRematch(){if(VS.st!=='end'||VS.peers<2||VS.ready.me)return;VS.ready.m
 function vsReadyCheck(){if(VS.st==='end'&&VS.ready.rv&&!VS.ready.me)$('oStart').textContent='TU RIVAL QUIERE LA REVANCHA. TOCÁ';if(VS.host&&VS.ready.me&&VS.ready.rv&&VS.st==='end'){vsSend('go',{c:VS.mine});vsCountdown()}}
 const vsBtn=(id,fn)=>{const b=$(id);b.addEventListener('click',e=>{e.stopPropagation();audioInit();fn()});['touchstart','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()))};
 vsBtn('tVs',vsOpen);
+// Opciones desde el inicio: el mismo panel de la pausa con título OPCIONES y VOLVER en vez de los botones de partida.
+function cfgOpen(){const p=$('pause');p.classList.remove('ask');p.classList.add('cfg');p.querySelector('.h').textContent='OPCIONES';p.querySelector('.pMain').textContent='VOLVER';refreshToggles();show('title',false);show('pause',true)}
+function cfgClose(){$('pause').classList.remove('cfg');show('pause',false);show('title',true)}
+vsBtn('cfgBtn',cfgOpen);
 vsBtn('vsNew',()=>{let c='';for(let i=0;i<4;i++)c+=VS_CODE_CH[Math.floor(Math.random()*VS_CODE_CH.length)];vsConnect(c,true)});
 vsBtn('vsJoinBtn',()=>{vsUI('join');vsMsg('ESCRIBÍ EL CÓDIGO<br>QUE TE PASÓ TU AMIGO.');$('vsCode').value='';$('vsCode').focus()});
 document.querySelectorAll('.vsCard').forEach(b=>{b.addEventListener('click',e=>{e.stopPropagation();if(VS.host&&VS.st!=='count')vsPick(b.dataset.k)});['touchstart','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()))});
@@ -1532,7 +1578,7 @@ $('vsCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter
 vsBtn('vsBack',()=>{if(!$('vsPMenu').classList.contains('on')){vsDrop();VS.st='lobby';skinOver=null;applySet();vsUI('menu');vsMsg('');return}vsLeave();show('title',true)});   // desde la sala vuelve al menú de versus; desde el menú, al inicio
 vsBtn('oExit',()=>{vsLeave();show('over',false);state='title';show('title',true)});
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v1.07';$('tVer').textContent=VERSION;
+const VERSION='v1.08';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
