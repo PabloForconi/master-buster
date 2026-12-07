@@ -51,6 +51,8 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
    (tres filas: las de los costados ocupan lo mismo, así la del medio queda centrada). */
 #over.on{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;gap:calc(var(--s)*10px)}
 #over .oTop{align-self:end}
+/* GAME OVER sube hasta donde estaba el puntaje, y el puntaje sube con él (misma separación); lo de abajo queda donde está. */
+#over .oTop,#over>.h{position:relative;top:calc(var(--s)*-36px)}
 #over .oBot{align-self:start;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*14px)}
 #title>:nth-child(5){margin-top:calc(var(--s)*14px);min-height:calc(var(--s)*10px)}
 #title>:nth-child(-n+2){position:relative;top:calc(var(--s)*-62px)}   /* logo y subtítulo, más arriba */
@@ -103,6 +105,18 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 #bomb{width:56px;height:56px;margin:-28px;font-size:9px;color:rgba(255,224,120,.9);border:1.5px solid rgba(255,200,70,.75);background:rgba(255,190,40,.1);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
 #bomb.on{transform:scale(1);animation:pu .6s infinite alternate}
 @keyframes pu{to{border-color:rgba(255,230,120,1);background:rgba(255,190,40,.22);box-shadow:0 0 14px rgba(255,200,70,.35)}}
+/* Versus en línea: botón en el inicio, pantalla de sala y salir en el fin de partida. */
+#tVs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*30px);padding:.5em 1.2em;min-height:0}
+#vs{background:rgba(8,4,20,.82)}
+#vs .row{display:flex;gap:calc(var(--s)*6px);justify-content:center}
+#vsCode{font:700 calc(var(--s)*14px) 'Silkscreen',monospace;width:6.2em;text-align:center;text-transform:uppercase;letter-spacing:.2em;padding:.3em;border:2px solid #6a5a90;border-radius:4px;background:#1a1030;color:#fff}
+#vsRoom{font-size:calc(var(--s)*22px);color:#ffd060;letter-spacing:.25em}
+#vsShip{display:none;flex-direction:column;align-items:center;gap:calc(var(--s)*6px);font-size:calc(var(--s)*9px)}
+#vsShip img{width:calc(var(--s)*44px);image-rendering:auto}
+#vsMsg{font-size:calc(var(--s)*8px);color:#d8cff0;line-height:1.7;min-height:3.4em}
+#vsCount{font-family:'Russo One',sans-serif;font-style:italic;font-size:calc(var(--s)*60px);color:#fff;text-shadow:0 0 18px #ff2a6a}
+#oExit{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*30px);padding:.5em 1.2em;min-height:0;display:none}
+#over.vs #oExit{display:block}
 @media (prefers-reduced-motion:reduce){.blink,#bomb.on,#title.on>*,#over.on>*,#over.on .info,#over.on #oStart{animation:none!important}}
 </style>
 </head>
@@ -119,6 +133,17 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
     <div class="blink" id="tStart">TOCÁ PARA EMPEZAR</div>
     <div class="sub" id="tBest"></div>
     <div class="ver" id="tVer"></div>
+    <button class="btn" id="tVs">VERSUS EN LÍNEA</button>
+  </div>
+  <div id="vs" class="ov">
+    <div class="h">VERSUS</div>
+    <div id="vsMenu" class="row"><button class="btn" id="vsNew">CREAR SALA</button><button class="btn" id="vsJoinBtn">UNIRSE</button></div>
+    <div id="vsJoinRow" class="row" style="display:none"><input id="vsCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO"><button class="btn" id="vsGo">ENTRAR</button></div>
+    <div id="vsRoom"></div>
+    <div id="vsShip"><div>TU NAVE: <span id="vsShipName"></span></div><img id="vsShipImg" src="img/j3_0.png" alt=""></div>
+    <div id="vsCount"></div>
+    <div id="vsMsg"></div>
+    <button class="btn" id="vsBack">VOLVER</button>
   </div>
   <div id="pause" class="ov">
     <div class="h">PAUSA</div>
@@ -139,6 +164,7 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
     <div class="oTop"><div class="big" id="oScore"></div></div>
     <div class="h">GAME OVER</div>
     <div class="oBot"><div class="info" id="oInfo"></div><div class="blink" id="oStart">TOCÁ PARA JUGAR OTRA VEZ</div></div>
+    <button class="btn" id="oExit">SALIR</button>
   </div>
 </div>
 <div id="ctl" class="hide">
@@ -151,6 +177,7 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 'use strict';
 // ================= CONSTANTES Y UTILIDADES =================
 const W=270,H=480,STEP=1/120,CHARGE_T=30,PSPEED=165,FIRE_RATE=10;
+const TRIPLE_VX=80;   // triple disparo: velocidad de costado de las dos balas abiertas (≈ 7,6° con 600 de subida)
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let RES=1;   // px reales por unidad de juego (lo fija layout)
@@ -167,7 +194,11 @@ const BGS={space:'ESPACIO',flat:'CIUDAD',['3d']:'CIUDAD 3D'};if(!BGS[opts.bg])op
 delete opts.vec;
 const SKINS={j3:'ROSA 360',j1:'J1 ROSA',j2:'J2 CELESTE',art:'ARTE',vec:'VECTOR',pix:'PIXEL'};if(!SKINS[opts.skin])opts.skin='j1';
 if(opts.skinV!==3){opts.skin='j3';opts.skinV=3}   // al llegar una nave nueva, arrancar con ella (una sola vez)
-const smooth=()=>opts.skin!=='pix';
+// En versus cada uno usa la nave de giro 360 (j3): el que crea la sala rosa, el que se une la misma teñida de celeste (j3c).
+const VS_SKIN={j3:{name:'ROSA',col:'#ff5aa8'},j3c:{name:'CELESTE',col:'#5ad8ff'}},CELESTE='hue-rotate(-140deg) saturate(1.1) brightness(1.2)';
+let skinOver=null;   // nave forzada mientras dura un versus (no toca la elegida en opciones)
+const skinNow=()=>skinOver||opts.skin;
+const smooth=()=>skinNow()!=='pix';
 let best=load('mb_best',0);
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -332,14 +363,14 @@ for(const k in BOSSDEF){const im=new Image();im.onload=()=>{BOSS_ART[k]={};for(c
 Promise.all(Object.entries(ART_FILES).map(([k,f])=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok([k,im]);im.onerror=ko;im.src='img/'+f+'.png'}))).then(list=>{
   const I=Object.fromEntries(list);
   const sw=ART_W.ship;
-  for(const [k,pre] of [['art','ship'],['j1','j1_'],['j2','j2_'],['j3','j3_']]){
-    const frames=ROLLS[k==='art'?'ship':k].map((r,i)=>Object.assign(imgSprite(I[pre+i],sw),{eng:r.dx.map(v=>v*sw),engY:r.dy*sw-.6}));
+  for(const [k,pre,flt] of [['art','ship'],['j1','j1_'],['j2','j2_'],['j3','j3_'],['j3c','j3_',CELESTE]]){
+    const frames=ROLLS[k==='art'?'ship':k==='j3c'?'j3':k].map((r,i)=>Object.assign(imgSprite(I[pre+i],sw,flt),{eng:r.dx.map(v=>v*sw),engY:r.dy*sw-.6}));
     ARTSHIPS[k]=frames.length===8?{M:frames[0],L:frames[7],R:frames[1],full:frames}:{M:frames[3],L:frames[1],R:frames[5],roll:frames}}
   const set={SHIP:ARTSHIPS.art,SPR:{},EB:VEC.EB};
   for(const t of ['drone','gunner','heavy','diver']){set.SPR[t]={};for(const team in PAL)set.SPR[t][team]=imgSprite(I[t],ART_W[t],HUE[team])}
   ARTSET=set;applySet();
 }).catch(()=>{});
-function applySet(){const s=opts.skin==='pix'?PIX:ARTSHIPS[opts.skin]&&ARTSET?ARTSET:VEC;SHIP=s===ARTSET?ARTSHIPS[opts.skin]:s.SHIP;SPR=s.SPR;EB=s.EB}
+function applySet(){const k=skinNow(),s=k==='pix'?PIX:ARTSHIPS[k]&&ARTSET?ARTSET:VEC;SHIP=s===ARTSET?ARTSHIPS[k]:s.SHIP;SPR=s.SPR;EB=s.EB}
 applySet();
 
 // ================= FONDO PSEUDO-3D (plano estilo Mode 7) =================
@@ -680,7 +711,7 @@ function newField(){
     p:{x:W/2,y:H+24,vx:0,vy:0,bank:0,holdT:0,holdDir:0,rolled:false,rollT:0,rollDir:0,rollCD:0,dodged:false,alive:true,inv:2.6,respawn:0,enter:.8,recoil:0,fireT:0,muzzle:0},
     en:[],pb:[],eb:[],pt:[],pops:[],bomb:null,next:2.2,q:[],lastHeavy:-99,overT:0,
     power:1,items:[],itemIdx:0,dim:0,bossIdx:0,boss:null,warned:false,warnT:0,warnMsg:'',bossShift:0,
-    rocks:[],chips:[],rockT:rnd(...ROCK_LOOSE),rainIdx:0,rain:0,rainSp:0,rainForce:false};
+    inbox:[],inT:0,stT:0,rocks:[],chips:[],rockT:rnd(...ROCK_LOOSE),rainIdx:0,rain:0,rainSp:0,rainForce:false};
 }
 const hitstop=t=>{hitT=Math.max(hitT,t)};
 const slow=(s,d)=>{tscale=Math.min(tscale,s);slowT=Math.max(slowT,d)};
@@ -724,7 +755,8 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('keydown',e=>{
   if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
   if(e.repeat)return;keys[e.code]=true;
-  if(state==='title'&&['Enter','Space','KeyZ'].includes(e.code))start();
+  if(VS.st!=='off'&&state!=='play'){}   // en la sala o el fin de un versus el teclado no arranca una partida suelta
+  else if(state==='title'&&['Enter','Space','KeyZ'].includes(e.code))start();
   else if(state==='over'&&['Enter','Space','KeyZ'].includes(e.code)&&performance.now()-overAt>OVER_WAIT)start();
   else if(state==='play'){if(['KeyX','KeyK','ShiftLeft','ShiftRight'].includes(e.code))inp.bomb=true;if(e.code==='Escape'||e.code==='KeyP')pause()}
   else if(state==='pause'&&(e.code==='Escape'||e.code==='KeyP'))resume();
@@ -932,7 +964,7 @@ function explode(x,y,s,ramp,delay){
 }
 function kill(e,byBomb){
   if(e.dead)return;e.dead=true;
-  F.score+=e.score;F.sent++;F.outbox.push(e.type);
+  F.score+=e.score;F.sent++;F.outbox.push(e.type);if(VS.live&&!e.sent)vsSend('k',{e:e.type});   // los que mandó el rival no se devuelven
   pop(e.x,e.y-6,e.score,e.type==='heavy'?'#ffd060':'#fff');
   const ramp=PAL[e.team];
   if(e.type==='heavy'){
@@ -1040,7 +1072,7 @@ function pickup(it){
   it.gone=true;const p=F.p;
   const life=it.kind==='life',col=life?'#ff7ab0':'#7dffc8';
   if(life){if(F.lives<MAX_LIVES){F.lives++;pop(p.x,p.y-22,'+1 VIDA',col)}else{F.score+=1000;pop(p.x,p.y-22,'1000',col)}}
-  else if(F.power<2){F.power=2;pop(p.x,p.y-22,'DOBLE DISPARO',col)}else{F.score+=500;pop(p.x,p.y-22,'500',col)}
+  else if(F.power<3){F.power++;pop(p.x,p.y-22,F.power===2?'DOBLE DISPARO':'TRIPLE DISPARO',col)}else{F.score+=500;pop(p.x,p.y-22,'500',col)}
   P({k:'ring',x:it.x,y:it.y,r:4,vr:200,life:.3,max:.3});
   for(let i=0;i<10;i++){const a=rnd(0,TAU),s=rnd(60,160);P({k:'spark',x:it.x,y:it.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3,max:.3,c:life?'#ffb0d0':'#9dffd8'})}
   flash(.15,life?'#ff80b8':'#80ffd0');buzz(40);sfx('power');
@@ -1056,7 +1088,7 @@ function drawItems(){
   for(const it of F.items){
     const x=it.x,y=it.y,pu=Math.sin(it.t*8),hue=(it.t*180)%360;
     const seq=BOXSEQ[it.kind],bim=BOXIMGS[boxFrame(seq,it.t)]||BOXIMGS[seq[0][0]];
-    if(bim&&opts.skin!=='pix'){
+    if(bim&&skinNow()!=='pix'){
       const w=15,h=w*113/116;   // sin latido; las dos del tamaño de la P   // proporción de la caja P
       ctx.imageSmoothingEnabled=true;ctx.drawImage(bim,x-w/2,y-h/2,w,h);
       continue}
@@ -1092,7 +1124,8 @@ function updPlayer(dt){
     const hx=inp.x>.8?1:inp.x<-.8?-1:0;
     if(hx&&hx===p.holdDir)p.holdT+=dt;else{p.holdDir=hx;p.holdT=0;p.rolled=false}
     if(SHIP.full&&hx&&!p.rolled&&p.rollCD<=0&&p.holdT>=ROLL360_HOLD){p.rolled=true;p.rollT=ROLL360_T;p.rollDir=hx;p.rollCD=ROLL360_T+ROLL360_COOL;p.dodged=false;sfx('roll')}
-    if(inp.fire){F.firing=true;if(p.fireT<=0){p.fireT=1/FIRE_RATE;if(F.power>=2)F.pb.push({x:p.x-4,y:p.y-8},{x:p.x+4,y:p.y-8});else F.pb.push({x:p.x,y:p.y-14});p.recoil=1;p.muzzle=.045;sfx('shot')}}
+    if(inp.fire){F.firing=true;if(p.fireT<=0){p.fireT=1/FIRE_RATE;if(F.power>=3)F.pb.push({x:p.x,y:p.y-14},{x:p.x-5,y:p.y-8,vx:-TRIPLE_VX},{x:p.x+5,y:p.y-8,vx:TRIPLE_VX});   // triple: uno derecho y dos abiertos
+      else if(F.power>=2)F.pb.push({x:p.x-4,y:p.y-8},{x:p.x+4,y:p.y-8});else F.pb.push({x:p.x,y:p.y-14});p.recoil=1;p.muzzle=.045;sfx('shot')}}
   }
   if(!F.firing&&F.charge<1){F.charge=Math.min(1,F.charge+dt/CHARGE_T);if(F.charge>=1)bombReady()}
   if(inp.bomb){inp.bomb=false;if(F.charge>=1&&p.alive&&!F.bomb)doBomb()}
@@ -1104,7 +1137,7 @@ function update(dt){
   F.t+=dt;F.diff=1+F.t/55;
   director(dt);updPlayer(dt);
   const p=F.p;
-  for(const b of F.pb){b.y-=600*dt;if(b.y+600*dt<=-12)continue;   // fuera del alcance de siempre: sólo se ve
+  for(const b of F.pb){b.y-=600*dt;if(b.vx)b.x+=b.vx*dt;if(b.y+600*dt<=-12)continue;   // fuera del alcance de siempre: sólo se ve
     for(const e of F.en){if(e.dead||e.gone||e.state==='dying'||e.state==='leave')continue;if(Math.abs(b.x-e.x)<(e.rx||e.r)+1.5&&Math.abs(b.y-e.y)<(e.ry||e.r)+5){b.dead=true;hitEnemy(e,b.x,b.y,1);break}}
     if(!b.dead&&b.y>-8)for(const q of F.rocks)if(!q.dead&&Math.hypot(b.x-q.x,b.y-q.y)<q.r+2){b.dead=true;hitRock(q,1,true,b.x,b.y);break}}
   F.pb=F.pb.filter(b=>!b.dead&&b.y>VY0-12);
@@ -1127,7 +1160,7 @@ function update(dt){
     else if(q.k==='ring'){q.r+=q.vr*dt;q.vr*=1-dt*4}else if(q.k==='smoke')q.r+=dt*6;else if(q.k==='dust'){q.r+=q.vr*dt;q.vr*=1-dt*2.5;q.vx*=1-dt*3;q.vy*=1-dt*3}}
   F.pt=F.pt.filter(q=>q.life>0||q.delay>0);
   for(const o of F.pops){o.y-=20*dt;o.life-=dt}F.pops=F.pops.filter(o=>o.life>0);
-  updItems(dt);updRocks(dt);
+  updItems(dt);updRocks(dt);if(VS.live)vsTick(dt);
   if(F.overT>0){F.overT-=dt;if(F.overT<=0)gameOver()}
 }
 
@@ -1171,7 +1204,7 @@ function drawPlayer(p,ft){
   const fl=4+Math.random()*3+(p.vy<-20?5:0)-(p.vy>20?2:0);
   for(const dx of en.eng)flame(p.x+dx*sq,y+en.engY-(fullArt?1.6:0),fl+(fullArt?1.6:0));
   ctx.globalCompositeOperation='source-over';
-  if(p.muzzle>0){ctx.globalCompositeOperation='lighter';for(const o of (F.power>=2?[-4,4]:[0])){ctx.fillStyle='#fff8c0';ctx.fillRect(Math.round(p.x+o)-1,top-3,2,5);ctx.fillStyle='rgba(255,110,60,.85)';ctx.fillRect(Math.round(p.x+o)-2,top-1,4,2)}ctx.globalCompositeOperation='source-over'}
+  if(p.muzzle>0){ctx.globalCompositeOperation='lighter';for(const o of (F.power>=3?[-5,0,5]:F.power>=2?[-4,4]:[0])){ctx.fillStyle='#fff8c0';ctx.fillRect(Math.round(p.x+o)-1,top-3,2,5);ctx.fillStyle='rgba(255,110,60,.85)';ctx.fillRect(Math.round(p.x+o)-2,top-1,4,2)}ctx.globalCompositeOperation='source-over'}
   ctx.globalAlpha=1;
   if(F.ready){ctx.strokeStyle=`rgba(255,210,90,${.45+.3*Math.sin(ft*12)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(p.x),Math.round(y),15+Math.sin(ft*12)*1.5,0,TAU);ctx.stroke()}
   if(opts.hitbox&&!d){ctx.fillStyle='#ff2a4a';disc(p.x,p.y+1,2.4);ctx.fillStyle='#fff';disc(p.x,p.y+1,1.2)}
@@ -1233,10 +1266,10 @@ function hud(){
   ctx.fillStyle='rgba(6,3,16,.6)';ctx.fillRect(0,0,WS,HUD_TH);
   txt('1P',M,3,'#ff4a5a');txt(String(F.score).padStart(7,'0'),M+15,3,'#fff');
   txt('HI',M,13,'#9a90c0');txt(String(Math.max(best,F.score)).padStart(7,'0'),M+15,13,'#9a90c0');
-  txt('RIVAL',WS/2,3,'#ff7a8a','center');txt('+'+F.sent,WS/2,13,'#ff7a8a','center');
+  txt('RIVAL',WS/2,3,'#ff7a8a','center');txt(VS.live?String(VS.rv.sc).padStart(7,'0')+' x'+VS.rv.lv:'+'+F.sent,WS/2,13,'#ff7a8a','center');
   const rx=WS-M-20-6,lh=9,lw=lh*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;
   for(let i=0;i<F.lives;i++)ctx.drawImage(SHIP.M.n,rx-lw-i*(lw+3),3,lw,lh);
-  if(F.power>=2)txt('x2',rx,13,'#7dffc8','right');
+  if(F.power>=2)txt('x'+F.power,rx,13,'#7dffc8','right');
   // Nombre y barra de vida del jefe, debajo del marcador. Cuando terminó de entrar: el nombre baja apareciendo, la barra
   // se abre desde el centro y después se llena. Al morir se desvanecen.
   const B=F.boss,ez=t=>1-Math.pow(1-clamp(t,0,1),3);
@@ -1331,29 +1364,109 @@ function goFull(){
   const el=document.documentElement;if(!el.requestFullscreen)return;
   try{el.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}
 }
-function start(){
+function start(versus){
   goFull();audioInit();F=newField();state='play';acc=0;hitT=0;slowT=0;tscale=1;shakeT=0;flashA=0;
-  show('title',false);show('over',false);show('pause',false);musicStart();sfx('start');
+  VS.live=!!versus;if(!versus&&VS.st!=='off')vsLeave();
+  show('title',false);show('over',false);show('pause',false);show('vs',false);musicStart();sfx('start');
 }
-function pause(){if(state!=='play')return;state='pause';show('pause',true);musicStop();fireIds.clear();padRelease();refreshToggles()}
+function pause(){if(state!=='play'||VS.live)return;   // en versus no hay pausa: el rival sigue jugando
+  state='pause';show('pause',true);musicStop();fireIds.clear();padRelease();refreshToggles()}
 function resume(){if(state!=='pause')return;state='play';show('pause',false);audioInit();musicStart()}
 const OVER_WAIT=800;   // ms antes de poder reintentar, para no saltear el fin de partida con el dedo todavía apoyado
 function gameOver(){
+  if(VS.live){vsEnd(false);return}
   state='over';const nb=F.score>best;if(nb){best=F.score;save('mb_best',best)}
+  $('over').classList.remove('vs');$('over').querySelector('.h').textContent='GAME OVER';$('oStart').textContent='TOCÁ PARA JUGAR OTRA VEZ';
   $('oScore').textContent=String(F.score).padStart(7,'0');
   $('oInfo').innerHTML=(nb?'¡NUEVO RÉCORD!<br>':'RÉCORD '+best+'<br>')+'ENVIADOS AL RIVAL: '+F.sent+'<br>TIEMPO: '+Math.floor(F.t)+'s';
   show('over',true);musicStop();sfx('over');overAt=performance.now();fireIds.clear();padRelease();
 }
 function refreshToggles(){document.querySelectorAll('.tg').forEach(b=>{if(b.dataset.o==='skin'){b.textContent='NAVES: '+SKINS[opts.skin];b.classList.add('y');return}if(b.dataset.o==='bg'){b.textContent='FONDO: '+BGS[opts.bg];b.classList.add('y');return}const on=!!opts[b.dataset.o];b.classList.toggle('y',on);b.textContent=b.textContent.replace(/ (SI|NO)$/,'')+(on?' SI':' NO')})}
 function applyOpts(){applySet();if(A.ctx){A.sfx.gain.value=opts.sfx?.7:0;A.mus.gain.value=opts.music?.4:0}$('crt').classList.toggle('off',!opts.crt);save('mb_opts',opts);refreshToggles()}
-$('title').addEventListener('click',start);
-$('over').addEventListener('click',()=>{audioInit();if(performance.now()-overAt>OVER_WAIT)start()});
+$('title').addEventListener('click',()=>start());
+$('over').addEventListener('click',()=>{audioInit();if(performance.now()-overAt<=OVER_WAIT)return;if(VS.st!=='off')vsRematch();else start()});
 $('pauseBtn').addEventListener('click',()=>{audioInit();pause()});
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{audioInit();
   if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>OVER_WAIT)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
+// ================= VERSUS EN LÍNEA =================
+// Cada celular juega su propia partida; por Supabase Realtime (broadcast, sin tablas) viajan sólo mensajes cortos:
+//   k {e}: maté un enemigo de tipo e → al rival le aparece uno igual, con el color del que lo manda (azul)
+//   s {sc,lv}: mi puntaje y vidas (cada VS_STATE s) · d: perdí todas las vidas → gana el otro
+//   go: arranca la cuenta regresiva (lo manda el que creó la sala) · r: listo para la revancha
+// Sala = canal 'mb-' + código de 4 letras; la presencia dice cuántos hay (2 = completa). Los jefes y las cajas salen
+// a horarios fijos, así que con arrancar juntos ya quedan parejos. Gana el último que queda con vida.
+const SB_URL='https://upopavuhizkxbmerltkm.supabase.co',SB_KEY='sb_publishable_5UEL5Q1cYCMXIuIqXOBgCg_xEzztJew';   // datos públicos del proyecto master-buster
+const VS_CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ',VS_STATE=.5,VS_GAP=.4,VS_COUNT=3;
+const VS={st:'off',live:false,code:'',host:false,ch:null,cl:null,peers:0,me:Math.random().toString(36).slice(2,10),rv:{sc:0,lv:3},ready:{me:false,rv:false},to:0};
+const vsMsg=t=>{$('vsMsg').innerHTML=t};
+function vsUI(menu){$('vsMenu').style.display=menu==='menu'?'flex':'none';$('vsJoinRow').style.display=menu==='join'?'flex':'none'}
+function vsOpen(){audioInit();VS.st='lobby';$('vsShip').style.display='none';show('title',false);show('over',false);show('vs',true);vsUI('menu');$('vsRoom').textContent='';$('vsCount').textContent='';vsMsg('JUGÁ CONTRA UN AMIGO, CADA UNO EN SU CELULAR.<br>LO QUE MATÁS LE LLEGA AL OTRO. GANA EL ÚLTIMO EN PIE.')}
+function vsLoadLib(){return window.supabase?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('lib'));document.head.append(sc)})}
+function vsSend(t,o){if(VS.ch)VS.ch.send({type:'broadcast',event:'m',payload:Object.assign({t},o)})}
+async function vsConnect(code,host){
+  VS.code=code;VS.host=host;vsShowShip(host?'j3':'j3c');VS.peers=0;VS.ready={me:false,rv:false};vsUI('');$('vsRoom').textContent=code;vsMsg('CONECTANDO…');
+  try{await vsLoadLib()}catch(e){vsMsg('NO PUDE CARGAR LA CONEXIÓN.<br>REVISÁ INTERNET Y PROBÁ DE NUEVO.');vsUI('menu');return}
+  VS.cl=VS.cl||window.supabase.createClient(SB_URL,SB_KEY);
+  const ch=VS.cl.channel('mb-'+code,{config:{broadcast:{self:false},presence:{key:VS.me}}});VS.ch=ch;
+  ch.on('presence',{event:'sync'},()=>{if(VS.ch!==ch)return;VS.peers=Object.keys(ch.presenceState()).length;vsPeers()});
+  ch.on('broadcast',{event:'m'},({payload})=>{if(VS.ch===ch)vsOn(payload)});
+  ch.subscribe(async st=>{if(VS.ch!==ch)return;
+    if(st==='SUBSCRIBED'){await ch.track({at:Date.now()});VS.st='wait';
+      vsMsg(host?'PASALE ESTE CÓDIGO A TU AMIGO.<br>ESPERANDO RIVAL…':'BUSCANDO LA SALA…');
+      if(!host){clearTimeout(VS.to);VS.to=setTimeout(()=>{if(VS.ch===ch&&VS.peers<2){vsDrop();vsUI('join');vsMsg('NO ENCONTRÉ ESA SALA. FIJATE EL CÓDIGO.')}},5000)}}
+    else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){vsDrop();vsUI('menu');vsMsg('SE CORTÓ LA CONEXIÓN. PROBÁ DE NUEVO.')}});
+}
+function vsShowShip(k){skinOver=k;applySet();const d=VS_SKIN[k];$('vsShipName').textContent=d.name;$('vsShipName').style.color=d.col;
+  $('vsShipImg').style.filter=k==='j3c'?CELESTE:'';$('vsShip').style.display='flex'}
+function vsDrop(){clearTimeout(VS.to);$('vsShip').style.display='none';if(VS.ch){const c=VS.ch;VS.ch=null;c.unsubscribe();VS.cl&&VS.cl.removeChannel(c)}VS.peers=0;$('vsRoom').textContent=''}
+function vsLeave(){vsDrop();skinOver=null;applySet();$('vsShip').style.display='none';VS.st='off';VS.live=false;show('vs',false);$('over').classList.remove('vs')}
+function vsPeers(){
+  if(VS.peers>2&&VS.st==='wait'&&!VS.host){vsDrop();vsUI('join');vsMsg('ESA SALA YA ESTÁ LLENA.');return}
+  if(VS.peers>=2&&VS.st==='wait'){clearTimeout(VS.to);vsMsg('¡RIVAL CONECTADO!');if(VS.host){vsSend('go');vsCountdown()}}
+  else if(VS.peers<2&&(VS.st==='count'||VS.st==='play')){if(VS.st==='play'&&state==='play')vsEnd(true,'TU RIVAL SE DESCONECTÓ');else{VS.st='wait';show('vs',true);$('vsCount').textContent='';vsMsg('TU RIVAL SE FUE. ESPERANDO…')}}
+  else if(VS.peers<2&&VS.st==='end'){$('oStart').textContent='TU RIVAL SE FUE';VS.ready.rv=false}
+}
+function vsOn(m){
+  if(m.t==='go'){if(VS.st==='wait'||VS.st==='end')vsCountdown()}
+  else if(m.t==='k'){if(VS.live&&state==='play'&&ET[m.e]&&m.e!=='boss')F.inbox.push(m.e)}
+  else if(m.t==='s'){VS.rv.sc=m.sc|0;VS.rv.lv=m.lv|0}
+  else if(m.t==='d'){VS.rv.lv=0;VS.rv.sc=m.sc|0;if(VS.live&&state==='play')vsEnd(true,'TU RIVAL PERDIÓ TODAS SUS VIDAS')}
+  else if(m.t==='r'){VS.ready.rv=true;vsReadyCheck()}
+}
+function vsCountdown(){
+  VS.st='count';VS.rv={sc:0,lv:3};VS.ready={me:false,rv:false};show('over',false);show('title',false);show('vs',true);vsUI('');vsMsg('¡PREPARATE!');
+  let n=VS_COUNT;const step=()=>{if(VS.st!=='count')return;if(n>0){$('vsCount').textContent=n;sfx('tele');n--;setTimeout(step,1000)}else{$('vsCount').textContent='';VS.st='play';start(true)}};step()}
+function vsTick(dt){
+  F.stT-=dt;if(F.stT<=0){F.stT=VS_STATE;vsSend('s',{sc:F.score,lv:F.lives})}
+  // lo que manda el rival entra de a uno, separado VS_GAP s, por arriba y con su color
+  F.inT-=dt;if(F.inbox.length&&F.inT<=0){F.inT=VS_GAP;const t=F.inbox.shift(),D=F.diff,o={team:'blue',sent:true};
+    if(t==='drone')spawn('drone',rnd(30,W-30),-12,Object.assign(o,{vy:60+D*6,amp:rnd(8,30),w:2.2,ph:rnd(0,TAU)}));
+    else if(t==='gunner')spawn('gunner',rnd(50,W-50),-14,Object.assign(o,{vy:170}));
+    else if(t==='diver')spawn('diver',rnd(30,W-30),-12,Object.assign(o,{ty:rnd(50,150),vy:0}));
+    else if(t==='heavy')spawn('heavy',rnd(70,W-70),-22,Object.assign(o,{vy:22}))}
+}
+function vsEnd(won,why){
+  if(!won)vsSend('d',{sc:F.score});
+  VS.live=false;VS.st='end';state='over';
+  const o=$('over');o.classList.add('vs');o.querySelector('.h').textContent=won?'¡GANASTE!':'PERDISTE';
+  $('oScore').textContent=String(F.score).padStart(7,'0');
+  $('oInfo').innerHTML=(why?why+'<br>':'')+'RIVAL: '+String(VS.rv.sc).padStart(7,'0')+'<br>ENVIADOS AL RIVAL: '+F.sent+'<br>TIEMPO: '+Math.floor(F.t)+'s';
+  $('oStart').textContent=VS.peers>=2?'TOCÁ PARA LA REVANCHA':'TU RIVAL SE FUE';
+  show('over',true);musicStop();sfx('over');overAt=performance.now();fireIds.clear();padRelease();
+}
+function vsRematch(){if(VS.st!=='end'||VS.peers<2||VS.ready.me)return;VS.ready.me=true;vsSend('r');$('oStart').textContent=VS.ready.rv?'¡VAMOS!':'ESPERANDO AL RIVAL…';vsReadyCheck()}
+function vsReadyCheck(){if(VS.st==='end'&&VS.ready.rv&&!VS.ready.me)$('oStart').textContent='TU RIVAL QUIERE LA REVANCHA. TOCÁ';if(VS.host&&VS.ready.me&&VS.ready.rv&&VS.st==='end'){vsSend('go');vsCountdown()}}
+const vsBtn=(id,fn)=>{const b=$(id);b.addEventListener('click',e=>{e.stopPropagation();audioInit();fn()});['touchstart','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()))};
+vsBtn('tVs',vsOpen);
+vsBtn('vsNew',()=>{let c='';for(let i=0;i<4;i++)c+=VS_CODE_CH[Math.floor(Math.random()*VS_CODE_CH.length)];vsConnect(c,true)});
+vsBtn('vsJoinBtn',()=>{vsUI('join');vsMsg('ESCRIBÍ EL CÓDIGO QUE TE PASÓ TU AMIGO.');$('vsCode').value='';$('vsCode').focus()});
+vsBtn('vsGo',()=>{const c=$('vsCode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){vsMsg('EL CÓDIGO TIENE 4 LETRAS.');return}vsConnect(c,false)});
+$('vsCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('vsGo').click()});
+vsBtn('vsBack',()=>{vsLeave();show('title',true)});
+vsBtn('oExit',()=>{vsLeave();show('over',false);state='title';show('title',true)});
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v1.03';$('tVer').textContent=VERSION;
+const VERSION='v1.06';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
@@ -1405,7 +1518,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.MB={VEC,PIX,get ART(){return ARTSET},CLOUD,GROUND,PATTERNS,get F(){return F},asts,AST_IMG};   // acceso para depurar desde la consola
+window.MB={VEC,PIX,get ART(){return ARTSET},CLOUD,GROUND,PATTERNS,get F(){return F},asts,AST_IMG,VS};   // acceso para depurar desde la consola
 }
 </script>
 </body>
