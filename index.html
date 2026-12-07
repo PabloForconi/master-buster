@@ -1532,7 +1532,7 @@ $('vsCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter
 vsBtn('vsBack',()=>{if(!$('vsPMenu').classList.contains('on')){vsDrop();VS.st='lobby';skinOver=null;applySet();vsUI('menu');vsMsg('');return}vsLeave();show('title',true)});   // desde la sala vuelve al menú de versus; desde el menú, al inicio
 vsBtn('oExit',()=>{vsLeave();show('over',false);state='title';show('title',true)});
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v1.06';$('tVer').textContent=VERSION;
+const VERSION='v1.07';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
