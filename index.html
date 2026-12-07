@@ -107,14 +107,33 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 @keyframes pu{to{border-color:rgba(255,230,120,1);background:rgba(255,190,40,.22);box-shadow:0 0 14px rgba(255,200,70,.35)}}
 /* Versus en línea: botón en el inicio, pantalla de sala y salir en el fin de partida. */
 #tVs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*30px);padding:.5em 1.2em;min-height:0}
-#vs{background:rgba(8,4,20,.82)}
-#vs .row{display:flex;gap:calc(var(--s)*6px);justify-content:center}
-#vsCode{font:700 calc(var(--s)*14px) 'Silkscreen',monospace;width:6.2em;text-align:center;text-transform:uppercase;letter-spacing:.2em;padding:.3em;border:2px solid #6a5a90;border-radius:4px;background:#1a1030;color:#fff}
-#vsRoom{font-size:calc(var(--s)*22px);color:#ffd060;letter-spacing:.25em}
-#vsShip{display:none;flex-direction:column;align-items:center;gap:calc(var(--s)*6px);font-size:calc(var(--s)*9px)}
-#vsShip img{width:calc(var(--s)*44px);image-rendering:auto}
-#vsMsg{font-size:calc(var(--s)*8px);color:#d8cff0;line-height:1.7;min-height:3.4em}
-#vsCount{font-family:'Russo One',sans-serif;font-style:italic;font-size:calc(var(--s)*60px);color:#fff;text-shadow:0 0 18px #ff2a6a}
+#vs{background:rgba(8,4,20,.86);justify-content:flex-start;padding-top:calc(var(--s)*70px)}
+#vs .vsP{display:none;flex-direction:column;align-items:center;gap:calc(var(--s)*10px);margin-top:calc(var(--s)*14px)}
+#vs .vsP.on{display:flex;animation:rise .3s cubic-bezier(.2,.8,.3,1) backwards}
+#vs .vsP .btn{width:calc(var(--s)*150px)}
+.vsTxt{font-size:calc(var(--s)*8px);color:#d8cff0;line-height:1.9}
+.vsTxt b{color:#ffd060;font-weight:400}
+.vsLbl{font-size:calc(var(--s)*7px);color:#9a8ac0;letter-spacing:.12em}
+#vsCode{font:700 calc(var(--s)*18px) 'Silkscreen',monospace;width:5.4em;text-align:center;text-transform:uppercase;letter-spacing:.25em;padding:.3em .2em .3em .45em;border:2px solid #6a5a90;border-radius:6px;background:#1a1030;color:#ffd060}
+#vsCode:focus{outline:none;border-color:#ffd060}
+#vsRoom{font-size:calc(var(--s)*24px);color:#ffd060;letter-spacing:.3em;padding:.25em .3em .25em .6em;border:2px dashed #6a5a90;border-radius:6px;background:#1a1030}
+.vsPick{display:flex;gap:calc(var(--s)*10px)}
+.vsCard{--c:#fff;width:calc(var(--s)*66px);padding:calc(var(--s)*8px) 0 calc(var(--s)*6px);border:2px solid #3a2a58;border-radius:6px;background:#140a24;color:#8a7aa8;font:700 calc(var(--s)*8px) 'Silkscreen',monospace;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*6px);cursor:pointer;opacity:.55;transition:opacity .15s,box-shadow .15s}
+.vsCard img{width:calc(var(--s)*32px)}
+.vsCard.sel{opacity:1;color:var(--c);border-color:var(--c);box-shadow:0 0 12px var(--c),inset 0 0 10px rgba(255,255,255,.08)}
+.vsDuel{display:flex;align-items:center;gap:calc(var(--s)*8px)}
+.vsSide{width:calc(var(--s)*64px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*5px);font-size:calc(var(--s)*9px)}
+.vsSide img{width:calc(var(--s)*42px);filter:drop-shadow(0 0 6px var(--c))}
+.vsSide small{font-size:calc(var(--s)*7px);color:#d8cff0}
+.vsVs{font-family:'Russo One',sans-serif;font-style:italic;font-size:calc(var(--s)*16px);color:#ffd060}
+#vsMsg{font-size:calc(var(--s)*8px);color:#d8cff0;line-height:1.7;min-height:3.4em;margin-top:calc(var(--s)*14px)}
+#vsMsg.wait::after{content:'';display:inline-block;width:1.5em;text-align:left;animation:dots 1.2s steps(4,end) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+#vsBack{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*30px);padding:.5em 1.2em;min-height:0}
+#vsBack:active{transform:translateX(-50%) translateY(2px)}
+#vsCount{font-family:'Russo One',sans-serif;font-style:italic;font-size:calc(var(--s)*54px);color:#fff;text-shadow:0 0 18px #ff2a6a;min-width:1.1em;height:1.2em;line-height:1.2em}
+#vsCount.pop{animation:vsPop .5s cubic-bezier(.2,.8,.3,1)}
+@keyframes vsPop{from{transform:scale(1.9);opacity:0}to{transform:none;opacity:1}}
 #oExit{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*30px);padding:.5em 1.2em;min-height:0;display:none}
 #over.vs #oExit{display:block}
 @media (prefers-reduced-motion:reduce){.blink,#bomb.on,#title.on>*,#over.on>*,#over.on .info,#over.on #oStart{animation:none!important}}
@@ -137,11 +156,35 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
   </div>
   <div id="vs" class="ov">
     <div class="h">VERSUS</div>
-    <div id="vsMenu" class="row"><button class="btn" id="vsNew">CREAR SALA</button><button class="btn" id="vsJoinBtn">UNIRSE</button></div>
-    <div id="vsJoinRow" class="row" style="display:none"><input id="vsCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO"><button class="btn" id="vsGo">ENTRAR</button></div>
-    <div id="vsRoom"></div>
-    <div id="vsShip"><div>TU NAVE: <span id="vsShipName"></span></div><img id="vsShipImg" src="img/j3_0.png" alt=""></div>
-    <div id="vsCount"></div>
+    <div class="vsP" id="vsPMenu">
+      <div class="vsTxt">JUGÁ CONTRA UN AMIGO,<br>CADA UNO EN SU CELULAR.<br><br><b>LO QUE DESTRUÍS LE APARECE AL RIVAL.</b><br><b>GANA EL ÚLTIMO EN PIE.</b></div>
+      <button class="btn" id="vsNew">CREAR SALA</button>
+      <button class="btn" id="vsJoinBtn">UNIRSE CON CÓDIGO</button>
+    </div>
+    <div class="vsP" id="vsPJoin">
+      <div class="vsLbl">CÓDIGO DE LA SALA</div>
+      <input id="vsCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="····">
+      <button class="btn" id="vsGo">ENTRAR</button>
+    </div>
+    <div class="vsP" id="vsPRoom">
+      <div class="vsLbl">CÓDIGO DE LA SALA</div>
+      <div id="vsRoom"></div>
+      <div id="vsPickBox" class="vsP on" style="margin-top:calc(var(--s)*10px);animation:none">
+        <div class="vsLbl">ELEGÍ TU NAVE</div>
+        <div class="vsPick">
+          <button class="vsCard" data-k="j3" style="--c:#ff5aa8"><img src="img/j3_0.png" alt=""><span>ROSA</span></button>
+          <button class="vsCard" data-k="j3c" style="--c:#5a9cff"><img src="img/j3_0.png" alt="" style="filter:hue-rotate(-110deg)"><span>AZUL</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="vsP" id="vsPCount">
+      <div class="vsDuel">
+        <div class="vsSide" id="vsMe"><img src="img/j3_0.png" alt=""><span></span><small>VOS</small></div>
+        <div class="vsVs">VS</div>
+        <div class="vsSide" id="vsRv"><img src="img/j3_0.png" alt=""><span></span><small>RIVAL</small></div>
+      </div>
+      <div id="vsCount"></div>
+    </div>
     <div id="vsMsg"></div>
     <button class="btn" id="vsBack">VOLVER</button>
   </div>
@@ -194,8 +237,8 @@ const BGS={space:'ESPACIO',flat:'CIUDAD',['3d']:'CIUDAD 3D'};if(!BGS[opts.bg])op
 delete opts.vec;
 const SKINS={j3:'ROSA 360',j1:'J1 ROSA',j2:'J2 CELESTE',art:'ARTE',vec:'VECTOR',pix:'PIXEL'};if(!SKINS[opts.skin])opts.skin='j1';
 if(opts.skinV!==3){opts.skin='j3';opts.skinV=3}   // al llegar una nave nueva, arrancar con ella (una sola vez)
-// En versus cada uno usa la nave de giro 360 (j3): el que crea la sala rosa, el que se une la misma teñida de celeste (j3c).
-const VS_SKIN={j3:{name:'ROSA',col:'#ff5aa8'},j3c:{name:'CELESTE',col:'#5ad8ff'}},CELESTE='hue-rotate(-140deg) saturate(1.1) brightness(1.2)';
+// En versus cada uno usa la nave de giro 360 (j3): el que crea la sala rosa, el que se une la misma teñida de azul (j3c, del tono del enemigo azul).
+const VS_SKIN={j3:{name:'ROSA',col:'#ff5aa8'},j3c:{name:'AZUL',col:'#5a9cff'}},NAVE_AZUL='hue-rotate(-110deg)';
 let skinOver=null;   // nave forzada mientras dura un versus (no toca la elegida en opciones)
 const skinNow=()=>skinOver||opts.skin;
 const smooth=()=>skinNow()!=='pix';
@@ -209,7 +252,8 @@ const disc=(x,y,r)=>{if(smooth()){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill(
 const PAL={
   red:['#2a0710','#7a1424','#d02a3a','#ff7466','#ffe2d2'],
   green:['#0a1f12','#1d5a2c','#3c9e48','#8fe07a','#eaffd2'],
-  blue:['#0a1030','#1c3a8a','#2f74e0','#7ac0ff','#e2f4ff']};
+  blue:['#0a1030','#1c3a8a','#2f74e0','#7ac0ff','#e2f4ff'],
+  pink:['#2a0720','#7a1450','#d02a8a','#ff74c0','#ffe2f2']};   // enemigos que manda el rival de nave rosa
 const EX={c:'#8ff8ff',d:'#16508a',w:'#ffffff',g:'#3a3f58',h:'#a8b0cc',y:'#ffe040',o:'#ff6a20',e:'#ffb030'};
 // Se dibuja la mitad izquierda + columna central; se espeja.
 const ART={
@@ -250,8 +294,21 @@ function vsprite(w,h,draw){
 // Silueta de un solo color (destello blanco al recibir daño, sombra negra).
 function sil(c,col){const k=mkc(c.width,c.height),q=k.getContext('2d');q.drawImage(c,0,0);q.globalCompositeOperation='source-in';q.fillStyle=col;q.fillRect(0,0,k.width,k.height);return k}
 // Sprite a partir de una imagen (arte ilustrado). w = ancho en unidades de juego.
+// Teñido a mano, píxel por píxel, con las mismas fórmulas que los filtros CSS hue-rotate/saturate/brightness:
+// Safari del iPhone no aplica ctx.filter en el canvas y dejaba todos los sprites con su color original.
+function tintPx(c,filter){
+  const ops=[...filter.matchAll(/(hue-rotate|saturate|brightness)\(([-\d.]+)(?:deg)?\)/g)].map(([,f,v])=>{v=+v;
+    if(f==='brightness')return[v,0,0,0,v,0,0,0,v];
+    if(f==='saturate')return[.213+.787*v,.715-.715*v,.072-.072*v,.213-.213*v,.715+.285*v,.072-.072*v,.213-.213*v,.715-.715*v,.072+.928*v];
+    const a=v*Math.PI/180,C=Math.cos(a),S=Math.sin(a);
+    return[.213+C*.787-S*.213,.715-C*.715-S*.715,.072-C*.072+S*.928,.213-C*.213+S*.143,.715+C*.285+S*.140,.072-C*.072-S*.283,.213-C*.213-S*.787,.715-C*.715+S*.715,.072+C*.928+S*.072]});
+  const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height),p=d.data,cl=v=>v<0?0:v>255?255:v;
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let r=p[i],gg=p[i+1],b=p[i+2];
+    for(const m of ops){const R=cl(m[0]*r+m[1]*gg+m[2]*b),G=cl(m[3]*r+m[4]*gg+m[5]*b),B=cl(m[6]*r+m[7]*gg+m[8]*b);r=R;gg=G;b=B}
+    p[i]=r;p[i+1]=gg;p[i+2]=b}
+  g.putImageData(d,0,0)}
 function imgSprite(im,w,filter){
-  const c=mkc(im.width,im.height),g=c.getContext('2d');if(filter)g.filter=filter;g.drawImage(im,0,0);
+  const c=mkc(im.width,im.height),g=c.getContext('2d');g.drawImage(im,0,0);if(filter)tintPx(c,filter);
   return {n:c,f:sil(c,'#fff'),s:sil(c,'#000'),w,h:w*im.height/im.width,vec:true};
 }
 // Polígono simétrico: puntos de la mitad izquierda, del centro superior al centro inferior.
@@ -342,7 +399,7 @@ const ROLLS={ship:ROLL,
 // y sigue disparando; después hay que esperar ROLL360_COOL s para otro.
 const ROLL360_HOLD=.25,ROLL360_T=.7,ROLL360_COOL=1.5,ROLL360_SCALE=.82;
 let ARTSHIPS={};
-const HUE={green:null,red:'hue-rotate(-95deg)',blue:'hue-rotate(125deg)'};
+const HUE={green:null,red:'hue-rotate(-95deg)',blue:'hue-rotate(125deg)',pink:'hue-rotate(-130deg)'};
 // ================= JEFES =================
 // img/jefe1.png y jefe2.png (arte/jefes.png cortado). Aparecen en horarios fijos (iguales para ambos jugadores):
 // BOSS_FIRST s, y después cada BOSS_EVERY s, alternando los dos. Mientras hay jefe no entran oleadas.
@@ -363,7 +420,7 @@ for(const k in BOSSDEF){const im=new Image();im.onload=()=>{BOSS_ART[k]={};for(c
 Promise.all(Object.entries(ART_FILES).map(([k,f])=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok([k,im]);im.onerror=ko;im.src='img/'+f+'.png'}))).then(list=>{
   const I=Object.fromEntries(list);
   const sw=ART_W.ship;
-  for(const [k,pre,flt] of [['art','ship'],['j1','j1_'],['j2','j2_'],['j3','j3_'],['j3c','j3_',CELESTE]]){
+  for(const [k,pre,flt] of [['art','ship'],['j1','j1_'],['j2','j2_'],['j3','j3_'],['j3c','j3_',NAVE_AZUL]]){
     const frames=ROLLS[k==='art'?'ship':k==='j3c'?'j3':k].map((r,i)=>Object.assign(imgSprite(I[pre+i],sw,flt),{eng:r.dx.map(v=>v*sw),engY:r.dy*sw-.6}));
     ARTSHIPS[k]=frames.length===8?{M:frames[0],L:frames[7],R:frames[1],full:frames}:{M:frames[3],L:frames[1],R:frames[5],roll:frames}}
   const set={SHIP:ARTSHIPS.art,SPR:{},EB:VEC.EB};
@@ -513,7 +570,8 @@ const NEB=[0,1,2].map(i=>{
   blurGA(o,w,h,NEB_BLUR,3);
   g.putImageData(img,0,0);
   return c});
-const nebTop=()=>opts.skin==='j2'?'cyan':'pink',nebBot=()=>opts.skin==='j2'?'pink':'cyan';
+const blueShip=()=>['j2','j3c'].includes(skinNow());   // con nave azul o celeste el fondo se invierte: azul arriba, rosa abajo
+const nebTop=()=>blueShip()?'cyan':'pink',nebBot=()=>blueShip()?'pink':'cyan';
 // Bruma tenue (manchas tipo vía láctea, mismo verde aclarado), lo más lejano después del fondo. 70×140 texels dibujados a 4×.
 const HAZE=[0,1].map(i=>{
   const R=mulberry(150+i*7),n1=vnoise(R),n2=vnoise(R),w=70,h=140,c=mkc(w,h),g=c.getContext('2d'),img=g.createImageData(w,h),o=img.data;
@@ -1391,21 +1449,27 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // ================= VERSUS EN LÍNEA =================
 // Cada celular juega su propia partida; por Supabase Realtime (broadcast, sin tablas) viajan sólo mensajes cortos:
-//   k {e}: maté un enemigo de tipo e → al rival le aparece uno igual, con el color del que lo manda (azul)
+//   k {e}: maté un enemigo de tipo e → al rival le aparece uno igual, con el color de la nave del que lo manda
 //   s {sc,lv}: mi puntaje y vidas (cada VS_STATE s) · d: perdí todas las vidas → gana el otro
-//   go: arranca la cuenta regresiva (lo manda el que creó la sala) · r: listo para la revancha
+//   go {c}: arranca la cuenta regresiva (lo manda el que creó la sala, con la nave que eligió; el otro usa la otra)
+//   r: listo para la revancha
 // Sala = canal 'mb-' + código de 4 letras; la presencia dice cuántos hay (2 = completa). Los jefes y las cajas salen
 // a horarios fijos, así que con arrancar juntos ya quedan parejos. Gana el último que queda con vida.
 const SB_URL='https://upopavuhizkxbmerltkm.supabase.co',SB_KEY='sb_publishable_5UEL5Q1cYCMXIuIqXOBgCg_xEzztJew';   // datos públicos del proyecto master-buster
 const VS_CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ',VS_STATE=.5,VS_GAP=.4,VS_COUNT=3;
-const VS={st:'off',live:false,code:'',host:false,ch:null,cl:null,peers:0,me:Math.random().toString(36).slice(2,10),rv:{sc:0,lv:3},ready:{me:false,rv:false},to:0};
-const vsMsg=t=>{$('vsMsg').innerHTML=t};
-function vsUI(menu){$('vsMenu').style.display=menu==='menu'?'flex':'none';$('vsJoinRow').style.display=menu==='join'?'flex':'none'}
-function vsOpen(){audioInit();VS.st='lobby';$('vsShip').style.display='none';show('title',false);show('over',false);show('vs',true);vsUI('menu');$('vsRoom').textContent='';$('vsCount').textContent='';vsMsg('JUGÁ CONTRA UN AMIGO, CADA UNO EN SU CELULAR.<br>LO QUE MATÁS LE LLEGA AL OTRO. GANA EL ÚLTIMO EN PIE.')}
+const VS={mine:'j3',st:'off',live:false,code:'',host:false,ch:null,cl:null,peers:0,me:Math.random().toString(36).slice(2,10),rv:{sc:0,lv:3},ready:{me:false,rv:false},to:0};
+const vsMsg=(t,wait)=>{const m=$('vsMsg');m.innerHTML=t;m.classList.toggle('wait',!!wait)};
+const vsOther=k=>k==='j3'?'j3c':'j3';
+function vsUI(panel){for(const k of ['Menu','Join','Room','Count'])$('vsP'+k).classList.toggle('on',panel===k.toLowerCase())}
+function vsOpen(){audioInit();VS.st='lobby';show('title',false);show('over',false);show('vs',true);vsUI('menu');vsMsg('')}
+// tarjeta de nave: imagen (teñida si es la azul), nombre con su color
+function vsSide(id,k){const d=VS_SKIN[k],el=$(id);el.style.setProperty('--c',d.col);el.querySelector('img').style.filter=(k==='j3c'?NAVE_AZUL+' ':'')+'drop-shadow(0 0 6px '+d.col+')';const n=el.querySelector('span');n.textContent=d.name;n.style.color=d.col}
+function vsPick(k){VS.mine=k;save('mb_vscol',k);document.querySelectorAll('.vsCard').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));vsShowShip(k)}
 function vsLoadLib(){return window.supabase?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('lib'));document.head.append(sc)})}
 function vsSend(t,o){if(VS.ch)VS.ch.send({type:'broadcast',event:'m',payload:Object.assign({t},o)})}
 async function vsConnect(code,host){
-  VS.code=code;VS.host=host;vsShowShip(host?'j3':'j3c');VS.peers=0;VS.ready={me:false,rv:false};vsUI('');$('vsRoom').textContent=code;vsMsg('CONECTANDO…');
+  VS.code=code;VS.host=host;VS.peers=0;VS.ready={me:false,rv:false};$('vsRoom').textContent=code;$('vsPickBox').style.display=host?'flex':'none';
+  if(host)vsPick(load('mb_vscol','j3')==='j3c'?'j3c':'j3');vsUI('room');vsMsg('CONECTANDO',true);
   try{await vsLoadLib()}catch(e){vsMsg('NO PUDE CARGAR LA CONEXIÓN.<br>REVISÁ INTERNET Y PROBÁ DE NUEVO.');vsUI('menu');return}
   VS.cl=VS.cl||window.supabase.createClient(SB_URL,SB_KEY);
   const ch=VS.cl.channel('mb-'+code,{config:{broadcast:{self:false},presence:{key:VS.me}}});VS.ch=ch;
@@ -1413,34 +1477,35 @@ async function vsConnect(code,host){
   ch.on('broadcast',{event:'m'},({payload})=>{if(VS.ch===ch)vsOn(payload)});
   ch.subscribe(async st=>{if(VS.ch!==ch)return;
     if(st==='SUBSCRIBED'){await ch.track({at:Date.now()});VS.st='wait';
-      vsMsg(host?'PASALE ESTE CÓDIGO A TU AMIGO.<br>ESPERANDO RIVAL…':'BUSCANDO LA SALA…');
-      if(!host){clearTimeout(VS.to);VS.to=setTimeout(()=>{if(VS.ch===ch&&VS.peers<2){vsDrop();vsUI('join');vsMsg('NO ENCONTRÉ ESA SALA. FIJATE EL CÓDIGO.')}},5000)}}
+      vsMsg(host?'PASALE EL CÓDIGO A TU AMIGO.<br>ESPERANDO RIVAL':'BUSCANDO LA SALA',true);
+      if(!host){clearTimeout(VS.to);VS.to=setTimeout(()=>{if(VS.ch===ch&&VS.peers<2){vsDrop();vsUI('join');vsMsg('NO ENCONTRÉ ESA SALA.<br>FIJATE EL CÓDIGO.')}},5000)}}
     else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){vsDrop();vsUI('menu');vsMsg('SE CORTÓ LA CONEXIÓN. PROBÁ DE NUEVO.')}});
 }
-function vsShowShip(k){skinOver=k;applySet();const d=VS_SKIN[k];$('vsShipName').textContent=d.name;$('vsShipName').style.color=d.col;
-  $('vsShipImg').style.filter=k==='j3c'?CELESTE:'';$('vsShip').style.display='flex'}
-function vsDrop(){clearTimeout(VS.to);$('vsShip').style.display='none';if(VS.ch){const c=VS.ch;VS.ch=null;c.unsubscribe();VS.cl&&VS.cl.removeChannel(c)}VS.peers=0;$('vsRoom').textContent=''}
-function vsLeave(){vsDrop();skinOver=null;applySet();$('vsShip').style.display='none';VS.st='off';VS.live=false;show('vs',false);$('over').classList.remove('vs')}
+function vsShowShip(k){skinOver=k;applySet()}
+function vsDrop(){clearTimeout(VS.to);if(VS.ch){const c=VS.ch;VS.ch=null;c.unsubscribe();VS.cl&&VS.cl.removeChannel(c)}VS.peers=0;$('vsRoom').textContent=''}
+function vsLeave(){vsDrop();skinOver=null;applySet();VS.st='off';VS.live=false;show('vs',false);$('over').classList.remove('vs')}
 function vsPeers(){
   if(VS.peers>2&&VS.st==='wait'&&!VS.host){vsDrop();vsUI('join');vsMsg('ESA SALA YA ESTÁ LLENA.');return}
-  if(VS.peers>=2&&VS.st==='wait'){clearTimeout(VS.to);vsMsg('¡RIVAL CONECTADO!');if(VS.host){vsSend('go');vsCountdown()}}
-  else if(VS.peers<2&&(VS.st==='count'||VS.st==='play')){if(VS.st==='play'&&state==='play')vsEnd(true,'TU RIVAL SE DESCONECTÓ');else{VS.st='wait';show('vs',true);$('vsCount').textContent='';vsMsg('TU RIVAL SE FUE. ESPERANDO…')}}
+  if(VS.peers>=2&&VS.st==='wait'){clearTimeout(VS.to);vsMsg('¡RIVAL CONECTADO!');if(VS.host){vsSend('go',{c:VS.mine});vsCountdown()}}
+  else if(VS.peers<2&&(VS.st==='count'||VS.st==='play')){if(VS.st==='play'&&state==='play')vsEnd(true,'TU RIVAL SE DESCONECTÓ');else{VS.st='wait';show('vs',true);vsUI('room');vsMsg('TU RIVAL SE FUE.<br>ESPERANDO',true)}}
   else if(VS.peers<2&&VS.st==='end'){$('oStart').textContent='TU RIVAL SE FUE';VS.ready.rv=false}
 }
 function vsOn(m){
-  if(m.t==='go'){if(VS.st==='wait'||VS.st==='end')vsCountdown()}
+  if(m.t==='go'){if(VS.st==='wait'||VS.st==='end'){if(!VS.host)VS.mine=vsOther(m.c==='j3c'?'j3c':'j3');vsCountdown()}}
   else if(m.t==='k'){if(VS.live&&state==='play'&&ET[m.e]&&m.e!=='boss')F.inbox.push(m.e)}
   else if(m.t==='s'){VS.rv.sc=m.sc|0;VS.rv.lv=m.lv|0}
   else if(m.t==='d'){VS.rv.lv=0;VS.rv.sc=m.sc|0;if(VS.live&&state==='play')vsEnd(true,'TU RIVAL PERDIÓ TODAS SUS VIDAS')}
   else if(m.t==='r'){VS.ready.rv=true;vsReadyCheck()}
 }
 function vsCountdown(){
-  VS.st='count';VS.rv={sc:0,lv:3};VS.ready={me:false,rv:false};show('over',false);show('title',false);show('vs',true);vsUI('');vsMsg('¡PREPARATE!');
-  let n=VS_COUNT;const step=()=>{if(VS.st!=='count')return;if(n>0){$('vsCount').textContent=n;sfx('tele');n--;setTimeout(step,1000)}else{$('vsCount').textContent='';VS.st='play';start(true)}};step()}
+  VS.st='count';VS.rv={sc:0,lv:3};VS.ready={me:false,rv:false};show('over',false);show('title',false);show('vs',true);
+  vsShowShip(VS.mine);vsSide('vsMe',VS.mine);vsSide('vsRv',vsOther(VS.mine));vsUI('count');vsMsg('¡PREPARATE!');
+  const c=$('vsCount');let n=VS_COUNT;
+  const step=()=>{if(VS.st!=='count')return;if(n>0){c.textContent=n;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');sfx('tele');n--;setTimeout(step,1000)}else{c.textContent='';VS.st='play';start(true)}};step()}
 function vsTick(dt){
   F.stT-=dt;if(F.stT<=0){F.stT=VS_STATE;vsSend('s',{sc:F.score,lv:F.lives})}
   // lo que manda el rival entra de a uno, separado VS_GAP s, por arriba y con su color
-  F.inT-=dt;if(F.inbox.length&&F.inT<=0){F.inT=VS_GAP;const t=F.inbox.shift(),D=F.diff,o={team:'blue',sent:true};
+  F.inT-=dt;if(F.inbox.length&&F.inT<=0){F.inT=VS_GAP;const t=F.inbox.shift(),D=F.diff,o={team:VS.mine==='j3'?'blue':'pink',sent:true};   // color de la nave del rival
     if(t==='drone')spawn('drone',rnd(30,W-30),-12,Object.assign(o,{vy:60+D*6,amp:rnd(8,30),w:2.2,ph:rnd(0,TAU)}));
     else if(t==='gunner')spawn('gunner',rnd(50,W-50),-14,Object.assign(o,{vy:170}));
     else if(t==='diver')spawn('diver',rnd(30,W-30),-12,Object.assign(o,{ty:rnd(50,150),vy:0}));
@@ -1456,14 +1521,15 @@ function vsEnd(won,why){
   show('over',true);musicStop();sfx('over');overAt=performance.now();fireIds.clear();padRelease();
 }
 function vsRematch(){if(VS.st!=='end'||VS.peers<2||VS.ready.me)return;VS.ready.me=true;vsSend('r');$('oStart').textContent=VS.ready.rv?'¡VAMOS!':'ESPERANDO AL RIVAL…';vsReadyCheck()}
-function vsReadyCheck(){if(VS.st==='end'&&VS.ready.rv&&!VS.ready.me)$('oStart').textContent='TU RIVAL QUIERE LA REVANCHA. TOCÁ';if(VS.host&&VS.ready.me&&VS.ready.rv&&VS.st==='end'){vsSend('go');vsCountdown()}}
+function vsReadyCheck(){if(VS.st==='end'&&VS.ready.rv&&!VS.ready.me)$('oStart').textContent='TU RIVAL QUIERE LA REVANCHA. TOCÁ';if(VS.host&&VS.ready.me&&VS.ready.rv&&VS.st==='end'){vsSend('go',{c:VS.mine});vsCountdown()}}
 const vsBtn=(id,fn)=>{const b=$(id);b.addEventListener('click',e=>{e.stopPropagation();audioInit();fn()});['touchstart','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()))};
 vsBtn('tVs',vsOpen);
 vsBtn('vsNew',()=>{let c='';for(let i=0;i<4;i++)c+=VS_CODE_CH[Math.floor(Math.random()*VS_CODE_CH.length)];vsConnect(c,true)});
-vsBtn('vsJoinBtn',()=>{vsUI('join');vsMsg('ESCRIBÍ EL CÓDIGO QUE TE PASÓ TU AMIGO.');$('vsCode').value='';$('vsCode').focus()});
+vsBtn('vsJoinBtn',()=>{vsUI('join');vsMsg('ESCRIBÍ EL CÓDIGO<br>QUE TE PASÓ TU AMIGO.');$('vsCode').value='';$('vsCode').focus()});
+document.querySelectorAll('.vsCard').forEach(b=>{b.addEventListener('click',e=>{e.stopPropagation();if(VS.host&&VS.st!=='count')vsPick(b.dataset.k)});['touchstart','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()))});
 vsBtn('vsGo',()=>{const c=$('vsCode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){vsMsg('EL CÓDIGO TIENE 4 LETRAS.');return}vsConnect(c,false)});
 $('vsCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('vsGo').click()});
-vsBtn('vsBack',()=>{vsLeave();show('title',true)});
+vsBtn('vsBack',()=>{if(!$('vsPMenu').classList.contains('on')){vsDrop();VS.st='lobby';skinOver=null;applySet();vsUI('menu');vsMsg('');return}vsLeave();show('title',true)});   // desde la sala vuelve al menú de versus; desde el menú, al inicio
 vsBtn('oExit',()=>{vsLeave();show('over',false);state='title';show('title',true)});
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
 const VERSION='v1.06';$('tVer').textContent=VERSION;
