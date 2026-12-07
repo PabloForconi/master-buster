@@ -309,11 +309,16 @@ const HUE={green:null,red:'hue-rotate(-95deg)',blue:'hue-rotate(125deg)'};
 // ================= JEFES =================
 // img/jefe1.png y jefe2.png (arte/jefes.png cortado). Aparecen en horarios fijos (iguales para ambos jugadores):
 // BOSS_FIRST s, y después cada BOSS_EVERY s, alternando los dos. Mientras hay jefe no entran oleadas.
-// Cañones: posición desde el centro, en fracciones del ancho del jefe (c centro, i internos, o externos).
+// Cañones: la punta de cada uno (donde está el brillo), desde el centro y en fracciones del ancho del jefe
+// (c el de la punta de abajo, i internos, o de los costados). Todos los ataques salen de ahí.
 // Ataques en orden, cada uno avisado BOSS_TELE s antes con los cañones que van a disparar titilando.
 const BOSSDEF={
-  1:{file:'jefe1',w:118,name:'AGUIJÓN',guns:{c:[0,.34],i:[[-.19,.14],[.19,.14]],o:[[-.32,.22],[.32,.22]]},atk:['fan','aim','rain']},
-  2:{file:'jefe2',w:104,name:'ANILLO',guns:{c:[0,.40],i:[],o:[[-.35,.25],[.35,.25]]},atk:['ring','spiral','aim']}};
+  1:{file:'jefe1',w:118,name:'AGUIJÓN',guns:{c:[0,.35],i:[[-.193,.155],[.193,.155]],o:[[-.328,.235],[.328,.235]]},atk:['fan','aim','rain']},
+  2:{file:'jefe2',w:104,name:'ANILLO',guns:{c:[0,.41],i:[],o:[[-.345,.26],[.345,.26]]},atk:['ring','spiral','aim']}};
+// Escolta: con menos de BOSS_ESC_HP de vida, el jefe llama naves cada BOSS_ESC_EVERY s, más difíciles en cada jefe:
+// 1.º básicos que no disparan · 2.º básicos que disparan · 3.º además kamikazes · 4.º en adelante además tiradores.
+const BOSS_DIM=.7;   // cuánto se oscurece el fondo mientras se acerca y entra un jefe
+const BOSS_ESC_HP=.5,BOSS_ESC_EVERY=3.2;
 const BOSS_FIRST=150,BOSS_EVERY=150,BOSS_WARN=3.5,BOSS_Y=95,BOSS_HP=200,BOSS_HP_ADD=90,BOSS_TELE=.6,BOSS_BOMB=.15,BOSS_TIMEOUT=60;
 const BOSS_ART={};
 for(const k in BOSSDEF){const im=new Image();im.onload=()=>{BOSS_ART[k]={};for(const team in PAL)BOSS_ART[k][team]=imgSprite(im,BOSSDEF[k].w,HUE[team])};im.src='img/'+BOSSDEF[k].file+'.png'}
@@ -625,7 +630,7 @@ function newField(){
   return {t:0,diff:1,score:0,lives:3,sent:0,outbox:[],charge:0,ready:false,firing:false,
     p:{x:W/2,y:H+24,vx:0,vy:0,bank:0,holdT:0,holdDir:0,rolled:false,rollT:0,rollDir:0,rollCD:0,dodged:false,alive:true,inv:2.6,respawn:0,enter:.8,recoil:0,fireT:0,muzzle:0},
     en:[],pb:[],eb:[],pt:[],pops:[],bomb:null,next:2.2,q:[],lastHeavy:-99,overT:0,
-    power:1,items:[],itemIdx:0,bossIdx:0,boss:null,warned:false,warnT:0,bossShift:0};
+    power:1,items:[],itemIdx:0,dim:0,bossIdx:0,boss:null,warned:false,warnT:0,bossShift:0};
 }
 const hitstop=t=>{hitT=Math.max(hitT,t)};
 const slow=(s,d)=>{tscale=Math.min(tscale,s);slowT=Math.max(slowT,d)};
@@ -713,31 +718,41 @@ function spawnBoss(){
   F.boss=spawn('boss',W/2,-70,{kind:k,n,hp,max:hp,r:d.w*.36,rx:d.w*.42,ry:d.w*.32,score:5000*(n+1),vy:0,state:'enter',ai:0,cool:.8,shots:[]});
 }
 const bossGun=(e,g)=>[e.x+g[0]*BOSSDEF[e.kind].w,e.y+g[1]*BOSSDEF[e.kind].w];
-function bossGuns(e,a){const G=BOSSDEF[e.kind].guns;return a==='fan'||a==='ring'?[G.c]:a==='aim'?[...G.i,...G.o]:a==='rain'?G.o:[[0,0]]}
+function bossGuns(e,a){const G=BOSSDEF[e.kind].guns;return a==='fan'||a==='ring'?[G.c]:a==='aim'?[...G.i,...G.o]:a==='rain'?G.o:[G.c,...G.o]}
 function bossAttack(e,a){
   const d=BOSSDEF[e.kind],sp=1+e.n*.08,q=(t,fn)=>e.shots.push({at:t,fn}),p=F.p;
   if(a==='fan')for(const t of [0,.4])q(t,()=>{const [x,y]=bossGun(e,d.guns.c);for(let i=0;i<7;i++){const an=Math.PI/2+(i/6-.5)*1.3;eShot(x,y,Math.cos(an)*100*sp,Math.sin(an)*100*sp)}});
   else if(a==='aim')for(let b=0;b<3;b++)q(b*.13,()=>{for(const g of [...d.guns.i,...d.guns.o]){const [x,y]=bossGun(e,g),an=p.alive?Math.atan2(p.y-y,p.x-x):Math.PI/2;eShot(x,y,Math.cos(an)*130*sp,Math.sin(an)*130*sp)}});
   else if(a==='rain')for(let b=0;b<7;b++)q(b*.16,()=>{for(const g of d.guns.o){const [x,y]=bossGun(e,g);eShot(x,y,Math.sin(b*.9)*25,115*sp)}});
-  else if(a==='ring')for(const [t,o] of [[0,0],[.5,.5]])q(t,()=>{const [x,y]=bossGun(e,d.guns.c),n=14;for(let i=0;i<n;i++){const an=(i+o)/n*TAU;eShot(x,y-.2*d.w,Math.cos(an)*80*sp,Math.sin(an)*80*sp)}});
-  else if(a==='spiral')for(let b=0;b<24;b++)q(b*.09,()=>{const an=b*.55;for(const s2 of [0,Math.PI])eShot(e.x,e.y,Math.cos(an+s2)*88*sp,Math.sin(an+s2)*88*sp)});
+  else if(a==='ring')for(const [t,o] of [[0,0],[.5,.5]])q(t,()=>{const [x,y]=bossGun(e,d.guns.c),n=14;for(let i=0;i<n;i++){const an=(i+o)/n*TAU;eShot(x,y,Math.cos(an)*80*sp,Math.sin(an)*80*sp)}});
+  else if(a==='spiral')for(let b=0;b<24;b++)q(b*.09,()=>{   // espiral desde la punta; los costados tiran hacia afuera, alternando
+    const an=b*.55,[x,y]=bossGun(e,d.guns.c);for(const s2 of [0,Math.PI])eShot(x,y,Math.cos(an+s2)*88*sp,Math.sin(an+s2)*88*sp);
+    if(b%4===0)d.guns.o.forEach((g,j)=>{const [gx,gy]=bossGun(e,g),a2=Math.PI/2+(j?-1:1)*(.5+.25*Math.sin(b));eShot(gx,gy,Math.cos(a2)*95*sp,Math.sin(a2)*95*sp)})});
 }
 function updBoss(e,dt){
   const d=BOSSDEF[e.kind];
-  if(e.state==='enter'){e.y=lerp(e.y,BOSS_Y,Math.min(1,dt*1.6));if(e.age>2.4){e.state='fight';e.t0=e.age}return}
+  // Entrada con curva fija que termina justo en BOSS_Y y frenando (antes quedaba unos puntos arriba y pegaba un saltito).
+  if(e.state==='enter'){const u=Math.min(1,e.age/2.4);e.y=-70+(BOSS_Y+70)*(1-Math.pow(1-u,3));if(u>=1){e.state='fight';e.t0=e.age}return}
   if(e.state==='dying'){e.dt-=dt;e.y+=8*dt;e.x+=rnd(-1,1)*20*dt;
     if(Math.random()<dt*14)explode(e.x+rnd(-.4,.4)*d.w,e.y+rnd(-.3,.3)*d.w,rnd(.8,1.4),PAL[e.team]);
     if(Math.random()<dt*7)sfx('boomM');addShake(dt*.5);if(e.dt<=0)bossFinal(e);return}
   if(e.state==='leave'){e.y-=80*dt;if(e.y<-150)e.gone=true;return}
   const ft=e.age-e.t0;
-  e.x=lerp(e.x,W/2+(W/2-d.w*.5-6)*Math.sin(ft*.45),Math.min(1,dt*3));e.y=BOSS_Y+8*Math.sin(ft*.9);
+  e.x=lerp(e.x,W/2+(W/2-d.w*.5-6)*Math.sin(ft*.45),Math.min(1,dt*3));e.y=BOSS_Y+8*Math.sin(ft*.9)*Math.min(1,ft/1.5);   // el vaivén arranca suave
   if(ft>BOSS_TIMEOUT){e.state='leave';e.tele=false;e.shots=[];pop(e.x,e.y+20,'¡SE ESCAPÓ!','#ff7a8a');return}
   if(e.hp<e.max*.4&&Math.random()<dt*20)P({k:'smoke',x:e.x+rnd(-.35,.35)*d.w,y:e.y+rnd(-.2,.2)*d.w,vy:30,r:rnd(2,5),life:.8,max:.8});
+  if(e.hp<e.max*BOSS_ESC_HP){e.escT=(e.escT||0)-dt;if(e.escT<=0){e.escT=BOSS_ESC_EVERY;bossEscort(e)}}
   for(let i=e.shots.length-1;i>=0;i--){const sh=e.shots[i];sh.at-=dt;if(sh.at<=0){e.shots.splice(i,1);sh.fn()}}
   if(e.shots.length)return;
   const rage=e.hp<e.max*.4?.7:1;   // con poca vida ataca más seguido
   if(!e.tele){e.cool-=dt;if(e.cool<=0){e.tele=true;e.tw=BOSS_TELE;e.atk=d.atk[e.ai++%d.atk.length];sfx('tele')}}
   else{e.tw-=dt;if(e.tw<=0){e.tele=false;bossAttack(e,e.atk);e.cool=Math.max(.9,1.9-e.n*.15)*rage}}
+}
+function bossEscort(e){
+  const n=e.n,D=F.diff,m=sideRnd(),y=rnd(120,170);e.escN=(e.escN||0)+1;
+  for(let i=0;i<4;i++)later(i*.28,()=>{const d=pathDrone(D,m,-14,y,.15,95,[[.6,0],[2.4,.5],[9,0]]);d.calm=n===0});
+  if(n>=2&&e.escN%2===0)for(let i=0;i<2;i++)later(.6+i*.4,()=>spawn('diver',rnd(30,W-30),-12,{ty:rnd(150,210),vy:0}));
+  if(n>=3&&e.escN%3===0)spawn('gunner',rnd(50,W-50),-14,{vy:170});
 }
 function bossDie(e){
   e.state='dying';e.dt=1.5;e.tele=false;e.shots=[];
@@ -759,6 +774,8 @@ function director(dt){
   if(!F.boss&&!F.warned&&tb>=bt-BOSS_WARN){F.warned=true;F.warnT=BOSS_WARN;sfx('warn');buzz([60,80,60])}
   if(!F.boss&&tb>=bt){spawnBoss();F.bossIdx++;F.warned=false}
   F.warnT=Math.max(0,F.warnT-dt);
+  // Fondo oscurecido desde el aviso hasta que el jefe termina de entrar; después vuelve (más despacio).
+  const dimOn=F.warnT>0||(F.boss&&F.boss.state==='enter');F.dim=dimOn?Math.min(1,F.dim+dt/.6):Math.max(0,F.dim-dt/1);
   if(F.boss||tb>=bt-BOSS_WARN-2)return;
   F.next-=dt;
   if(F.next<=0){
@@ -781,7 +798,8 @@ function updEnemy(e,dt){
       const s=e.prog[e.pi];if(s){e.pt+=dt;e.ang+=s[1]*dt;if(s[2]!=null)e.sp=lerp(e.sp,s[2]*e.k,Math.min(1,dt*4));if(e.pt>=s[0]){e.pi++;e.pt=0}}
       e.x+=Math.cos(e.ang)*e.sp*dt;e.y+=Math.sin(e.ang)*e.sp*dt}
     else{e.y+=e.vy*dt;e.x=e.x0+e.amp*Math.sin(e.age*e.w+e.ph)}
-    if(D>1.3&&inShot&&!e.back){e.cool-=dt;   // los básicos disparan desde los ~17 s (antes ~66 s)
+    // Los básicos disparan desde los ~17 s (antes ~66 s). calm: escolta del primer jefe, no dispara.
+    if(D>1.3&&inShot&&!e.back&&!e.calm){e.cool-=dt;
       // Avisan 0,35 s antes (la luz que titila, como los tiradores y los tanques) y recién ahí apuntan y disparan.
       if(e.cool<=0){e.cool=rnd(3,6)/(D*.5);if(Math.random()<.5){e.tw=.35;e.tele=true}}}
     if(e.tele){e.tw-=dt;if(e.tw<=0){e.tele=false;if(inShot){const a=aimAng(e);eShot(e.x,e.y+4,Math.cos(a)*105,Math.sin(a)*105)}}}
@@ -970,6 +988,8 @@ function flame(x,y0,fl){
     ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(x-1.3,y0);ctx.quadraticCurveTo(x,y0+fl*1.3,x+1.3,y0);ctx.closePath();ctx.fill()}
   else{ctx.fillStyle='#ff5a20';ctx.fillRect(Math.round(x-2),Math.round(y0),4,Math.round(fl*.6));ctx.fillStyle='#ffd040';ctx.fillRect(Math.round(x-1),Math.round(y0),2,Math.round(fl));ctx.fillStyle='#fff';ctx.fillRect(Math.round(x-1),Math.round(y0),2,2)}}
 const fireCol=f=>f<.12?'#ffffff':f<.3?'#fff0a0':f<.5?'#ffb040':f<.72?'#ff5a28':'#a02040';
+// Centrado por la tinta: corrige lo que la fuente deja de más a un costado y la sombra (1 a la derecha).
+function txtC(s,cx,y,c){ctx.textAlign='center';const m=ctx.measureText(s);txt(s,cx-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2-.5,y,c,'center')}
 function txt(s,x,y,c,al){ctx.textAlign=al||'left';ctx.textBaseline='top';ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillText(s,x+1,y+1);ctx.fillStyle=c;ctx.fillText(s,x,y)}
 function drawBoss(e,ft){
   const d=BOSSDEF[e.kind],sp=BOSS_ART[e.kind]&&BOSS_ART[e.kind][e.team];
@@ -1008,6 +1028,7 @@ function render(){
   ctx.save();
   const sk=opts.shake?shakeT*shakeT*7:0;if(sk>.3)ctx.translate(Math.round(rnd(-sk,sk)),Math.round(rnd(-sk,sk)));
   if(opts.bg==='space')drawSpace();else{drawGround();drawClouds(false)}
+  if(F&&F.dim>0){ctx.fillStyle=`rgba(0,0,6,${BOSS_DIM*F.dim})`;ctx.fillRect(-VL,VY0,W+2*VL,VY1-VY0)}
   if(F){
     const p=F.p,ft=F.t;
     if(opts.bg!=='space'){ctx.globalAlpha=.3;for(const e of F.en)if(e.type!=='boss')shadow(SPR[e.type][e.team],e.x,e.y);if(p.alive)shadow(SHIP.M,p.x,p.y);ctx.globalAlpha=1}
@@ -1061,17 +1082,37 @@ function hud(){
   const rx=WS-M-20-6,lh=9,lw=lh*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;
   for(let i=0;i<F.lives;i++)ctx.drawImage(SHIP.M.n,rx-lw-i*(lw+3),3,lw,lh);
   if(F.power>=2)txt('x2',rx,13,'#7dffc8','right');
-  const B=F.boss;
-  if(B&&B.state!=='leave'){   // nombre y barra de vida del jefe, debajo del marcador
-    const bw=150,bx0=(WS-bw)/2,y0=HUD_TH+4;
-    txt(BOSSDEF[B.kind].name,WS/2,y0,'#ff7a8a','center');
-    ctx.fillStyle='rgba(6,3,16,.7)';ctx.fillRect(bx0-1,y0+10,bw+2,6);ctx.fillStyle='#251a3a';ctx.fillRect(bx0,y0+11,bw,4);
-    const f=B.state==='enter'?Math.min(1,B.age/2.4):B.hp/B.max;ctx.fillStyle=B.hp<B.max*.4?(bl?'#fff':'#ff3a5a'):'#ff3a7a';ctx.fillRect(bx0,y0+11,bw*f,4)}
+  // Nombre y barra de vida del jefe, debajo del marcador. Cuando terminó de entrar: el nombre baja apareciendo, la barra
+  // se abre desde el centro y después se llena. Al morir se desvanecen.
+  const B=F.boss,ez=t=>1-Math.pow(1-clamp(t,0,1),3);
+  if(B&&B.state!=='leave'){
+    const bw=150,y0=HUD_TH+3,yb=y0+IT+IH+5;   // la barra, 4 unidades debajo de la sombra del nombre
+    const out=B.state==='dying'?clamp(B.dt/1.5,0,1):1,ta=B.age-2.4,aN=ez(ta/.4)*out,wB=ez((ta-.25)/.45);
+    ctx.globalAlpha=aN;txtC(BOSSDEF[B.kind].name,WS/2,y0-(1-aN)*6,'#ff7a8a');
+    if(wB>0){const w=bw*wB,bx0=(WS-w)/2;ctx.globalAlpha=out;
+      ctx.fillStyle='rgba(6,3,16,.7)';ctx.fillRect(bx0-1,yb,w+2,6);ctx.fillStyle='#251a3a';ctx.fillRect(bx0,yb+1,w,4);
+      const f=Math.min(B.hp/B.max,ez((ta-.6)/.8));ctx.fillStyle=B.hp<B.max*.4?(bl?'#fff':'#ff3a5a'):'#ff3a7a';ctx.fillRect(bx0,yb+1,w*f,4)}
+    ctx.globalAlpha=1}
   ctx.restore();
-  if(F.warnT>0&&Math.floor(F.warnT*4)%2===0){   // aviso de jefe: franja roja en el medio
-    const y=H*.38;ctx.fillStyle='rgba(120,10,30,.55)';ctx.fillRect(-VL,y-12,W+2*VL,26);
-    ctx.font='16px Silkscreen, monospace';txt('¡ATENCIÓN!',W/2,y-9,'#ff4a5a','center');ctx.font='8px Silkscreen, monospace';
-    txt('SE ACERCA UN JEFE',W/2,y+7,'#ffd0d8','center')}
+  // Aviso de jefe (BOSS_WARN s): la franja se abre desde el medio (frenando); "¡ATENCIÓN!" entra desde la izquierda
+  // pasándose un poquito y volviendo; titila tres veces; recién ahí entra "SE ACERCA UN JEFE" desde la derecha (frenando).
+  // Al final la franja se cierra acelerando y se lleva los textos.
+  if(F.warnT>0){
+    const wt=BOSS_WARN-F.warnT,outQ=t=>1-Math.pow(1-clamp(t,0,1),4),inC=t=>Math.pow(clamp(t,0,1),3);
+    const shut=1-inC((.25-F.warnT)/.25),open=outQ(wt/.28)*shut;
+    // Un texto por vez, centrado en el alto y en el ancho de la franja: entra por la izquierda, sale por la derecha.
+    const y=H*.38,cx=W/2,hh=28*open;
+    ctx.fillStyle='rgba(120,10,30,.55)';ctx.fillRect(-VL,y-hh/2,W+2*VL,hh);
+    // Posición y opacidad de un texto que entra en [i,i+di] y sale en [o,o+dO].
+    const pass=(i,di,o,dO,ease)=>{const ti=(wt-i)/di,to=(wt-o)/dO;
+      return{x:-(1-ease(ti))*80+inC(to)*90,a:clamp(ti*2,0,1)*(1-clamp(to,0,1))*shut}};
+    const A=pass(.1,.34,1.42,.24,outQ),B=pass(1.72,.34,2.95,.25,outQ);
+    const bt=wt-.52,blink=bt>0&&bt<.9&&Math.floor(bt/.15)%2===0?0:1;   // tres parpadeos de 0,3 s
+    const line=(txt,px,o,c,al)=>{if(al<=0)return;const k=px/8;ctx.globalAlpha=al;ctx.font=px+'px Silkscreen, monospace';
+      txtC(txt,cx+o,y-IH*k/2-IT*k,c)};
+    line('¡ATENCIÓN!',16,A.x,'#ff4a5a',A.a*blink);
+    line('SE ACERCA UN JEFE',12,B.x,'#ffd0d8',B.a);
+    ctx.globalAlpha=1;ctx.font='8px Silkscreen, monospace'}
   // Barra de abajo: simétrica. BOMBA a la izquierda; a la derecha el estado (CHARGE, PAUSE si disparás, READY!).
   // Textos y carga centrados en el alto del fondito, y la carga centrada en el ancho.
   ctx.save();ctx.translate(-VL,0);
@@ -1157,7 +1198,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>OVER_WAIT)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v0.43';$('tVer').textContent=VERSION;
+const VERSION='v0.55';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
