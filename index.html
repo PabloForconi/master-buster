@@ -43,14 +43,17 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 .ov.on{display:flex}
 #title{background:linear-gradient(rgba(8,4,20,.2),rgba(8,4,20,.75));cursor:pointer}
 /* El logo y el subtítulo van más arriba sin mover el resto de los textos. */
-/* Inicio y fin de partida usan los mismos casilleros, así GAME OVER queda a la altura del logo y cada texto en el lugar
-   del de inicio: 1 logo / GAME OVER · 2 subtítulo / puntaje · 3 cómo jugar / datos · 4 tocá para… · 5 récord / vacío. */
+/* Casilleros de la pantalla de inicio: 1 logo · 2 subtítulo · 3 cómo jugar · 4 tocá para… · 5 récord. */
 .slot{display:flex;align-items:center;justify-content:center}
 .s2{height:calc(var(--s)*20px)}
 .s3{height:calc(var(--s)*44px)}
-#over .h{height:calc(var(--s)*66px);margin-bottom:calc(var(--s)*-4px);display:flex;align-items:center;justify-content:center}   /* alto del logo */
-#title>:nth-child(5),#over>:nth-child(5){margin-top:calc(var(--s)*14px);min-height:calc(var(--s)*10px)}
-#title>:nth-child(-n+2),#over>:nth-child(-n+2){position:relative;top:calc(var(--s)*-62px)}   /* logo y subtítulo, más arriba */
+/* Fin de partida: GAME OVER justo en el medio de la pantalla, el puntaje arriba y debajo el récord, los datos y "tocá para…"
+   (tres filas: las de los costados ocupan lo mismo, así la del medio queda centrada). */
+#over.on{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;gap:calc(var(--s)*10px)}
+#over .oTop{align-self:end}
+#over .oBot{align-self:start;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*14px)}
+#title>:nth-child(5){margin-top:calc(var(--s)*14px);min-height:calc(var(--s)*10px)}
+#title>:nth-child(-n+2){position:relative;top:calc(var(--s)*-62px)}   /* logo y subtítulo, más arriba */
 .logo{display:block;width:calc(var(--s)*190px);height:auto;margin-bottom:calc(var(--s)*-4px);pointer-events:none}   /* img/logo.png (arte/logo.png recortado a 1000 px) */
 .sub{font-size:calc(var(--s)*7px);color:#b8a8e0;letter-spacing:.08em}
 .ver{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + var(--s)*3px);font-size:calc(var(--s)*6px);color:#b8a8e0;opacity:.55;padding:calc(var(--s)*6px);margin:calc(var(--s)*-6px);cursor:pointer}
@@ -61,13 +64,14 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
    Va después de 'bl' en la lista para mandar sobre la opacidad mientras dura; después sigue el titileo. */
 @keyframes rise{from{opacity:0;translate:0 calc(var(--s)*14px)}}   /* sin "to": termina en los valores propios (la versión es semitransparente) */
 #title.on>*,#over.on>*{animation:rise .32s cubic-bezier(.2,.8,.3,1) backwards}
-#title.on>.blink,#over.on>.blink{animation:bl .7s steps(1,end) infinite,rise .32s cubic-bezier(.2,.8,.3,1) backwards}
+#title.on>.blink,#over.on #oStart{animation:bl .7s steps(1,end) infinite,rise .32s cubic-bezier(.2,.8,.3,1) backwards}
 #title.on>:nth-child(2),#over.on>:nth-child(2){animation-delay:.06s}
 #title.on>:nth-child(3),#over.on>:nth-child(3){animation-delay:.12s}
-#title.on>:nth-child(4),#over.on>:nth-child(4){animation-delay:0s,.18s}
+#over.on .info{animation:rise .32s cubic-bezier(.2,.8,.3,1) .18s backwards}
+#title.on>:nth-child(4){animation-delay:0s,.18s}
 #title.on>:nth-child(5){animation-delay:.24s}
 #title.on>:nth-child(6){animation-delay:.3s}
-#over.on>#oStart{animation-delay:0s,.8s}   /* aparece cuando ya se puede tocar para seguir */
+#over.on #oStart{animation-delay:0s,.8s}   /* aparece cuando ya se puede tocar para seguir */
 @keyframes bl{50%{opacity:0}}
 .hint{font-size:calc(var(--s)*7px);line-height:1.6;color:#d8cff0;max-width:30em}
 .hint b{color:#ff7a8a;font-weight:400}
@@ -89,16 +93,17 @@ html.gapfix{min-height:var(--fullh)}
 html.gapfix :is(#stage,#ctl,.pad,.abtn){position:absolute}
 html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 #ctl.hide{display:none}
-.pad{position:fixed;left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:radial-gradient(circle,rgba(255,255,255,.1),rgba(255,255,255,.02) 70%);opacity:.35;transition:opacity .2s}
+.pad{position:fixed;left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);opacity:.45;transition:opacity .2s}
 .pad.act{opacity:1;transition:none}
-.knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c0b8e0 40%,#5a5480);box-shadow:0 4px 0 #2a2540}
-.abtn{position:fixed;left:0;top:0;border-radius:50%;display:grid;place-items:center;font:700 13px 'Silkscreen',monospace;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
-#fire{width:96px;height:96px;margin:-48px;background:radial-gradient(circle at 40% 32%,#ff9a8a,#e0283a 45%,#7a0a1e);box-shadow:0 6px 0 #3a0410,inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 4px rgba(255,255,255,.1)}
-#fire.on{translate:0 4px;box-shadow:0 2px 0 #3a0410,0 0 22px #ff3a4a,0 0 0 4px rgba(255,255,255,.22)}
-#bomb{width:60px;height:60px;margin:-30px;font-size:11px;color:#3a1600;text-shadow:0 1px 0 rgba(255,255,255,.5);background:radial-gradient(circle at 40% 32%,#fff6b0,#ffb020 45%,#a04a00);box-shadow:0 5px 0 #4a2200,0 0 24px #ffb020;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
-#bomb.on{transform:scale(1);animation:pu .5s infinite alternate}
-@keyframes pu{to{box-shadow:0 5px 0 #4a2200,0 0 46px #ffe060,0 0 0 6px rgba(255,224,96,.35)}}
-@media (prefers-reduced-motion:reduce){.blink,#bomb.on,#title.on>*,#over.on>*{animation:none!important}}
+/* Controles clean: aros finos y rellenos casi transparentes, sin relieve; se ve la nave por detrás. */
+.knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.55)}
+.abtn{position:fixed;left:0;top:0;border-radius:50%;display:grid;place-items:center;font:400 10px 'Silkscreen',monospace;letter-spacing:1px;color:rgba(255,255,255,.75);transition:background .08s,border-color .08s,color .08s}
+#fire{width:88px;height:88px;margin:-44px;border:1.5px solid rgba(255,90,110,.6);background:rgba(255,60,80,.08)}
+#fire.on{border-color:rgba(255,120,135,.95);background:rgba(255,60,80,.24);color:#fff}
+#bomb{width:56px;height:56px;margin:-28px;font-size:9px;color:rgba(255,224,120,.9);border:1.5px solid rgba(255,200,70,.75);background:rgba(255,190,40,.1);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+#bomb.on{transform:scale(1);animation:pu .6s infinite alternate}
+@keyframes pu{to{border-color:rgba(255,230,120,1);background:rgba(255,190,40,.22);box-shadow:0 0 14px rgba(255,200,70,.35)}}
+@media (prefers-reduced-motion:reduce){.blink,#bomb.on,#title.on>*,#over.on>*,#over.on .info,#over.on #oStart{animation:none!important}}
 </style>
 </head>
 <body>
@@ -131,11 +136,9 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
     <button class="btn" data-a="restart">REINICIAR</button>
   </div>
   <div id="over" class="ov">
+    <div class="oTop"><div class="big" id="oScore"></div></div>
     <div class="h">GAME OVER</div>
-    <div class="slot s2"><div class="big" id="oScore"></div></div>
-    <div class="slot s3"><div class="info" id="oInfo"></div></div>
-    <div class="blink" id="oStart">TOCÁ PARA JUGAR OTRA VEZ</div>
-    <div class="sub"></div>
+    <div class="oBot"><div class="info" id="oInfo"></div><div class="blink" id="oStart">TOCÁ PARA JUGAR OTRA VEZ</div></div>
   </div>
 </div>
 <div id="ctl" class="hide">
@@ -147,7 +150,7 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 {
 'use strict';
 // ================= CONSTANTES Y UTILIDADES =================
-const W=270,H=480,STEP=1/120,CHARGE_T=30,PSPEED=165,FIRE_RATE=13;
+const W=270,H=480,STEP=1/120,CHARGE_T=30,PSPEED=165,FIRE_RATE=10;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let RES=1;   // px reales por unidad de juego (lo fija layout)
@@ -288,7 +291,10 @@ let ARTSET=null;
 const ART_FILES={drone:'basico',diver:'kamikaze',gunner:'tirador',heavy:'tanque'};
 for(let i=0;i<7;i++){ART_FILES['ship'+i]='nave_'+i;ART_FILES['j1_'+i]='j1_'+i;ART_FILES['j2_'+i]='j2_'+i}
 for(let i=0;i<8;i++)ART_FILES['j3_'+i]='j3_'+i;
-const ART_W={ship:22,drone:18,diver:15,gunner:20,heavy:34};
+// SHIP_SCALE agranda todas las naves (la tuya, enemigos y jefes); los enemigos agrandan también su caja de choque.
+// SHIP_EXTRA: un extra por tipo encima de SHIP_SCALE (los kamikazes quedan 10 % más grandes en vez de 5 %).
+const SHIP_SCALE=1.1*1.05,SHIP_EXTRA={diver:1.1/1.05};
+const ART_W=Object.fromEntries(Object.entries({ship:22,drone:18,diver:15,gunner:20,heavy:34}).map(([k,v])=>[k,v*SHIP_SCALE*(SHIP_EXTRA[k]||1)]));
 // 7 cuadros de giro sobre el eje (45°,30°,15° izq · centro · 15°,30°,45° der).
 // Toberas medidas en cada cuadro: dx/dy en fracciones del ancho de celda, desde el centro.
 const ROLL=[{dx:[-.1774,.0494],dy:.6532},{dx:[-.2075,.0935],dy:.6383},{dx:[-.1946,.1418],dy:.6371},{dx:[-.1796,.174],dy:.6371},{dx:[-.1412,.1917],dy:.6371},{dx:[-.0918,.2051],dy:.6415},{dx:[-.0454,.1788],dy:.6532}];
@@ -313,14 +319,15 @@ const HUE={green:null,red:'hue-rotate(-95deg)',blue:'hue-rotate(125deg)'};
 // (c el de la punta de abajo, i internos, o de los costados). Todos los ataques salen de ahí.
 // Ataques en orden, cada uno avisado BOSS_TELE s antes con los cañones que van a disparar titilando.
 const BOSSDEF={
-  1:{file:'jefe1',w:118,name:'AGUIJÓN',guns:{c:[0,.35],i:[[-.193,.155],[.193,.155]],o:[[-.328,.235],[.328,.235]]},atk:['fan','aim','rain']},
-  2:{file:'jefe2',w:104,name:'ANILLO',guns:{c:[0,.41],i:[],o:[[-.345,.26],[.345,.26]]},atk:['ring','spiral','aim']}};
+  1:{file:'jefe1',w:118,name:'AGUIJÓN',guns:{c:[0,.35],i:[[-.193,.155],[.193,.155]],o:[[-.328,.235],[.328,.235]]},atk:['fan','flechas','pinza']},
+  2:{file:'jefe2',w:104,name:'ANILLO',guns:{c:[0,.41],i:[],o:[[-.345,.26],[.345,.26]]},atk:['ring','spiral','red']}};
 // Escolta: con menos de BOSS_ESC_HP de vida, el jefe llama naves cada BOSS_ESC_EVERY s, más difíciles en cada jefe:
 // 1.º básicos que no disparan · 2.º básicos que disparan · 3.º además kamikazes · 4.º en adelante además tiradores.
 const BOSS_DIM=.7;   // cuánto se oscurece el fondo mientras se acerca y entra un jefe
 const BOSS_ESC_HP=.5,BOSS_ESC_EVERY=3.2;
 const BOSS_FIRST=150,BOSS_EVERY=150,BOSS_WARN=3.5,BOSS_Y=95,BOSS_HP=200,BOSS_HP_ADD=90,BOSS_TELE=.6,BOSS_BOMB=.15,BOSS_TIMEOUT=60;
 const BOSS_ART={};
+for(const k in BOSSDEF)BOSSDEF[k].w*=SHIP_SCALE;
 for(const k in BOSSDEF){const im=new Image();im.onload=()=>{BOSS_ART[k]={};for(const team in PAL)BOSS_ART[k][team]=imgSprite(im,BOSSDEF[k].w,HUE[team])};im.src='img/'+BOSSDEF[k].file+'.png'}
 Promise.all(Object.entries(ART_FILES).map(([k,f])=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok([k,im]);im.onerror=ko;im.src='img/'+f+'.png'}))).then(list=>{
   const I=Object.fromEntries(list);
@@ -434,6 +441,8 @@ function updScenery(dt){
 function vnoise(R){const g=new Float32Array(4096);for(let i=0;i<4096;i++)g[i]=R();const sm=t=>t*t*(3-2*t),a=(i,j)=>g[(j&63)*64+(i&63)];
   return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi);return lerp(lerp(a(xi,yi),a(xi+1,yi),fx),lerp(a(xi,yi+1),a(xi+1,yi+1),fx),fy)}}
 const fbm=(n,x,y)=>n(x,y)*.47+n(x*2.1+5,y*2.1)*.25+n(x*4.3,y*4.3+9)*.14+n(x*8.7+3,y*8.7)*.09+n(x*17.3,y*17.3+1)*.05;
+// Igual pero sin las dos octavas más finas (su promedio, .07, queda fijo para no correr los umbrales): bordes más suaves.
+const fbmS=(n,x,y)=>n(x,y)*.47+n(x*2.1+5,y*2.1)*.25+n(x*4.3,y*4.3+9)*.14+.07;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const mixc=(a,b,t)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t);
 function ramp(cols,f){f=clamp(f,0,.9999)*(cols.length-1);const i=Math.floor(f);return mixc(cols[i],cols[i+1],f-i)}
@@ -443,23 +452,34 @@ const PAL_SP={ink0:'#020a08',ink1:'#04140f',mint:[84,156,124],light:[170,236,200
 // Probar otro modo: ?fondo=color (también soft-light).
 const BG_TINT={pink:'#ff2d8c',cyan:'#1ec8f0'};
 const BG_BLEND=new URLSearchParams(location.search).get('fondo')||'overlay';
-let tintOn=true,tintMs=0;   // ?debug puede apagar la capa y mide cuánto tarda en mandarla
 const GRAY_GAMMA=2.2;   // grises más oscuros = colores más intensos después del teñido
 const zSpeed=z=>650*Math.pow(z,1.6),zPar=z=>.16*z;
 // Nebulosa: 280×560 texels a 1:1 (nítida), coordenadas de ruido a escala 0,5 para conservar las formas.
+// Esfumado de la nebulosa: desenfoque de caja (3 pasadas ≈ gaussiano) hecho una sola vez al crearla, sin costo por cuadro.
+// Trabaja con el gris premultiplicado por el alfa, así los bordes se desvanecen sin halos oscuros.
+const NEB_BLUR=2;
+function blurGA(o,w,h,r,passes){
+  const n=w*h,A=new Float32Array(n),V=new Float32Array(n),tA=new Float32Array(n),tV=new Float32Array(n),d=2*r+1;
+  for(let i=0;i<n;i++){A[i]=o[i*4+3];V[i]=o[i*4]*A[i]}
+  const pass=(sA,sV,dA,dV,len,cnt,step,stride)=>{for(let c=0;c<cnt;c++){const b=c*stride;let a=0,v=0;
+    for(let i=-r;i<=r;i++){const j=b+clamp(i,0,len-1)*step;a+=sA[j];v+=sV[j]}
+    for(let i=0;i<len;i++){const j=b+i*step;dA[j]=a/d;dV[j]=v/d;const out=b+clamp(i-r,0,len-1)*step,inn=b+clamp(i+r+1,0,len-1)*step;a+=sA[inn]-sA[out];v+=sV[inn]-sV[out]}}};
+  for(let p=0;p<passes;p++){pass(A,V,tA,tV,w,h,1,w);pass(tA,tV,A,V,h,w,w,1)}
+  for(let i=0;i<n;i++){const a=A[i],k=i*4;o[k+3]=a;o[k]=o[k+1]=o[k+2]=a>.5?Math.min(255,V[i]/a):0}}
 const NEB=[0,1,2].map(i=>{
   const R=mulberry(70+i*13),n1=vnoise(R),n2=vnoise(R),w=280,h=560,c=mkc(w,h),g=c.getContext('2d'),img=g.createImageData(w,h),o=img.data;
   const blobs=[];for(let k=0;k<4;k++)blobs.push({x:w*(.15+R()*.7),y:h*(.18+R()*.64),r:w*(.28+R()*.3)});
   const G=[[16,40,34],PAL_SP.mint,PAL_SP.light],V=[[10,22,19],[22,40,35],[40,64,56]],n3=vnoise(R),n4=vnoise(R),WH=PAL_SP.core;
   for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const x=X/2,y=Y/2;
     let m=0;for(const b of blobs){const d=Math.hypot(x-b.x/2,(y-b.y/2)*.75)/(b.r/2);m+=Math.max(0,1-d*d)}
-    const holes=sstep(.41,.57,fbm(n3,x/14+3,y/14)),ef=Math.min(1,y/40,(h/2-.5-y)/40),den=clamp(((fbm(n1,x/18,y/18)+(n1(x/3.2+40,y/3.2)-.5)*.08)*m*1.9-.42)*ef*holes,0,1);if(den<=0)continue;
-    const t=sstep(.42,.58,fbm(n2,x/45+7,y/45)),k=(Y*w+X)*4;
+    const holes=sstep(.41,.57,fbmS(n3,x/14+3,y/14)),ef=Math.min(1,y/40,(h/2-.5-y)/40),den=clamp(((fbmS(n1,x/18,y/18)+(n1(x/3.2+40,y/3.2)-.5)*.08)*m*1.9-.42)*ef*holes,0,1);if(den<=0)continue;
+    const t=sstep(.42,.58,fbmS(n2,x/45+7,y/45)),k=(Y*w+X)*4;
     // zonas densas que se vuelven blanco verdoso brillante, sólo en algunas manchas (máscara n4)
-    const core=sstep(.4,.85,den)*sstep(.48,.62,fbm(n4,x/26+11,y/26)),col=mixc(mixc(ramp(V,den),ramp(G,den),t),WH,core*.6);
+    const core=sstep(.4,.85,den)*sstep(.48,.62,fbmS(n4,x/26+11,y/26)),col=mixc(mixc(ramp(V,den),ramp(G,den),t),WH,core*.6);
     o[k]=col[0];o[k+1]=col[1];o[k+2]=col[2];o[k+3]=Math.min(235,(t>.5?120:150)*Math.pow(den,1.1)+core*60)}
   // en grises: el brillo de cada texel, oscurecido con GRAY_GAMMA (la capa de color le da el tono)
   for(let k=0;k<o.length;k+=4){if(!o[k+3])continue;const v=255*Math.pow(clamp((o[k]*.3+o[k+1]*.59+o[k+2]*.11)/255,0,1),GRAY_GAMMA);o[k]=o[k+1]=o[k+2]=v}
+  blurGA(o,w,h,NEB_BLUR,3);
   g.putImageData(img,0,0);
   return c});
 const nebTop=()=>opts.skin==='j2'?'cyan':'pink',nebBot=()=>opts.skin==='j2'?'pink':'cyan';
@@ -508,6 +528,23 @@ const SHUT=.04;   // "obturador": largo del trazo = velocidad × SHUT
 const STARS=SL.map(L=>Array.from({length:L.n},()=>({x:rnd(0,W),y:rnd(-30,H),b:rnd(.6,1),tw:rnd(0,TAU)})));
 const nebs=[{c:NEB[0],x:-5,y:-120},{c:NEB[1],x:-5,y:-120-560-180}];
 const plas=[{p:PLANETS[0],x:200,y:90},{p:PLANETS[2],x:40,y:-260}];
+// Asteroides (img/ast_0…5.png: 0-1 chicos, 2-3 medianos, 4-5 grandes; arte/asteroides.png cortado con tools/sliceasteroides.mjs).
+// Vienen en grises, así los tiñe la misma capa de color que al resto del fondo. Chicos y nítidos,
+// pasan en grupitos por los costados a profundidad AST_Z. Sin giro: la luz del arte viene de arriba y girarlos la movería.
+// Luz: el arte viene iluminado desde arriba a la izquierda (≈ −132°); los planetas, desde la izquierda (−159°, PL_L).
+// AST_ROT gira cada dibujo para que su luz caiga del mismo lado que la de los planetas (medido con el brillo de cada PNG).
+// Todos los asteroides se dibujan a ese ángulo y se apartan de él como mucho ROCK_DEV.
+const AST_ROT=[-.44,-.51,-.52,-.51,-.49,-.35],ROCK_DEV=.45;
+const AST_Z=.2,AST_DARK=.5;   // los de adorno, oscurecidos (AST_DARK = cuánto negro se les pone encima) para que no se confundan con los rompibles
+const AST_IMG=[],AST_DIM=[];
+for(let i=0;i<6;i++){const im=new Image();im.onload=()=>{AST_IMG[i]=im;
+  const c=mkc(im.width,im.height),g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(0,0,0,${AST_DARK})`;g.fillRect(0,0,c.width,c.height);AST_DIM[i]=c};
+  im.src='img/ast_'+i+'.png'}
+const asts=[];let astT=1.5;
+function spawnAst(){
+  const side=Math.random()<.5,n=1+Math.floor(Math.random()*3),x0=side?rnd(-VL-6,38):rnd(W-38,W+VL+6),y0=VY0-30;
+  for(let k=0;k<n;k++){const i=k?Math.floor(rnd(0,2)):Math.floor(rnd(2,6)),s=k?rnd(7,15):rnd(16,32);
+    asts.push({i,s,x:x0+rnd(-16,16),y:y0-k*rnd(14,34),a:AST_ROT[i]+rnd(-.1,.1),vx:rnd(-2,2),f:rnd(.75,1)})}}
 let warp=1,warpBoost=0,plaT=20,spx=0;
 function updSpace(dt){
   warp=lerp(warp,1+(F&&F.p.alive&&F.p.vy<-20?.35:0)+warpBoost,Math.min(1,dt*3));warpBoost=Math.max(0,warpBoost-dt*2.2);
@@ -518,6 +555,9 @@ function updSpace(dt){
   for(const nb of nebs){nb.y+=zSpeed(Z.neb)*k;if(nb.y>VY1){nb.y=Math.min(...nebs.map(q=>q.y))-560-rnd(80,320);nb.x=rnd(-12,2);nb.c=pick(NEB)}}
   for(const q of plas)q.y+=zSpeed(Z.plan)*k;
   for(let i=plas.length-1;i>=0;i--)if(plas[i].y-plas[i].p.c.height/PSS/2>VY1)plas.splice(i,1);
+  for(const q of asts){q.y+=zSpeed(AST_Z)*k;q.x+=q.vx*dt}
+  for(let i=asts.length-1;i>=0;i--)if(asts[i].y-asts[i].s>VY1)asts.splice(i,1);
+  if(AST_IMG.length){astT-=dt;if(astT<=0){spawnAst();astT=rnd(3,6)}}
   plaT-=dt;if(plaT<=0&&plas.length<2){const P=pick(PLANETS.filter(P=>!plas.some(q=>q.p===P)));plas.push({p:P,x:rnd(10,W-10),y:VY0-P.c.height/PSS/2-4});plaT=rnd(40,70)}
 }
 function drawStars(i){
@@ -531,19 +571,28 @@ function drawStars(i){
       const gr=ctx.createLinearGradient(0,s.y-len,0,s.y);gr.addColorStop(0,`rgba(${PAL_SP.star},0)`);gr.addColorStop(1,`rgba(${PAL_SP.star},${al})`);
       ctx.fillStyle=gr;ctx.fillRect(x-sz/2,s.y-len,sz,len)}}
 }
+function drawAst(q){
+  const im=AST_DIM[q.i];if(!im)return;
+  const k=q.s/im.width,w=q.s,h=im.height*k;
+  ctx.save();ctx.globalAlpha=q.f;ctx.translate(q.x-spx*zPar(AST_Z),q.y);ctx.rotate(q.a);
+  ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore()}
 function drawSpace(){
   ctx.imageSmoothingEnabled=true;
   ctx.fillStyle='#0a0a0c';ctx.fillRect(-VL,VY0,W+2*VL,VY1-VY0);
   for(const hz of hazes)if(hz.y<VY1&&hz.y>VY0-560)ctx.drawImage(hz.c,hz.x-spx*zPar(Z.haze),hz.y,280,560);
   drawStars(0);
   for(const q of plas){const c=q.p.c,w=c.width/PSS;ctx.drawImage(c,q.x-spx*zPar(Z.plan)-w/2,q.y-w/2,w,w)}
+  // asteroides de adorno: detrás de la nebulosa (después de los planetas)
+  for(const q of asts)drawAst(q);
   for(const nb of nebs)if(nb.y<VY1&&nb.y>VY0-560)ctx.drawImage(nb.c,nb.x-spx*zPar(Z.neb),nb.y,280,560);
   ctx.globalCompositeOperation='lighter';
   for(let i=1;i<SL.length;i++)drawStars(i);
+  // asteroides rompibles: encima de todas las estrellas y debajo de la capa de color, para que se vean como los del fondo
+  if(F&&F.rocks){ctx.globalCompositeOperation='source-over';drawRocks()}
   // la capa de color: un solo rectángulo con modo de fusión sobre todo el fondo (nada del juego está dibujado todavía)
   const tg=ctx.createLinearGradient(0,VY0,0,VY1),h=VY1-VY0;
   tg.addColorStop(0,BG_TINT[nebTop()]);tg.addColorStop(.35,BG_TINT[nebTop()]);tg.addColorStop(.65,BG_TINT[nebBot()]);tg.addColorStop(1,BG_TINT[nebBot()]);
-  if(tintOn){const t0=performance.now();ctx.globalCompositeOperation=BG_BLEND;ctx.fillStyle=tg;ctx.fillRect(-VL,VY0,W+2*VL,h);tintMs+=performance.now()-t0}
+  ctx.globalCompositeOperation=BG_BLEND;ctx.fillStyle=tg;ctx.fillRect(-VL,VY0,W+2*VL,h);
   ctx.globalCompositeOperation='source-over';
 }
 
@@ -630,7 +679,8 @@ function newField(){
   return {t:0,diff:1,score:0,lives:3,sent:0,outbox:[],charge:0,ready:false,firing:false,
     p:{x:W/2,y:H+24,vx:0,vy:0,bank:0,holdT:0,holdDir:0,rolled:false,rollT:0,rollDir:0,rollCD:0,dodged:false,alive:true,inv:2.6,respawn:0,enter:.8,recoil:0,fireT:0,muzzle:0},
     en:[],pb:[],eb:[],pt:[],pops:[],bomb:null,next:2.2,q:[],lastHeavy:-99,overT:0,
-    power:1,items:[],itemIdx:0,dim:0,bossIdx:0,boss:null,warned:false,warnT:0,bossShift:0};
+    power:1,items:[],itemIdx:0,dim:0,bossIdx:0,boss:null,warned:false,warnT:0,warnMsg:'',bossShift:0,
+    rocks:[],chips:[],rockT:rnd(...ROCK_LOOSE),rainIdx:0,rain:0,rainSp:0,rainForce:false};
 }
 const hitstop=t=>{hitT=Math.max(hitT,t)};
 const slow=(s,d)=>{tscale=Math.min(tscale,s);slowT=Math.max(slowT,d)};
@@ -686,6 +736,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
 // ================= DIRECTOR DE OLEADAS =================
 const ET={boss:{hp:1,r:40,score:5000},drone:{hp:1,r:6,score:100},gunner:{hp:4,r:8,score:300},heavy:{hp:24,r:13,score:1000},diver:{hp:2,r:6,score:150}};
+for(const t in ET)if(t!=='boss')ET[t].r*=SHIP_SCALE*(SHIP_EXTRA[t]||1);
 function spawn(type,x,y,o){const d=ET[type];const e=Object.assign({type,x,y,x0:x,vx:0,vy:60,hp:d.hp,max:d.hp,r:d.r,score:d.score,age:0,flash:0,team:'green',cool:rnd(1,1.8),state:0,ang:Math.PI/2,amp:0,w:2,ph:0},o);F.en.push(e);return e}
 const PATTERNS=[
   {w:3,min:1,fn:D=>{const n=4+Math.min(3,D-1|0),vy=50+D*8;for(let i=0;i<n;i++)spawn('drone',W*(i+1)/(n+1),-12,{vy,amp:9,w:2.2,ph:i*.8})}},
@@ -714,22 +765,36 @@ function pathDrone(D,m,x,y,ang,sp,prog,x0Abs){const k=1+Math.min(.5,(D-1)*.1);
   return spawn('drone',m<0&&!x0Abs?W-x:x,y,{ang:m<0?Math.PI-ang:ang,sp:sp*k,k,prog:prog.map(s=>[s[0],s[1]*m,s[2]]),pi:0,pt:0})}
 const bossTime=i=>BOSS_FIRST+i*BOSS_EVERY;
 function spawnBoss(){
-  const n=F.bossIdx,k=n%2?2:1,d=BOSSDEF[k],hp=BOSS_HP+BOSS_HP_ADD*n;
-  F.boss=spawn('boss',W/2,-70,{kind:k,n,hp,max:hp,r:d.w*.36,rx:d.w*.42,ry:d.w*.32,score:5000*(n+1),vy:0,state:'enter',ai:0,cool:.8,shots:[]});
+  const n=F.bossIdx,k=F.forceKind||(n%2?2:1),d=BOSSDEF[k],hp=BOSS_HP+BOSS_HP_ADD*n;
+  F.forceKind=0;F.boss=spawn('boss',W/2,-70,{kind:k,n,hp,max:hp,r:d.w*.36,rx:d.w*.42,ry:d.w*.32,score:5000*(n+1),vy:0,state:'enter',ai:0,cool:.8,shots:[]});
 }
 const bossGun=(e,g)=>[e.x+g[0]*BOSSDEF[e.kind].w,e.y+g[1]*BOSSDEF[e.kind].w];
-function bossGuns(e,a){const G=BOSSDEF[e.kind].guns;return a==='fan'||a==='ring'?[G.c]:a==='aim'?[...G.i,...G.o]:a==='rain'?G.o:[G.c,...G.o]}
+function bossGuns(e,a){const G=BOSSDEF[e.kind].guns;return a==='fan'||a==='ring'||a==='spiral'?[G.c]:a==='aim'?[...G.i,...G.o]:a==='flechas'?[G.c,...G.i,...G.o]:a==='red'?[G.c,...G.o]:a==='pinza'||a==='rain'?G.o:[G.c,...G.o]}
 function bossAttack(e,a){
-  const d=BOSSDEF[e.kind],sp=1+e.n*.08,q=(t,fn)=>e.shots.push({at:t,fn}),p=F.p;
-  if(a==='fan')for(const t of [0,.4])q(t,()=>{const [x,y]=bossGun(e,d.guns.c);for(let i=0;i<7;i++){const an=Math.PI/2+(i/6-.5)*1.3;eShot(x,y,Math.cos(an)*100*sp,Math.sin(an)*100*sp)}});
-  else if(a==='aim')for(let b=0;b<3;b++)q(b*.13,()=>{for(const g of [...d.guns.i,...d.guns.o]){const [x,y]=bossGun(e,g),an=p.alive?Math.atan2(p.y-y,p.x-x):Math.PI/2;eShot(x,y,Math.cos(an)*130*sp,Math.sin(an)*130*sp)}});
-  else if(a==='rain')for(let b=0;b<7;b++)q(b*.16,()=>{for(const g of d.guns.o){const [x,y]=bossGun(e,g);eShot(x,y,Math.sin(b*.9)*25,115*sp)}});
-  else if(a==='ring')for(const [t,o] of [[0,0],[.5,.5]])q(t,()=>{const [x,y]=bossGun(e,d.guns.c),n=14;for(let i=0;i<n;i++){const an=(i+o)/n*TAU;eShot(x,y,Math.cos(an)*80*sp,Math.sin(an)*80*sp)}});
-  else if(a==='spiral')for(let b=0;b<24;b++)q(b*.09,()=>{   // espiral desde la punta; los costados tiran hacia afuera, alternando
-    const an=b*.55,[x,y]=bossGun(e,d.guns.c);for(const s2 of [0,Math.PI])eShot(x,y,Math.cos(an+s2)*88*sp,Math.sin(an+s2)*88*sp);
-    if(b%4===0)d.guns.o.forEach((g,j)=>{const [gx,gy]=bossGun(e,g),a2=Math.PI/2+(j?-1:1)*(.5+.25*Math.sin(b));eShot(gx,gy,Math.cos(a2)*95*sp,Math.sin(a2)*95*sp)})});
+  const d=BOSSDEF[e.kind],sp=1+e.n*.08,G=g=>{(e.mf||(e.mf=new Map())).set(g,BOSS_MF);return bossGun(e,g)},   // G: posición del cañón + destello
+    q=(t,fn)=>e.shots.push({at:t,fn}),p=F.p;
+  if(a==='fan')for(const t of [0,.4,.8])q(t,()=>{const [x,y]=G(d.guns.c);for(let i=0;i<7;i++){const an=Math.PI/2+(i/6-.5)*1.3;eShot(x,y,Math.cos(an)*100*sp,Math.sin(an)*100*sp)}});
+  else if(a==='aim')for(let b=0;b<3;b++)q(b*.13,()=>{for(const g of [...d.guns.i,...d.guns.o]){const [x,y]=G(g),an=p.alive?Math.atan2(p.y-y,p.x-x):Math.PI/2;eShot(x,y,Math.cos(an)*130*sp,Math.sin(an)*130*sp)}});
+  else if(a==='flechas'){   // puntas de flecha (V) que bajan: cada cañón sale a su tiempo para que la punta quede abajo y las alas arriba
+    const v=120*sp,gy=g=>g[1]*d.w,c=d.guns.c;   // la y de cada cañón en unidades (bossGun escala por el ancho)
+    const lag=(g,back)=>(back-(gy(c)-gy(g)))/v;   // demora respecto de la punta para que la bala quede 'back' unidades por encima (negativa: sale antes)
+    const li=lag(d.guns.i[0],16),lo=lag(d.guns.o[0],32),l0=-Math.min(0,li,lo);
+    for(let k=0;k<5;k++){const t=k*.45;   // el jefe se queda quieto mientras tira (BOSS_HOLD), así la V sale derecha
+      const fire=gs=>{for(const g of gs){const [x,y]=G(g);eShot(x,y,0,v)}};
+      q(t+l0,()=>fire([c]));q(t+l0+li,()=>fire(d.guns.i));q(t+l0+lo,()=>fire(d.guns.o))}}
+  else if(a==='pinza'){   // una línea por cañón de afuera que va y vuelve de lado a lado: las dos, espejadas, se cruzan dos veces (jefe quieto: BOSS_HOLD)
+    const T=2.4,ww=TAU/T;   // en un período cada línea llega al cañón del otro lado (1.er cruce) y vuelve (2.º cruce)
+    for(let b=0;b<16;b++)q(b*.14,()=>{d.guns.o.forEach(g=>{const [x,y]=G(g);eShot(x,y,0,115*sp,g[0]*d.w,ww,-Math.PI/2)})})}
+  else if(a==='red')for(let b=0;b<5;b++)q(b*.24,()=>{   // red de rombos: la punta abre para los dos lados, los costados cierran hacia el centro
+    const v=100*sp,shoot=(g,ans)=>{const [x,y]=G(g);for(const a2 of ans)eShot(x,y,Math.cos(Math.PI/2+a2)*v,Math.sin(Math.PI/2+a2)*v)};
+    shoot(d.guns.c,[-.38,.38]);d.guns.o.forEach((g,j)=>shoot(g,[0,.45].map(a2=>(j?a2:-a2))))});
+  else if(a==='ring')for(const [t,o] of [[0,0],[.5,.5]])q(t,()=>{const [x,y]=G(d.guns.c),n=14;for(let i=0;i<n;i++){const an=(i+o)/n*TAU;eShot(x,y,Math.cos(an)*80*sp,Math.sin(an)*80*sp)}});
+  else if(a==='spiral')for(let b=0;b<24;b++)q(b*.09,()=>{   // espiral limpia, sólo desde la punta (los costados disparan en 'aim')
+    const an=b*.55,[x,y]=G(d.guns.c);for(const s2 of [0,Math.PI])eShot(x,y,Math.cos(an+s2)*88*sp,Math.sin(an+s2)*88*sp)});
 }
+const BOSS_MF=.12,BOSS_HOLD=new Set(['flechas','pinza','red']);   // duración del destello de un cañón al disparar
 function updBoss(e,dt){
+  if(e.mf)for(const [g,t] of e.mf)e.mf.set(g,t-dt);
   const d=BOSSDEF[e.kind];
   // Entrada con curva fija que termina justo en BOSS_Y y frenando (antes quedaba unos puntos arriba y pegaba un saltito).
   if(e.state==='enter'){const u=Math.min(1,e.age/2.4);e.y=-70+(BOSS_Y+70)*(1-Math.pow(1-u,3));if(u>=1){e.state='fight';e.t0=e.age}return}
@@ -738,7 +803,9 @@ function updBoss(e,dt){
     if(Math.random()<dt*7)sfx('boomM');addShake(dt*.5);if(e.dt<=0)bossFinal(e);return}
   if(e.state==='leave'){e.y-=80*dt;if(e.y<-150)e.gone=true;return}
   const ft=e.age-e.t0;
-  e.x=lerp(e.x,W/2+(W/2-d.w*.5-6)*Math.sin(ft*.45),Math.min(1,dt*3));e.y=BOSS_Y+8*Math.sin(ft*.9)*Math.min(1,ft/1.5);   // el vaivén arranca suave
+  // Los ataques con dibujo (BOSS_HOLD) frenan el vaivén lateral desde el aviso hasta la última bala: así salen de los cañones y quedan simétricos.
+  const hold=BOSS_HOLD.has(e.atk)&&(e.tele||e.shots.length>0);e.swv=lerp(e.swv??1,hold?0:1,Math.min(1,dt*6));e.sw=(e.sw||0)+dt*e.swv;
+  e.x=lerp(e.x,W/2+(W/2-d.w*.5-6)*Math.sin(e.sw*.45),Math.min(1,dt*3));e.y=BOSS_Y+8*Math.sin(ft*.9)*Math.min(1,ft/1.5);   // el vaivén arranca suave
   if(ft>BOSS_TIMEOUT){e.state='leave';e.tele=false;e.shots=[];pop(e.x,e.y+20,'¡SE ESCAPÓ!','#ff7a8a');return}
   if(e.hp<e.max*.4&&Math.random()<dt*20)P({k:'smoke',x:e.x+rnd(-.35,.35)*d.w,y:e.y+rnd(-.2,.2)*d.w,vy:30,r:rnd(2,5),life:.8,max:.8});
   if(e.hp<e.max*BOSS_ESC_HP){e.escT=(e.escT||0)-dt;if(e.escT<=0){e.escT=BOSS_ESC_EVERY;bossEscort(e)}}
@@ -771,12 +838,21 @@ function director(dt){
   for(let i=F.q.length-1;i>=0;i--)if(F.q[i].at<=F.t){const f=F.q[i].fn;F.q.splice(i,1);f()}
   // Jefe: 2 s de calma, aviso de BOSS_WARN s y entrada. Mientras está, no hay oleadas.
   const bt=bossTime(F.bossIdx),tb=F.t+F.bossShift;
-  if(!F.boss&&!F.warned&&tb>=bt-BOSS_WARN){F.warned=true;F.warnT=BOSS_WARN;sfx('warn');buzz([60,80,60])}
+  if(!F.boss&&!F.warned&&tb>=bt-BOSS_WARN){F.warned=true;F.warnT=BOSS_WARN;F.warnMsg='SE ACERCA UN JEFE';sfx('warn');buzz([60,80,60])}
   if(!F.boss&&tb>=bt){spawnBoss();F.bossIdx++;F.warned=false}
   F.warnT=Math.max(0,F.warnT-dt);
   // Fondo oscurecido desde el aviso hasta que el jefe termina de entrar; después vuelve (más despacio).
   const dimOn=F.warnT>0||(F.boss&&F.boss.state==='enter');F.dim=dimOn?Math.min(1,F.dim+dt/.6):Math.max(0,F.dim-dt/1);
+  // Lluvia de asteroides: si a esa hora hay jefe espera a que se vaya; si el próximo jefe está demasiado cerca, se saltea.
+  const soon=tb>=bt-BOSS_WARN-2-BOSS_WARN-ROCK_RAIN_T;
+  if(!F.boss&&!F.rain&&F.warnT<=0&&(F.rainForce||tb>=rainTime(F.rainIdx)-BOSS_WARN)){
+    F.rainIdx++;if(F.rainForce||!soon){F.rain=BOSS_WARN+ROCK_RAIN_T;F.rainSp=0;F.warnT=BOSS_WARN;F.warnMsg='LLUVIA DE ASTEROIDES';sfx('warn');buzz([60,80,60])}F.rainForce=false}
+  if(F.rain>0){F.rain=Math.max(0,F.rain-dt);
+    if(F.rain<ROCK_RAIN_T&&F.rain>1.5){F.rainSp-=dt;if(F.rainSp<=0){rockFromTop(Math.random()<.4?2:1);F.rainSp=rnd(...ROCK_RAIN_EVERY)}}
+    if(F.rain===0)F.next=1.5;return}
   if(F.boss||tb>=bt-BOSS_WARN-2)return;
+  // sueltos entre las oleadas
+  F.rockT-=dt;if(F.rockT<=0){rockFromTop(Math.random()<.4?2:1);F.rockT=rnd(...ROCK_LOOSE)}
   F.next-=dt;
   if(F.next<=0){
     if(F.en.filter(e=>e.y<H+30).length<8+D*5){   // los que ya salieron del campo no cuentan
@@ -788,7 +864,10 @@ function director(dt){
 }
 
 // ================= ENEMIGOS =================
-function eShot(x,y,vx,vy){F.eb.push({x,y,vx,vy,t:0});sfx('eshot')}
+// wa/ww: ondula de costado (amplitud, velocidad angular) sobre la dirección de avance; como depende sólo de q.t,
+// todas las balas de una tanda siguen el mismo camino y el dibujo no se deforma al bajar.
+// ph: fase inicial de la onda (el desvío arranca en 0 igual: es wa·(sin(ww·t+ph)−sin ph)).
+function eShot(x,y,vx,vy,wa=0,ww=0,ph=0){const v=Math.hypot(vx,vy)||1;F.eb.push({x,y,vx,vy,t:0,wa,ww,ph,px:-vy/v,py:vx/v});sfx('eshot')}
 function aimAng(e){const p=F.p;return p.alive?Math.atan2(p.y-e.y,p.x-e.x):Math.PI/2}
 function updEnemy(e,dt){
   e.age+=dt;e.flash=Math.max(0,e.flash-dt);const D=F.diff,p=F.p,inShot=e.y>8&&e.y<H*.72;
@@ -861,6 +940,76 @@ function kill(e,byBomb){
     hitstop(.09);slow(.4,.35);addShake(.6);flash(.25,'#fff6d0');buzz(60);sfx('boomL');
   }else if(e.type==='gunner'){explode(e.x,e.y,1.4,ramp);hitstop(.03);addShake(.2);sfx('boomM');buzz(15)}
   else{explode(e.x,e.y,1,ramp);addShake(.1);sfx('boomS')}
+}
+
+// ================= ASTEROIDES ROMPIBLES =================
+// Se ven como los del fondo (mismo arte gris, teñido por la capa de color) pero más grandes, y se dibujan en drawSpace.
+// Tamaños (lvl 2 grande, 1 mediano, 0 chico): cada golpe resta 1; al romperse se parte en ROCK[lvl].kids pedazos
+// del tamaño de abajo, que salen abiertos a los costados girando; el chico se hace polvo.
+// Chocarlos te daña (y les pega 6). Las balas enemigas también los rompen, pero los puntos sólo cuentan si es tuyo.
+// Salen sueltos cada ROCK_LOOSE s entre las oleadas, y en la "lluvia": evento a mitad de camino entre jefes
+// (rainTime), con el mismo aviso que los jefes y sin oleadas durante ROCK_RAIN_T s.
+// Peso: cuanto más grande, menos se separa al nacer de una ruptura (split, u/s hacia el costado) y menos gira (spin, rad/s);
+// más o menos en proporción inversa al tamaño. Caen sin girar; el giro de los pedazos se frena solo (ROCK_SPIN_DAMP),
+// así giran apenas (spin/ROCK_SPIN_DAMP rad en total, y nunca más de ROCK_DEV del ángulo de la luz).
+// Los chicos sólo nacen de un mediano roto (ni sueltos ni en la lluvia).
+const ROCK=[{s:13,hp:1,score:50,imgs:[0,1],kids:0,split:[35,50],spin:.75,burst:110},{s:26,hp:3,score:100,imgs:[2,3],kids:[2,3],split:[18,27],spin:.45,burst:75},{s:46,hp:8,score:200,imgs:[4,5],kids:[2,2]}];
+const ROCK_NUDGE=[0,1.4,1],ROCK_SPIN_DAMP=1.5,ROCK_BURST_DAMP=9;
+const ROCK_LOOSE=[10,18],ROCK_RAIN_T=12,ROCK_RAIN_EVERY=[.45,.85],ROCK_GRAY=['#5a5a66','#8a8a96','#b8b8c4'];
+const rainTime=i=>BOSS_FIRST/2+i*BOSS_EVERY;
+function rock(lvl,x,y,o={}){const d=ROCK[lvl],i=pick(d.imgs),q=Object.assign({lvl,x,y,vx:0,vy:40,va:0,ix:0,iy:0,hp:d.hp,s:d.s*rnd(.9,1.1),i,flash:0},o);
+  q.a=AST_ROT[i]+clamp(o.dev??rnd(-.1,.1),-ROCK_DEV,ROCK_DEV);delete q.dev;q.r=q.s*.4;F.rocks.push(q)}
+function rockFromTop(lvl){const s=ROCK[lvl].s;rock(lvl,rnd(s*.6,W-s*.6),VY0-s,{vx:rnd(-14,14),vy:lvl===2?rnd(32,48):rnd(48,70)})}
+function hitRock(q,dmg,mine,x,y){
+  if(q.dead)return;q.hp-=dmg;q.flash=.06;
+  if(q.hp>0)q.y-=ROCK_NUDGE[q.lvl];   // como las naves que aguantan: cada golpe los corre un poquito hacia atrás
+  for(let i=0;i<2;i++){const a=rnd(0,TAU),v=rnd(40,110);P({k:'deb',x:x??q.x,y:y??q.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.2,.45),max:.45,c:pick(ROCK_GRAY),sz:1})}
+  if(q.hp>0){sfx('hit');return}
+  q.dead=true;const d=ROCK[q.lvl];
+  if(mine){F.score+=d.score;pop(q.x,q.y-6,d.score,'#fff')}
+  // Al partirse: destello, onda, nube de polvo que se abre, astillas de piedra que giran (teñidas como el asteroide),
+  // chispas y piedritas. Todo crece con el tamaño (L = 1 chico, 2 mediano, 3 grande).
+  const L=q.lvl+1;
+  P({k:'flash',x:q.x,y:q.y,r:q.s*.32,life:.08,max:.08});
+  P({k:'ring',x:q.x,y:q.y,r:q.s*.25,vr:110+L*40,life:.28,max:.28});
+  for(let i=0;i<3+L*3;i++){const a=rnd(0,TAU),v=rnd(15,45)*(.7+L*.2);P({k:'dust',x:q.x+Math.cos(a)*q.s*.2,y:q.y+Math.sin(a)*q.s*.2,vx:Math.cos(a)*v+q.vx*.6,vy:Math.sin(a)*v+q.vy*.6,r:rnd(.12,.2)*q.s,vr:rnd(10,22)*(.6+L*.2),life:rnd(.5,.9),max:.9})}
+  for(let i=0;i<3+L*3;i++){const a=rnd(0,TAU),v=rnd(50,140)*(.8+L*.15);F.chips.push({i:Math.random()<.5?0:1,x:q.x+Math.cos(a)*q.s*.25,y:q.y+Math.sin(a)*q.s*.25,vx:Math.cos(a)*v+q.vx,vy:Math.sin(a)*v+q.vy,a:rnd(0,TAU),va:rnd(-8,8),s:rnd(2.5,4.5)*(.8+L*.2),life:rnd(.5,1),max:1})}
+  for(let i=0;i<3+L*2;i++){const a=rnd(0,TAU),v=rnd(90,200);P({k:'spark',x:q.x,y:q.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.12,.3),max:.3,c:Math.random()<.5?'#fff2d8':'#ffc070'})}
+  if(q.lvl===2)hitstop(.035);
+  for(let i=0;i<10+q.lvl*10;i++){const a=rnd(0,TAU),v=rnd(30,120)*(1+q.lvl*.3);P({k:'deb',x:q.x+rnd(-.3,.3)*q.s,y:q.y+rnd(-.3,.3)*q.s,vx:Math.cos(a)*v+q.vx,vy:Math.sin(a)*v+q.vy,life:rnd(.4,.9),max:.9,c:pick(ROCK_GRAY),sz:Math.random()<.4?2:1})}
+  for(let i=0;i<2+q.lvl*2;i++)P({k:'smoke',x:q.x+rnd(-.3,.3)*q.s,y:q.y+rnd(-.3,.3)*q.s,vx:rnd(-12,12),vy:q.vy*.5+rnd(0,15),r:rnd(3,6)*(1+q.lvl*.5),life:.9,max:.9});
+  addShake(.05+q.lvl*.08);sfx(q.lvl===2?'boomM':'boomS');
+  if(!d.kids)return;
+  // pedazos: repartidos en abanico hacia los costados, heredando la caída del padre
+  const n=d.kids[Math.floor(Math.random()*d.kids.length)];
+  // Cada pedazo nace donde estaba esa parte del padre, con un tamaño que reparte su superficie (√(1/n), un poco menos
+  // por lo que se hace polvo) y con el mismo ángulo, así la luz les llega del mismo lado que al asteroide entero.
+  const K=ROCK[q.lvl-1],cs=q.s*Math.sqrt(1/n)*.9,ex=Math.max(0,q.s/2-cs/2)*.9;
+  for(let k=0;k<n;k++){const f=n===1?0:k/(n-1)*2-1,sp=rnd(...K.split),oy=n===3?(f?cs*.18:-cs*.3):0;
+    // envión de la explosión: hacia afuera desde el centro, fuerte al principio y se frena enseguida (ROCK_BURST_DAMP),
+    // así se sienten despedidos sin terminar mucho más lejos; nacen con un destello que se apaga
+    const bx=f||rnd(-.3,.3),by=oy?Math.sign(oy):rnd(-.6,.2),bl=Math.hypot(bx,by)||1;
+    rock(q.lvl-1,q.x+f*ex,q.y+oy,{s:cs*rnd(.92,1.08),dev:q.a-AST_ROT[q.i],vx:q.vx*.5+f*sp,vy:q.vy*.8+rnd(-15,10),va:K.spin*rnd(.7,1.1)*(f<0?-1:1),
+      ix:bx/bl*K.burst,iy:by/bl*K.burst,flash:.18})}
+}
+function updRocks(dt){
+  const p=F.p;
+  for(const q of F.rocks){if(q.dead)continue;q.x+=(q.vx+q.ix)*dt;q.y+=(q.vy+q.iy)*dt;{const k=1-Math.min(1,dt*ROCK_BURST_DAMP);q.ix*=k;q.iy*=k}q.va*=1-Math.min(1,dt*ROCK_SPIN_DAMP);q.a+=q.va*dt;{const r0=AST_ROT[q.i],dv=clamp(q.a-r0,-ROCK_DEV,ROCK_DEV);if(q.a-r0!==dv){q.a=r0+dv;q.va=0}}q.flash=Math.max(0,q.flash-dt);
+    q.vy+=(q.lvl===2?0:20)*dt;   // los pedazos van tomando caída
+    if(p.alive&&p.inv<=0&&Math.hypot(q.x-p.x,q.y-p.y)<q.r*.85+2.5){if(p.rollT>0)p.dodged=true;else{hurt();hitRock(q,6,false)}}
+    if(q.y-q.s>VY1||q.x<-VL-q.s||q.x>W+VL+q.s)q.dead=true}
+  F.rocks=F.rocks.filter(q=>!q.dead);
+  for(const c of F.chips){c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.va*dt;c.vx*=1-dt*2;c.vy=c.vy*(1-dt*2)+30*dt;c.life-=dt}
+  F.chips=F.chips.filter(c=>c.life>0);
+}
+function drawRocks(){
+  for(const q of F.rocks){const im=AST_IMG[q.i];if(!im)continue;const h=im.height*q.s/im.width;
+    ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a);ctx.drawImage(im,-q.s/2,-h/2,q.s,h);
+    if(q.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,q.flash/.06)*.7;ctx.drawImage(im,-q.s/2,-h/2,q.s,h)}
+    ctx.restore()}
+  // astillas: piedritas que vuelan girando y se desvanecen al final
+  for(const c of F.chips){const im=AST_IMG[c.i];if(!im)continue;const h=im.height*c.s/im.width;
+    ctx.save();ctx.globalAlpha=Math.min(1,c.life/(c.max*.35));ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.drawImage(im,-c.s/2,-h/2,c.s,h);ctx.restore()}
 }
 
 // ================= JUGADOR, BOMBA Y DAÑO =================
@@ -956,26 +1105,29 @@ function update(dt){
   director(dt);updPlayer(dt);
   const p=F.p;
   for(const b of F.pb){b.y-=600*dt;if(b.y+600*dt<=-12)continue;   // fuera del alcance de siempre: sólo se ve
-    for(const e of F.en){if(e.dead||e.gone||e.state==='dying'||e.state==='leave')continue;if(Math.abs(b.x-e.x)<(e.rx||e.r)+1.5&&Math.abs(b.y-e.y)<(e.ry||e.r)+5){b.dead=true;hitEnemy(e,b.x,b.y,1);break}}}
+    for(const e of F.en){if(e.dead||e.gone||e.state==='dying'||e.state==='leave')continue;if(Math.abs(b.x-e.x)<(e.rx||e.r)+1.5&&Math.abs(b.y-e.y)<(e.ry||e.r)+5){b.dead=true;hitEnemy(e,b.x,b.y,1);break}}
+    if(!b.dead&&b.y>-8)for(const q of F.rocks)if(!q.dead&&Math.hypot(b.x-q.x,b.y-q.y)<q.r+2){b.dead=true;hitRock(q,1,true,b.x,b.y);break}}
   F.pb=F.pb.filter(b=>!b.dead&&b.y>VY0-12);
   for(const e of F.en){if(e.dead)continue;updEnemy(e,dt);
     if(p.alive&&p.inv<=0&&!e.gone&&e.state!=='dying'&&e.state!=='leave'&&Math.hypot(e.x-p.x,e.y-p.y)<e.r*.7+2.5){if(p.rollT>0)p.dodged=true;else{hurt();if(e.type!=='boss'){e.hp-=6;e.flash=.06;if(e.hp<=0)kill(e)}}}}
   if(F.bomb){const b=F.bomb;b.t+=dt;b.r=(1-Math.pow(1-Math.min(1,b.t/.75),3))*620;
     for(const e of F.en)if(!e.dead&&!e.gone&&Math.hypot(e.x-b.x,e.y-b.y)<b.r+e.r){if(e.type==='boss'){if(e.bombHit!==b){e.bombHit=b;hitEnemy(e,e.x,e.y,Math.ceil(e.max*BOSS_BOMB))}continue}if(e.y>H+30){e.gone=true;continue}e.hp=0;kill(e,true)}
     for(const q of F.eb)if(Math.hypot(q.x-b.x,q.y-b.y)<b.r){q.dead=true;if(q.y>H+8||q.y<-8)continue;F.score+=10;sfx('sparkle');P({k:'spark',x:q.x,y:q.y,vx:rnd(-40,40),vy:rnd(-60,0),life:.3,max:.3,c:'#ffb0e8'})}
+    for(const q of F.rocks)if(!q.dead&&q.y>-q.s&&Math.hypot(q.x-b.x,q.y-b.y)<b.r+q.r){q.hp=0;hitRock(q,0,true)}
     if(b.t>.75)F.bomb=null}
   F.en=F.en.filter(e=>!e.dead&&!e.gone);
   if(F.boss&&(F.boss.dead||F.boss.gone)){F.boss=null;F.next=2.5}
-  for(const q of F.eb){q.x+=q.vx*dt;q.y+=q.vy*dt;q.t+=dt;
+  for(const q of F.eb){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.wa){const w=q.wa*q.ww*Math.cos(q.ww*q.t+q.ph);q.x+=q.px*w*dt;q.y+=q.py*w*dt}q.t+=dt;
     if(p.alive&&p.inv<=0&&(q.x-p.x)**2+(q.y-p.y-1)**2<4.2*4.2){if(p.rollT>0)p.dodged=true;else hurt()}
+    for(const r of F.rocks)if(!r.dead&&Math.hypot(q.x-r.x,q.y-r.y)<r.r+1.5){q.dead=true;hitRock(r,1,false,q.x,q.y);break}
     if(q.y>VY1+8||q.y<VY0-8||q.x<-8||q.x>W+8)q.dead=true}
   F.eb=F.eb.filter(q=>!q.dead);
   for(const q of F.pt){if(q.delay>0){q.delay-=dt;continue}q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
     if(q.k==='fire'||q.k==='spark'){q.vx*=1-dt*3;q.vy*=1-dt*3}else if(q.k==='deb'){q.vx*=1-dt*1.5;q.vy*=1-dt*1.5}
-    else if(q.k==='ring'){q.r+=q.vr*dt;q.vr*=1-dt*4}else if(q.k==='smoke')q.r+=dt*6}
+    else if(q.k==='ring'){q.r+=q.vr*dt;q.vr*=1-dt*4}else if(q.k==='smoke')q.r+=dt*6;else if(q.k==='dust'){q.r+=q.vr*dt;q.vr*=1-dt*2.5;q.vx*=1-dt*3;q.vy*=1-dt*3}}
   F.pt=F.pt.filter(q=>q.life>0||q.delay>0);
   for(const o of F.pops){o.y-=20*dt;o.life-=dt}F.pops=F.pops.filter(o=>o.life>0);
-  updItems(dt);
+  updItems(dt);updRocks(dt);
   if(F.overT>0){F.overT-=dt;if(F.overT<=0)gameOver()}
 }
 
@@ -999,6 +1151,8 @@ function drawBoss(e,ft){
   if(e.flash>0){ctx.globalAlpha=.45;drawSpr(sp,e.x,e.y,true)}   // golpe: destello blanco suave (no todo blanco con el fuego continuo)
   ctx.globalAlpha=1;
   if(e.tele&&Math.floor(ft*16)%2){ctx.globalCompositeOperation='lighter';for(const g of bossGuns(e,e.atk)){const [x,y]=bossGun(e,g);ctx.fillStyle='rgba(255,170,40,.5)';disc(x,y,6);ctx.fillStyle='#fff0a0';disc(x,y,3)}ctx.globalCompositeOperation='source-over'}
+  if(e.mf){ctx.globalCompositeOperation='lighter';for(const [g,t] of e.mf){if(t<=0)continue;const k=t/BOSS_MF,[x,y]=bossGun(e,g);   // destello al salir cada bala
+    ctx.fillStyle=`rgba(255,170,40,${.6*k})`;disc(x,y,4+5*k);ctx.fillStyle=`rgba(255,240,160,${k})`;disc(x,y,2+2.5*k)}ctx.globalCompositeOperation='source-over'}
 }
 function drawPlayer(p,ft){
   // Tonel: la nave baja hacia el fondo y vuelve (d de 0 a 1 y a 0), con dos copias fantasma detrás.
@@ -1034,6 +1188,7 @@ function render(){
     if(opts.bg!=='space'){ctx.globalAlpha=.3;for(const e of F.en)if(e.type!=='boss')shadow(SPR[e.type][e.team],e.x,e.y);if(p.alive)shadow(SHIP.M,p.x,p.y);ctx.globalAlpha=1}
     for(const q of F.pt){if(q.delay>0)continue;const f=1-q.life/q.max;
       if(q.k==='smoke'){ctx.fillStyle=`rgba(28,18,40,${.55*(1-f)})`;disc(q.x,q.y,q.r)}
+      else if(q.k==='dust'){ctx.fillStyle=`rgba(150,140,170,${.32*(1-f)*(1-f)})`;disc(q.x,q.y,q.r)}
       else if(q.k==='deb'){ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),q.sz,q.sz)}}
     drawItems();
     if(p.alive&&p.rollT>0)drawPlayer(p,ft);   // en el tonel va al fondo: enemigos y balas pasan por encima
@@ -1111,7 +1266,7 @@ function hud(){
     const line=(txt,px,o,c,al)=>{if(al<=0)return;const k=px/8;ctx.globalAlpha=al;ctx.font=px+'px Silkscreen, monospace';
       txtC(txt,cx+o,y-IH*k/2-IT*k,c)};
     line('¡ATENCIÓN!',16,A.x,'#ff4a5a',A.a*blink);
-    line('SE ACERCA UN JEFE',12,B.x,'#ffd0d8',B.a);
+    line(F.warnMsg,12,B.x,'#ffd0d8',B.a);
     ctx.globalAlpha=1;ctx.font='8px Silkscreen, monospace'}
   // Barra de abajo: simétrica. BOMBA a la izquierda; a la derecha el estado (CHARGE, PAUSE si disparás, READY!).
   // Textos y carga centrados en el alto del fondito, y la carga centrada en el ancho.
@@ -1160,7 +1315,7 @@ function layout(){
   const ctlH=clamp(vh*.25,170,240),zb=(VT+H+VB-SAFE_BU-16)*s,zt=Math.min((VT+H)*s,zb-ctlH),zc=(zt+zb)/2;
   // Pad, bomba y FIRE a la misma altura; la bomba al centro (60 px: algo más que el mínimo de 44-48 para tocar sin mirar).
   const fs=clamp(vw*.25,84,112),bs=60;bR=bs/2;
-  fpos={x:r.right-18-fs/2,y:zc};   // 14 px al borde contando su aro de 4 px
+  fpos={x:r.right-14-fs/2,y:zc};   // 14 px al borde, igual que el pad
   bpos={x:(r.left+r.right)/2,y:zc};
   rest={x:r.left+14+62,y:zc};   // el aro del pad (124 px) a 14 px del borde, igual que el FIRE del otro lado
   const fe=$('fire'),be=$('bomb');
@@ -1198,7 +1353,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>
   if(b.dataset.a==='resume')resume();else if(state==='pause'||performance.now()-overAt>OVER_WAIT)start()}));
 document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='skin'){const ks=Object.keys(SKINS);opts.skin=ks[(ks.indexOf(opts.skin)+1)%ks.length]}else if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='vib'&&opts.vib)buzz(40)}));
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v0.55';$('tVer').textContent=VERSION;
+const VERSION='v1.03';$('tVer').textContent=VERSION;
 $('tBest').textContent=best?'RÉCORD '+best:'';
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
@@ -1212,31 +1367,25 @@ layout();applyOpts();refreshToggles();
 document.fonts&&document.fonts.ready.then(layout);
 
 // Modo debug (?debug en la URL, o tocar el número de versión en la pantalla de inicio; queda guardado):
-// cuadros por segundo, ms de trabajo por cuadro (promedio y peor) y botón para apagar la capa de color.
-// Los ms son lo que tarda el código en pedir el dibujo; si la placa de video no da abasto, se nota en los fps.
+// botones para traer un jefe o la lluvia de asteroides sin esperar.
 const makeDbg=()=>{
   const d=document.createElement('div');d.id='dbg';
   d.style.cssText="position:absolute;left:4px;top:calc(env(safe-area-inset-top) + 64px);z-index:50;font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.7);padding:4px 6px;border-radius:4px;white-space:pre";
-  const t=document.createElement('div'),b=document.createElement('button');
-  b.style.cssText='display:block;margin-top:4px;font:11px monospace;padding:4px 8px;width:100%;box-sizing:border-box';
-  const lbl=()=>b.textContent='CAPA COLOR: '+(tintOn?'SÍ':'NO');lbl();
-  b.addEventListener('click',e=>{e.stopPropagation();tintOn=!tintOn;lbl()});
-  ['touchstart','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));
-  const bb=document.createElement('button');bb.style.cssText=b.style.cssText;bb.textContent='TRAER JEFE';
-  bb.addEventListener('click',e=>{e.stopPropagation();if(F&&!F.boss)F.bossShift=bossTime(F.bossIdx)-BOSS_WARN-F.t});
-  ['touchstart','pointerdown'].forEach(ev=>bb.addEventListener(ev,e=>e.stopPropagation()));
-  d.append(t,b,bb);document.body.append(d);
-  let n=0,work=0,worst=0,t0=performance.now();
-  return{add(ms){n++;work+=ms;worst=Math.max(worst,ms)},tick(now){if(now-t0<500)return;
-    const s=(now-t0)/1000;
-    t.textContent=`${VERSION}  ${cv.width}x${cv.height}
-FPS   ${(n/s).toFixed(0)}
-CUADRO ${(work/n).toFixed(1)} ms (peor ${worst.toFixed(1)})
-CAPA  ${(tintMs/n).toFixed(2)} ms  ${BG_BLEND}`;
-    n=0;work=0;worst=0;tintMs=0;t0=now},el:d};
+  const BST='font:11px monospace;padding:4px 8px;white-space:nowrap';
+  // Botones en columna: traer un jefe (entra ahora, sin cambiar el orden normal) o la lluvia de asteroides.
+  const row=document.createElement('div');row.style.cssText='display:flex;flex-direction:column;gap:4px';
+  for(const k of [1,2]){const bb=document.createElement('button');bb.style.cssText=BST;bb.textContent='JEFE '+k;
+    bb.addEventListener('click',e=>{e.stopPropagation();if(F&&!F.boss&&!F.warned){F.forceKind=k;F.bossShift=bossTime(F.bossIdx)-BOSS_WARN-F.t}});
+    ['touchstart','pointerdown'].forEach(ev=>bb.addEventListener(ev,e=>e.stopPropagation()));row.append(bb)}
+  // Lluvia de asteroides ahora (aunque el próximo jefe esté cerca)
+  {const bb=document.createElement('button');bb.style.cssText=BST;bb.textContent='ASTER';
+    bb.addEventListener('click',e=>{e.stopPropagation();if(F&&!F.boss&&!F.rain&&F.warnT<=0)F.rainForce=true});
+    ['touchstart','pointerdown'].forEach(ev=>bb.addEventListener(ev,e=>e.stopPropagation()));row.append(bb)}
+  d.append(row);document.body.append(d);
+  return{add(){},tick(){},el:d};
 };
 let DBG=null;
-const setDbg=on=>{if(on&&!DBG)DBG=makeDbg();else if(!on&&DBG){DBG.el.remove();DBG=null;tintOn=true}try{localStorage.setItem('mbDebug',on?'1':'')}catch(e){}};
+const setDbg=on=>{if(on&&!DBG)DBG=makeDbg();else if(!on&&DBG){DBG.el.remove();DBG=null}try{localStorage.setItem('mbDebug',on?'1':'')}catch(e){}};
 try{if(new URLSearchParams(location.search).has('debug')||localStorage.getItem('mbDebug'))setDbg(true)}catch(e){}
 $('tVer').addEventListener('click',e=>{e.stopPropagation();setDbg(!DBG)});
 let last=performance.now();
@@ -1256,7 +1405,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.MB={VEC,PIX,get ART(){return ARTSET},CLOUD,GROUND,PATTERNS,get F(){return F}};   // acceso para depurar desde la consola
+window.MB={VEC,PIX,get ART(){return ARTSET},CLOUD,GROUND,PATTERNS,get F(){return F},asts,AST_IMG};   // acceso para depurar desde la consola
 }
 </script>
 </body>
