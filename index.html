@@ -39,6 +39,25 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 #crt.off{display:none}
 #pauseBtn{position:absolute;top:calc(env(safe-area-inset-top) + var(--s)*4.5px);right:calc(var(--s)*5px);width:calc(var(--s)*20px);height:calc(var(--s)*18px);border:2px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(10,6,24,.55);color:#fff;font:700 calc(var(--s)*8px) 'Silkscreen',monospace;padding:0;cursor:pointer;display:none}
 #pauseBtn.on{display:block}
+/* Versus: en vez de pausa, rendirse (bandera, mismo lugar); pide confirmación sin frenar el juego */
+#surBtn{position:absolute;top:calc(env(safe-area-inset-top) + var(--s)*4.5px);right:calc(var(--s)*5px);width:calc(var(--s)*20px);height:calc(var(--s)*18px);border:2px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(10,6,24,.55);padding:0;cursor:pointer;display:none;align-items:center;justify-content:center}
+#surBtn.on{display:flex}
+#surAsk{position:absolute;left:50%;top:calc(var(--fy) + var(--s)*150px);transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:calc(var(--s)*8px);padding:calc(var(--s)*10px) calc(var(--s)*12px);background:rgba(8,4,20,.9);border:2px solid #6a5a90;border-radius:6px;text-align:center}
+#surAsk.on{display:flex}
+#surAsk .pDim{white-space:nowrap}
+/* Aviso cuando el rival salió del juego: cuenta los segundos que le quedan para volver */
+#vsAway{position:absolute;left:0;right:0;top:calc(var(--fy) + var(--s)*40px);text-align:center;font-size:calc(var(--s)*9px);color:#ffd060;line-height:1.7;text-shadow:0 0 6px #000;pointer-events:none;display:none}
+#vsAway.on{display:block;animation:bl .7s steps(1,end) infinite}
+/* Nombre de tres letras: flechitas arriba y abajo de cada letra; LISTO en el lugar del botón grande */
+#nameOv{background:rgba(8,4,20,.92)}
+#nameOv>.h{position:absolute;left:0;right:0;top:calc(var(--fy) + var(--s)*46.6px)}
+.nmMid{position:absolute;left:0;right:0;top:calc(var(--fy) + var(--s)*150px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*12px)}
+.nmSlots{display:flex;gap:calc(var(--s)*10px)}
+.nmSlot{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*4px)}
+.nmSlot button{width:calc(var(--s)*40px);height:calc(var(--s)*26px);border:2px solid #6a5a90;border-radius:4px;background:#1a1030;color:#c8b8e8;font:700 calc(var(--s)*10px) 'Silkscreen',monospace;cursor:pointer;padding:0}
+.nmSlot button:active{transform:translateY(2px)}
+.nmL{width:calc(var(--s)*40px);height:calc(var(--s)*48px);display:grid;place-items:center;font:700 calc(var(--s)*30px) 'Silkscreen',monospace;color:#ffd060;border-bottom:3px solid #6a5a90}
+.nmSlot.cur .nmL{border-color:#ffd060}
 #pauseBtn::before,#pauseBtn::after{content:'';position:absolute;top:50%;width:calc(var(--s)*2.5px);height:calc(var(--s)*8px);margin-top:calc(var(--s)*-4px);background:#fff;border-radius:1px}
 #pauseBtn::before{left:calc(50% - var(--s)*3.75px)}
 #pauseBtn::after{left:calc(50% + var(--s)*1.25px)}
@@ -48,7 +67,7 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 #pause.cfg #pBot{visibility:hidden}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*12px);text-align:center;background:rgba(8,4,20,.6);padding:8%}
 .ov.on{display:flex}
-#title{background:linear-gradient(rgba(8,4,20,.2),rgba(8,4,20,.75));cursor:pointer}
+#title{background:linear-gradient(rgba(8,4,20,.2),rgba(8,4,20,.75) 50%,rgba(8,4,20,.05) 82%);cursor:pointer}   /* abajo se aclara para que se vea el planeta */
 /* El logo y el subtítulo van más arriba sin mover el resto de los textos. */
 /* Casilleros de la pantalla de inicio: 1 logo · 2 subtítulo · 3 cómo jugar · 4 tocá para… · 5 récord. */
 .slot{display:flex;align-items:center;justify-content:center}
@@ -82,6 +101,16 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 #title.on>:nth-child(6){animation-delay:.3s}
 #over.on #oStart{animation-delay:0s,.8s}   /* aparece cuando ya se puede tocar para seguir */
 @keyframes bl{50%{opacity:0}}
+/* Puntaje del fin de partida: golpecito al terminar de correr; récord nuevo en dorado que late, con chispas */
+#oScore.land{animation:land .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes land{from{transform:scale(1.4)}}
+#oScore.rec{color:#fff3b0;text-shadow:0 0 8px #ffd060,0 0 20px #ff9a30;animation:land .28s cubic-bezier(.2,.8,.3,1),recP .9s ease-in-out .3s infinite alternate}
+@keyframes recP{to{text-shadow:0 0 3px #ffd060,0 0 8px #ff9a30}}
+.spk{position:absolute;width:calc(var(--s)*2.5px);height:calc(var(--s)*2.5px);margin:calc(var(--s)*-1.25px);background:#ffd060;box-shadow:0 0 6px #ffb040;pointer-events:none;animation:spk .95s cubic-bezier(.15,.7,.35,1) backwards}
+@keyframes spk{from{translate:0 0;opacity:1}to{translate:var(--dx) var(--dy);opacity:0;scale:.3}}
+/* Cuenta del versus: destello al ¡YA! */
+#vs.go{animation:vsGo .45s ease-out}
+@keyframes vsGo{from{background-color:rgba(255,240,250,.55)}}
 .hint{font-size:calc(var(--s)*7px);line-height:1.6;color:#d8cff0;max-width:30em}
 .hint b{color:#ff7a8a;font-weight:400}
 .h{font-family:'Russo One',sans-serif;font-style:italic;font-size:calc(var(--s)*28px);color:#fff;text-shadow:0 calc(var(--s)*2px) 0 #ff2a6a,0 0 14px #ff2a6a}
@@ -101,14 +130,15 @@ body{background:radial-gradient(ellipse at 50% 100%,#2a1240 0,#07050f 70%) #0705
 /* Pausa y Opciones: todo el bloque más arriba (--up, el doble del alto del título); el VERSUS del inicio y el INICIO del Game Over no se mueven. */
 #pause{--up:calc(var(--s)*67px)}
 #pause>.h{translate:0 calc(var(--up)*-1)}
-#pause .pMid{translate:0 calc(var(--up)*-1)}
+#pause .pMid{translate:0 calc(var(--up)*-1);height:calc(var(--lowy) - var(--fy) - var(--s)*162px + var(--up))}   /* el bloque sube pero CONTINUAR no: el reparto llega hasta él */
 /* Botón principal de cada pantalla, todos en el mismo lugar y con el mismo alto que VOLVER/CONTINUAR (arriba en --lowy - 15):
    VERSUS EN LÍNEA, VOLVER de la sala, SALIR del fin de versus e INICIO del Game Over. */
-.bigBtn{font-size:calc(var(--s)*11px);padding:.7em 1.6em;min-height:44px;white-space:nowrap}
-#tVs,#vsBack,#oExit,#oHome{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--lowy) - var(--s)*15px);bottom:auto}
-#tVs:active,#vsBack:active,#oExit:active,#oHome:active{transform:translateX(-50%) translateY(2px)}
+/* Todos los botones grandes con el mismo ancho (el de VERSUS EN LÍNEA), así se ven como uno solo que cambia de texto. */
+.bigBtn,.pMain,#vs .vsP .btn{font-size:calc(var(--s)*11px);width:calc(var(--s)*168px);padding:.7em 0;min-height:44px;white-space:nowrap}
+#tVs,#vsBack,#oHome,#nameOk{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--lowy) - var(--s)*15px);bottom:auto}
+#tVs:active,#vsBack:active,#oHome:active,#nameOk:active{transform:translateX(-50%) translateY(2px)}
 .pLow{position:absolute;left:0;right:0;top:calc(var(--lowy) - var(--s)*15px);display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*6px)}
-.pMain{font-size:calc(var(--s)*11px);padding:.7em 2.2em;box-shadow:0 3px 0 #0a0210,0 0 16px rgba(255,74,122,.45)}
+.pMain{box-shadow:0 3px 0 #0a0210,0 0 16px rgba(255,74,122,.45)}
 #over.vs #oHome{display:none}
 .pGrp{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*4px);width:100%;max-width:calc(var(--s)*200px)}
 .pBot{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*6px);margin-top:calc(var(--s)*6px)}
@@ -148,12 +178,16 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 /* Versus en línea: botón en el inicio, pantalla de sala y salir en el fin de partida. */
 /* El récord va justo debajo de VERSUS (antes ocupaba ese lugar); el padding de abajo compensa lo que deja en la columna,
    así logo, subtítulo, ayuda y "tocá para empezar" no se mueven. */
-#tBest{position:absolute;left:0;right:0;top:calc(var(--lowy) + var(--s)*20px);margin:0}
+#tBest{display:none}   /* el récord ahora va debajo de PROTOTIPO (#tRec) */
+/* Debajo de PROTOTIPO, sin mover nada: el récord y los dos modos, colgados del subtítulo */
+.sub{position:relative}
+.subMore{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:calc(var(--s)*7px);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*6px)}
+#tRec{color:#fff;opacity:.85}
+.subProto{color:#9a8ac0}
 #title{padding-bottom:calc(8% + var(--s)*36.5px)}
-#vs{background:rgba(8,4,20,.86);justify-content:flex-start;padding-top:calc(var(--s)*70px)}
+#vs{background:rgba(8,4,20,.86);justify-content:flex-start;padding-top:calc(var(--fy) + var(--s)*46.6px)}   /* título VERSUS a la misma altura que PAUSA y OPCIONES */
 #vs .vsP{display:none;flex-direction:column;align-items:center;gap:calc(var(--s)*10px);margin-top:calc(var(--s)*14px)}
 #vs .vsP.on{display:flex;animation:rise .3s cubic-bezier(.2,.8,.3,1) backwards}
-#vs .vsP .btn{width:calc(var(--s)*150px)}
 .vsTxt{font-size:calc(var(--s)*8px);color:#d8cff0;line-height:1.9}
 .vsTxt b{color:#ffd060;font-weight:400}
 .vsLbl{font-size:calc(var(--s)*7px);color:#9a8ac0;letter-spacing:.12em}
@@ -175,8 +209,15 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
 #vsCount{font-family:'Russo One',sans-serif;font-style:italic;font-size:calc(var(--s)*54px);color:#fff;text-shadow:0 0 18px #ff2a6a;min-width:1.1em;height:1.2em;line-height:1.2em}
 #vsCount.pop{animation:vsPop .5s cubic-bezier(.2,.8,.3,1)}
 @keyframes vsPop{from{transform:scale(1.9);opacity:0}to{transform:none;opacity:1}}
-#oExit{display:none}
-#over.vs #oExit{display:block}
+/* Fin del versus: REVANCHA en el lugar del botón grande y SALIR apagado debajo; el marcador de la serie arriba de los datos. */
+#oVs{display:none}
+#over.vs #oVs{display:flex}
+#oRev.wait{opacity:.45;box-shadow:none}
+#oRev.ask{animation:revAsk .6s ease-in-out infinite alternate}
+@keyframes revAsk{to{box-shadow:0 0 18px #ff4a7a,0 0 4px #fff;border-color:#fff}}
+.ser{display:none;font-size:calc(var(--s)*10px);margin-bottom:calc(var(--s)*10px);color:#d8cff0}
+#over.vs .ser{display:block}
+.ser b{font-weight:400;color:#ffd060}
 @media (prefers-reduced-motion:reduce){.blink,#bomb.on,#title.on>*,#over.on>*,#over.on .info,#over.on #oStart{animation:none!important}}
 </style>
 </head>
@@ -186,11 +227,14 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
   <canvas id="cv" width="270" height="480"></canvas>
   <div id="crt"></div>
   <button id="pauseBtn" aria-label="Pausa"></button>
+  <button id="surBtn" aria-label="Rendirse"><svg viewBox="0 0 16 16" width="60%" height="60%"><path d="M3 1v14" stroke="#fff" stroke-width="1.8"/><path d="M4 2h9l-2 3.2 2 3.3H4z" fill="#fff"/></svg></button>
+  <div id="surAsk"><div class="pQ" style="visibility:visible">¿TE RENDÍS?<br>TU RIVAL GANA ESTA</div><div class="pRow"><button class="btn pDim" id="surYes">SÍ, ME RINDO</button><button class="btn pDim" id="surNo">NO</button></div></div>
+  <div id="vsAway"></div>
   <div id="title" class="ov on">
     <img class="logo" src="img/logo.png" alt="MASTER BUSTER">
-    <div class="slot s2"><div class="sub">PROTOTIPO · 1 JUGADOR</div></div>
+    <div class="slot s2"><div class="sub">1P ENTRENAMIENTO · 2P VERSUS<div class="subMore"><div class="subProto">PROTOTIPO</div><div id="tRec"></div></div></div></div>
     <div class="slot s3"><div class="hint" id="hint"></div></div>
-    <div class="blink" id="tStart">TOCÁ PARA EMPEZAR</div>
+    <div class="blink" id="tStart">TOCÁ PARA ENTRENAR</div>
     <div class="sub" id="tBest"></div>
     <div class="ver" id="tVer"></div>
     <button id="cfgBtn" aria-label="Opciones"><svg viewBox="0 0 24 24" width="62%" height="62%" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
@@ -240,7 +284,8 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
       <button class="tg" data-o="shake">TEMBLOR</button></div></div>
     <div class="pGrp"><div class="vsLbl">PANTALLA Y CONTROLES</div><div class="opts">
       <button class="tg" data-o="crt">CRT</button>
-      <button class="tg" data-o="lefty">PAD</button></div></div></div>
+      <button class="tg" data-o="lefty">PAD</button></div></div>
+    <div class="pGrp"><div class="vsLbl">JUGADOR</div><div class="opts"><button class="tg y" id="nameBtn" style="grid-column:1/-1">NOMBRE</button></div></div></div>
     <div class="pLow"><button class="btn pMain" data-a="resume">CONTINUAR</button>
     <div class="pBot" id="pBot">
       <div class="pRow" id="pRowGame"><button class="btn pDim" data-a="restart">REINICIAR</button><button class="btn pDim" data-a="home">INICIO</button></div>
@@ -249,11 +294,16 @@ html.gapfix #ctl{bottom:auto;height:var(--fullh)}
     </div></div>
   </div>
   <div id="over" class="ov">
-    <div class="oTop"><div class="big" id="oScore"></div></div>
+    <div class="oTop"><div class="ser" id="oSer"></div><div class="big" id="oScore"></div></div>
     <div class="h">GAME OVER</div>
     <div class="oBot"><div class="info" id="oInfo"></div><div class="blink" id="oStart">TOCÁ PARA JUGAR OTRA VEZ</div></div>
     <button class="btn bigBtn" id="oHome">INICIO</button>
-    <button class="btn bigBtn" id="oExit">SALIR</button>
+    <div class="pLow" id="oVs"><button class="btn bigBtn" id="oRev">REVANCHA</button><div class="pBot"><div class="pRow"><button class="btn pDim" id="oExit">SALIR</button></div></div></div>
+  </div>
+  <div id="nameOv" class="ov">
+    <div class="h">TU NOMBRE</div>
+    <div class="nmMid"><div class="vsLbl">ASÍ TE VA A VER TU RIVAL</div><div class="nmSlots" id="nmSlots"></div></div>
+    <button class="btn bigBtn" id="nameOk">LISTO</button>
   </div>
 </div>
 <div id="ctl" class="hide">
@@ -278,6 +328,9 @@ const pick=a=>a[Math.random()*a.length|0];
 function angLerp(a,b,k){const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*Math.min(1,k)}
 function load(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+// Nombre de tres letras (se pide la primera vez que se entra al versus; se cambia desde Opciones)
+const NM_CH='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789';
+let NAME=(s=>typeof s==='string'&&/^[A-ZÑ0-9]{3}$/.test(s)?s:'')(load('mb_name',''));
 const opts=Object.assign({music:true,sfx:true,vib:true,crt:true,shake:true,persp:false,skin:'j3',lefty:false},load('mb_opts',{}));
 const BGS={space:'ESPACIO',flat:'CIUDAD',['3d']:'CIUDAD 3D'};if(!BGS[opts.bg])opts.bg='space';opts.persp=opts.bg==='3d';
 delete opts.vec;
@@ -593,17 +646,26 @@ function blurGA(o,w,h,r,passes){
     for(let i=0;i<len;i++){const j=b+i*step;dA[j]=a/d;dV[j]=v/d;const out=b+clamp(i-r,0,len-1)*step,inn=b+clamp(i+r+1,0,len-1)*step;a+=sA[inn]-sA[out];v+=sV[inn]-sV[out]}}};
   for(let p=0;p<passes;p++){pass(A,V,tA,tV,w,h,1,w);pass(tA,tV,A,V,h,w,w,1)}
   for(let i=0;i<n;i++){const a=A[i],k=i*4;o[k+3]=a;o[k]=o[k+1]=o[k+2]=a>.5?Math.min(255,V[i]/a):0}}
+// Ruido con cada octava girada: el ruido de valor solo, al recortarlo con umbrales, deja bordes rectos horizontales y verticales.
+const ROT=[.5,1.3,2.2,2.9,.9].map(a=>[Math.cos(a),Math.sin(a)]);
+const fbmR=(n,x,y,oct=5)=>{let s=0,f=1,a=.5,t=0;for(let i=0;i<oct;i++){const[c,si]=ROT[i];s+=n((x*c-y*si)*f+i*7.3,(x*si+y*c)*f+i*3.1)*a;t+=a;f*=2.03;a*=.5}return s/t};
+const NEB_SEED=Math.random()*1e9|0;   // nebulosas nuevas en cada carga
 const NEB=[0,1,2].map(i=>{
-  const R=mulberry(70+i*13),n1=vnoise(R),n2=vnoise(R),w=280,h=560,c=mkc(w,h),g=c.getContext('2d'),img=g.createImageData(w,h),o=img.data;
-  const blobs=[];for(let k=0;k<4;k++)blobs.push({x:w*(.15+R()*.7),y:h*(.18+R()*.64),r:w*(.28+R()*.3)});
-  const G=[[16,40,34],PAL_SP.mint,PAL_SP.light],V=[[10,22,19],[22,40,35],[40,64,56]],n3=vnoise(R),n4=vnoise(R),WH=PAL_SP.core;
-  for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const x=X/2,y=Y/2;
-    let m=0;for(const b of blobs){const d=Math.hypot(x-b.x/2,(y-b.y/2)*.75)/(b.r/2);m+=Math.max(0,1-d*d)}
-    const holes=sstep(.41,.57,fbmS(n3,x/14+3,y/14)),ef=Math.min(1,y/40,(h/2-.5-y)/40),den=clamp(((fbmS(n1,x/18,y/18)+(n1(x/3.2+40,y/3.2)-.5)*.08)*m*1.9-.42)*ef*holes,0,1);if(den<=0)continue;
-    const t=sstep(.42,.58,fbmS(n2,x/45+7,y/45)),k=(Y*w+X)*4;
+  const R=mulberry(NEB_SEED+i*7919),n1=vnoise(R),n2=vnoise(R),n3=vnoise(R),n4=vnoise(R),nw=vnoise(R),w=280,h=560,c=mkc(w,h),g=c.getContext('2d'),img=g.createImageData(w,h),o=img.data;
+  // manchas que entran enteras en el lienzo (si tocaban el borde de arriba/abajo quedaba un corte recto)
+  const blobs=[];for(let k=0;k<4;k++){const r=w*(.3+R()*.26),ry=r/.75+30;blobs.push({x:w*(.2+R()*.6),y:ry+R()*Math.max(0,h-2*ry),r})}
+  const G=[[16,40,34],PAL_SP.mint,PAL_SP.light],V=[[10,22,19],[22,40,35],[40,64,56]],WH=PAL_SP.core;
+  for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){let x=X/2,y=Y/2;
+    // deformación del dominio: bordes con jirones en vez de manchas redondas
+    x+=(fbmR(nw,x/30,y/30,3)-.5)*30;y+=(fbmR(nw,x/30+50,y/30,3)-.5)*30;
+    let m=0;for(const b of blobs){const d=Math.hypot(x-b.x/2,(y-b.y/2)*.75)/(b.r/2);if(d<1)m+=(1-d*d)*(1-d*d)}
+    if(m<=0)continue;
+    const holes=sstep(.36,.6,fbmR(n3,x/14+3,y/14,4)),ef=sstep(0,1,Math.min(Y,h-1-Y)/50),
+      raw=(fbmR(n1,x/18,y/18)*m*2.6-.42)*holes*ef,den=raw>0?1-Math.exp(-raw*2.6):0;if(den<.004)continue;
+    const t=sstep(.36,.64,fbmR(n2,x/45+7,y/45,4)),k=(Y*w+X)*4;
     // zonas densas que se vuelven blanco verdoso brillante, sólo en algunas manchas (máscara n4)
-    const core=sstep(.4,.85,den)*sstep(.48,.62,fbmS(n4,x/26+11,y/26)),col=mixc(mixc(ramp(V,den),ramp(G,den),t),WH,core*.6);
-    o[k]=col[0];o[k+1]=col[1];o[k+2]=col[2];o[k+3]=Math.min(235,(t>.5?120:150)*Math.pow(den,1.1)+core*60)}
+    const core=sstep(.45,.9,den)*sstep(.46,.66,fbmR(n4,x/26+11,y/26,4)),col=mixc(mixc(ramp(V,den),ramp(G,den),t),WH,core*.6);
+    o[k]=col[0];o[k+1]=col[1];o[k+2]=col[2];o[k+3]=Math.min(235,lerp(150,120,t)*Math.pow(den,1.1)+core*60)}
   // en grises: el brillo de cada texel, oscurecido con GRAY_GAMMA (la capa de color le da el tono)
   for(let k=0;k<o.length;k+=4){if(!o[k+3])continue;const v=255*Math.pow(clamp((o[k]*.3+o[k+1]*.59+o[k+2]*.11)/255,0,1),GRAY_GAMMA);o[k]=o[k+1]=o[k+2]=v}
   blurGA(o,w,h,NEB_BLUR,3);
@@ -773,9 +835,21 @@ const SFX={
   respawn:()=>[0,5,10].forEach((n,i)=>tone({type:'triangle',f:mtof(72+n),dur:.12,v:.09,at:i*.05})),
   start:()=>[0,7,12,19].forEach((n,i)=>tone({type:'square',f:mtof(64+n),dur:.13,v:.08,at:i*.07,fm:1,fd:1.5})),
   power:()=>[0,4,7,12,16].forEach((n,i)=>tone({type:'square',f:mtof(72+n),dur:.1,v:.08,at:i*.045,fm:2,fd:.8})),
-  over:()=>[12,7,3,0,-5].forEach((n,i)=>tone({type:'square',f:mtof(64+n),dur:.26,v:.09,at:i*.15,fm:1,fd:1}))};
-const THR={shot:.05,hit:.03,eshot:.07,boomS:.035,boomM:.06,tele:.1,sparkle:.035},lastS={};
-function sfx(n){if(!A.ctx||!opts.sfx)return;const t=A.ctx.currentTime;if(THR[n]&&lastS[n]!=null&&t-lastS[n]<THR[n])return;lastS[n]=t;SFX[n]()}
+  over:()=>[12,7,3,0,-5].forEach((n,i)=>tone({type:'square',f:mtof(64+n),dur:.26,v:.09,at:i*.15,fm:1,fd:1})),
+  // menús: tic al tocar un botón (más grave para volver/no); puntaje que corre (sube de tono con el avance, k 0…1)
+  ui:()=>tone({type:'square',f:1250,f2:1650,dur:.035,v:.045}),
+  uiBack:()=>tone({type:'square',f:900,f2:620,dur:.045,v:.045}),
+  tick:k=>tone({type:'square',f:mtof(84+Math.round((k||0)*12)),dur:.022,v:.03}),
+  record:()=>{[0,4,7,12,16,19,24].forEach((n,i)=>tone({type:'square',f:mtof(72+n),dur:.12,v:.07,at:i*.06,fm:2,fd:.8}));
+    [0,4,7,12].forEach(n=>tone({type:'triangle',f:mtof(72+n),dur:.9,v:.09,at:.45,a:.02}));[0,.08,.16].forEach(t=>tone({type:'sine',f:rnd(2400,3200),dur:.08,v:.05,at:.5+t}))},
+  // cuenta del versus: un bip por número y un acorde agudo en el ¡YA!
+  count:()=>{tone({type:'square',f:880,dur:.12,v:.08,fm:1,fd:.6});tone({type:'sine',f:440,dur:.18,v:.1})},
+  go:()=>{[0,7,12,19].forEach(n=>tone({type:'square',f:mtof(81+n),dur:.45,v:.06,a:.005,fm:1,fd:.8}));noise({ft:'bandpass',f:1500,f2:6000,dur:.3,v:.15,q:1})}};
+const THR={shot:.05,hit:.03,eshot:.07,boomS:.035,boomM:.06,tele:.1,sparkle:.035,tick:.045,ui:.04,uiBack:.04},lastS={};
+function sfx(n,a){if(!A.ctx||!opts.sfx)return;const t=A.ctx.currentTime;if(THR[n]&&lastS[n]!=null&&t-lastS[n]<THR[n])return;lastS[n]=t;SFX[n](a)}
+// Botones de menú: tic y vibración cortita al tocarlos (antes de lo que haga cada botón). VOLVER, NO y SALIR suenan para abajo.
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.closest('#dbg'))return;
+  audioInit();sfx(/^(VOLVER|NO|SALIR)$/.test(b.textContent.trim())?'uiBack':'ui');buzz(8)},true);
 function buzz(p){if(!opts.vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 // Música: loop eurodance/arcade 4 compases, La menor (Am F C G)
@@ -804,7 +878,7 @@ function playStep(s,t){
 // Un "campo" = el mundo de un jugador. En versus habrá dos; cada muerte va a outbox.
 let F=null,state='title',hitT=0,slowT=0,tscale=1,shakeT=0,flashA=0,flashC='#fff',acc=0,overAt=0;
 function newField(){
-  return {t:0,diff:1,score:0,lives:3,sent:0,outbox:[],charge:0,ready:false,firing:false,
+  return {t:0,diff:1,dBase:1,dT0:0,dRate:DIFF_RATE[0],dSpawn:1,score:0,lives:3,sent:0,outbox:[],charge:0,ready:false,firing:false,
     p:{x:W/2,y:H+24,vx:0,vy:0,bank:0,holdT:0,holdDir:0,rolled:false,rollT:0,rollDir:0,rollCD:0,dodged:false,alive:true,inv:2.6,respawn:0,enter:.8,recoil:0,fireT:0,muzzle:0},
     en:[],pb:[],eb:[],pt:[],pops:[],bomb:null,next:2.2,q:[],lastHeavy:-99,overT:0,
     power:1,items:[],itemIdx:0,dim:0,bossIdx:0,boss:null,warned:false,warnT:0,warnMsg:'',bossShift:0,
@@ -833,7 +907,7 @@ function placePad(cx,cy,kx,ky){const p=$('pad');p.style.transform=`translate(${c
 function padRelease(){pad.id=null;pad.ax=pad.ay=0;$('pad').classList.remove('act');placePad(rest.x,rest.y,rest.x,rest.y)}
 addEventListener('pointerdown',e=>{
   if(e.pointerType!=='mouse'&&!touch){touch=true;layout()}
-  if(state!=='play'||e.target.closest('button')||e.pointerType==='mouse')return;
+  if(state!=='play'||e.target.closest('button,#surAsk')||e.pointerType==='mouse')return;
   const x=e.clientX,y=e.clientY;
   if($('bomb').classList.contains('on')&&Math.hypot(x-bpos.x,y-bpos.y)<bR*1.4){inp.bomb=true;return}
   if((x<innerWidth*.5)!==!!opts.lefty){if(pad.id==null){pad.id=e.pointerId;pad.ox=x;pad.oy=y;pad.ax=pad.ay=0;$('pad').classList.add('act');placePad(x,y,x,y)}}
@@ -854,14 +928,19 @@ addEventListener('keydown',e=>{
   if(e.repeat)return;keys[e.code]=true;
   if((VS.st!=='off'&&state!=='play')||$('pause').classList.contains('cfg')){}   // en la sala o el fin de un versus el teclado no arranca una partida suelta
   else if(state==='title'&&['Enter','Space','KeyZ'].includes(e.code))start();
-  else if(state==='over'&&['Enter','Space','KeyZ'].includes(e.code)&&performance.now()-overAt>OVER_WAIT)start();
+  else if(state==='over'&&['Enter','Space','KeyZ'].includes(e.code)&&performance.now()-overAt>OVER_WAIT){if(VS.st!=='off')vsRematch();else start()}
   else if(state==='play'){if(['KeyX','KeyK','ShiftLeft','ShiftRight'].includes(e.code))inp.bomb=true;if(e.code==='Escape'||e.code==='KeyP')pause()}
   else if(state==='pause'&&(e.code==='Escape'||e.code==='KeyP'))resume();
   if(e.code==='KeyM'){opts.music=!opts.music;applyOpts()}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;fireIds.clear();padRelease();pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{
+  // En versus no hay pausa: se avisa al rival y hay VS_GRACE s para volver; si tardás más, perdés esa partida.
+  if(VS.live&&state==='play'){if(document.hidden){VS.awayAt=Date.now();vsSend('away')}
+    else if(VS.awayAt){const gone=(Date.now()-VS.awayAt)/1000;VS.awayAt=0;if(gone>VS_GRACE)vsEnd(false,'TE FUISTE MÁS DE '+VS_GRACE+' SEGUNDOS','TU RIVAL ABANDONÓ');else vsSend('back')}
+    return}
+  if(document.hidden)pause()});
 
 // ================= DIRECTOR DE OLEADAS =================
 const ET={boss:{hp:1,r:40,score:5000},drone:{hp:1,r:6,score:100},gunner:{hp:4,r:8,score:300},heavy:{hp:24,r:13,score:1000},diver:{hp:2,r:6,score:150}};
@@ -894,7 +973,7 @@ function pathDrone(D,m,x,y,ang,sp,prog,x0Abs){const k=1+Math.min(.5,(D-1)*.1);
   return spawn('drone',m<0&&!x0Abs?W-x:x,y,{ang:m<0?Math.PI-ang:ang,sp:sp*k,k,prog:prog.map(s=>[s[0],s[1]*m,s[2]]),pi:0,pt:0})}
 const bossTime=i=>BOSS_FIRST+i*BOSS_EVERY;
 function spawnBoss(){
-  const n=F.bossIdx,k=F.forceKind||(n%2?2:1),d=BOSSDEF[k],hp=BOSS_HP+BOSS_HP_ADD*n;
+  const n=F.bossIdx,k=F.forceKind||(n%2?2:1),d=BOSSDEF[k],hp=BOSS_HP+BOSS_HP_ADD*n;F.dSpawn=F.diff;
   F.forceKind=0;F.boss=spawn('boss',W/2,-70,{kind:k,n,hp,max:hp,r:d.w*.36,rx:d.w*.42,ry:d.w*.32,score:5000*(n+1),vy:0,state:'enter',ai:0,cool:.8,shots:[]});
 }
 const bossGun=(e,g)=>[e.x+g[0]*BOSSDEF[e.kind].w,e.y+g[1]*BOSSDEF[e.kind].w];
@@ -951,6 +1030,8 @@ function bossEscort(e){
   if(n>=3&&e.escN%3===0)spawn('gunner',rnd(50,W-50),-14,{vy:170});
 }
 function bossDie(e){
+  // respiro: la dificultad vuelve a la de DIFF_BACK s antes de que apareciera el jefe y desde ahí sube más lento
+  F.dBase=Math.max(1,F.dSpawn-DIFF_BACK/F.dRate);F.dT0=F.t;F.dRate=DIFF_RATE[1];
   e.state='dying';e.dt=1.5;e.tele=false;e.shots=[];
   for(const q of F.eb){q.dead=true;P({k:'spark',x:q.x,y:q.y,vx:rnd(-30,30),vy:rnd(-30,30),life:.3,max:.3,c:'#ffb0e8'})}   // limpia las balas
   hitstop(.12);slow(.35,1);flash(.4,'#fff6d0');addShake(.7);buzz([80,40,80]);sfx('boomL');
@@ -984,11 +1065,11 @@ function director(dt){
   F.rockT-=dt;if(F.rockT<=0){rockFromTop(Math.random()<.4?2:1);F.rockT=rnd(...ROCK_LOOSE)}
   F.next-=dt;
   if(F.next<=0){
-    if(F.en.filter(e=>e.y<H+30).length<8+D*5){   // los que ya salieron del campo no cuentan
+    if(F.en.filter(e=>e.y<H+30).length<Math.min(MAX_EN,8+D*5)){   // los que ya salieron del campo no cuentan
       const ok=PATTERNS.filter(p=>D>=p.min&&(!p.cd||F.t-F.lastHeavy>p.cd));
       let r=Math.random()*ok.reduce((s,p)=>s+p.w,0);for(const p of ok){r-=p.w;if(r<=0){p.fn(D);break}}
     }
-    F.next=clamp(3.4-D*.55,.85,3.4)*rnd(.8,1.2);
+    F.next=clamp(3.4-D*.55,WAVE_MIN,3.4)*rnd(.8,1.2);
   }
 }
 
@@ -1009,7 +1090,7 @@ function updEnemy(e,dt){
     // Los básicos disparan desde los ~17 s (antes ~66 s). calm: escolta del primer jefe, no dispara.
     if(D>1.3&&inShot&&!e.back&&!e.calm){e.cool-=dt;
       // Avisan 0,35 s antes (la luz que titila, como los tiradores y los tanques) y recién ahí apuntan y disparan.
-      if(e.cool<=0){e.cool=rnd(3,6)/(D*.5);if(Math.random()<.5){e.tw=.35;e.tele=true}}}
+      if(e.cool<=0){e.cool=rnd(3,6)/(Math.min(D,DRONE_DMAX)*.5);if(Math.random()<.5){e.tw=.35;e.tele=true}}}
     if(e.tele){e.tw-=dt;if(e.tw<=0){e.tele=false;if(inShot){const a=aimAng(e);eShot(e.x,e.y+4,Math.cos(a)*105,Math.sin(a)*105)}}}
   }else if(e.type==='gunner'){
     if(e.y>50)e.vy=Math.max(16,e.vy-230*dt);   // frena fuerte pero nunca se detiene
@@ -1085,6 +1166,9 @@ function kill(e,byBomb){
 const ROCK=[{s:13,hp:1,score:50,imgs:[0,1],kids:0,split:[35,50],spin:.75,burst:110},{s:26,hp:3,score:100,imgs:[2,3],kids:[2,3],split:[18,27],spin:.45,burst:75},{s:46,hp:8,score:200,imgs:[4,5],kids:[2,2]}];
 const ROCK_NUDGE=[0,1.4,1],ROCK_SPIN_DAMP=1.5,ROCK_BURST_DAMP=9;
 const ROCK_LOOSE=[10,18],ROCK_RAIN_T=12,ROCK_RAIN_EVERY=[.45,.85],ROCK_GRAY=['#5a5a66','#8a8a96','#b8b8c4'];
+// Dificultad: sube con el tiempo (1 al empezar, +1 cada DIFF_RATE[0] s); después de cada jefe baja un poco y sube cada DIFF_RATE[1] s.
+// Techos: MAX_EN enemigos a la vez, oleadas cada WAVE_MIN s como mínimo, los básicos no disparan más seguido pasado DRONE_DMAX.
+const DIFF_RATE=[55,165],DIFF_BACK=40,MAX_EN=22,WAVE_MIN=1.1,DRONE_DMAX=3;
 const rainTime=i=>BOSS_FIRST/2+i*BOSS_EVERY;
 function rock(lvl,x,y,o={}){const d=ROCK[lvl],i=pick(d.imgs),q=Object.assign({lvl,x,y,vx:0,vy:40,va:0,ix:0,iy:0,hp:d.hp,s:d.s*rnd(.9,1.1),i,flash:0},o);
   q.a=AST_ROT[i]+clamp(o.dev??rnd(-.1,.1),-ROCK_DEV,ROCK_DEV);delete q.dev;q.r=q.s*.4;F.rocks.push(q)}
@@ -1250,7 +1334,7 @@ const BOB_X=2.9,BOB_Y=2,BOB_WX=1.05,BOB_WY=1.9,BOB_K=14,BOB_D=3.2,BOB_TILT=.045,
 // ================= BUCLE DE SIMULACIÓN =================
 function update(dt){
   readInput();
-  F.t+=dt;F.diff=1+F.t/55;
+  F.t+=dt;F.diff=F.dBase+(F.t-F.dT0)/F.dRate;
   director(dt);updPlayer(dt);
   const p=F.p;
   for(const b of F.pb){b.y-=600*dt;if(b.vx)b.x+=b.vx*dt;if(b.y+600*dt<=-12)continue;   // fuera del alcance de siempre: sólo se ve
@@ -1325,11 +1409,21 @@ function drawPlayer(p,ft){
   if(F.ready){ctx.strokeStyle=`rgba(255,210,90,${.45+.3*Math.sin(ft*12)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(p.x),Math.round(y),15+Math.sin(ft*12)*1.5,0,TAU);ctx.stroke()}
   if(d>0)ctx.restore();
 }
+// Planeta de la portada (img/planeta.png, de arte/planeta.png achicado): abajo, cortado, con el horizonte brillando.
+// Sólo en el inicio: al empezar baja y se va mientras arranca la partida (PLANET_OUT s); al volver al inicio sube (PLANET_IN s).
+const PLANET=new Image();PLANET.src='img/planeta.png';
+const PLANET_W=340,PLANET_TOP=120,PLANET_IN=.8,PLANET_OUT=5,PLANET_GLOW=.45;   // ancho en unidades del campo; borde de arriba de la imagen a PLANET_TOP del fondo
+let plk=1;
+function drawPlanet(){if(plk<=0||!PLANET.width)return;
+  const e=plk*plk*(3-2*plk),h=PLANET_W*PLANET.height/PLANET.width,y=VY1-PLANET_TOP+(1-e)*(PLANET_TOP+10);
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.globalAlpha=Math.min(1,e*1.6);ctx.drawImage(PLANET,W/2-PLANET_W/2,y,PLANET_W,h);
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=PLANET_GLOW;ctx.drawImage(PLANET,W/2-PLANET_W/2,y,PLANET_W,h);ctx.restore()}   // segunda pasada sumada: más brillo, como en la referencia
 function render(){
   ctx.setTransform(RES,0,0,RES,VL*RES,VT*RES);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#07050f';ctx.fillRect(-VL,VY0,W+2*VL,VY1-VY0);
   ctx.save();
   const sk=opts.shake?shakeT*shakeT*7:0;if(sk>.3)ctx.translate(Math.round(rnd(-sk,sk)),Math.round(rnd(-sk,sk)));
   if(opts.bg==='space')drawSpace();else{drawGround();drawClouds(false)}
+  drawPlanet();
   if(F&&F.dim>0){ctx.fillStyle=`rgba(0,0,6,${BOSS_DIM*F.dim})`;ctx.fillRect(-VL,VY0,W+2*VL,VY1-VY0)}
   if(F){
     const p=F.p,ft=F.t;
@@ -1385,7 +1479,7 @@ function hud(){
   const HC=hudCol();
   txt('1P',M,3,HC.me);txt(String(F.score).padStart(7,'0'),M+15,3,'#fff');
   txt('HI',M,13,'#9a90c0');txt(String(Math.max(best,F.score)).padStart(7,'0'),M+15,13,'#9a90c0');
-  txt('RIVAL',WS/2,3,HC.rv,'center');txt(VS.live?String(VS.rv.sc).padStart(7,'0')+' x'+VS.rv.lv:'+'+F.sent,WS/2,13,HC.rv,'center');
+  txt(VS.live?rvName():'RIVAL',WS/2,3,HC.rv,'center');txt(VS.live?String(VS.rv.sc).padStart(7,'0')+' x'+VS.rv.lv:'+'+F.sent,WS/2,13,HC.rv,'center');
   const rx=WS-M-20-6,lh=9,lw=lh*SHIP.M.w/SHIP.M.h;ctx.imageSmoothingEnabled=!!SHIP.M.vec;
   for(let i=0;i<F.lives;i++)ctx.drawImage(SHIP.M.n,rx-lw-i*(lw+3),3,lw,lh);
   if(F.power>=2)txt('x'+F.power,rx,13,'#9a90c0','right');   // mismo color que el récord
@@ -1478,9 +1572,18 @@ function layout(){
   Object.assign(fe.style,{width:fs+'px',height:fs+'px',margin:-fs/2+'px',left:fpos.x+'px',top:fpos.y+'px'});
   Object.assign(be.style,{width:bs+'px',height:bs+'px',margin:-bs/2+'px',left:bpos.x+'px',top:bpos.y+'px'});
   if(pad.id==null)placePad(rest.x,rest.y,rest.x,rest.y);
+  fitBtns();
   $('hint').innerHTML=touch?(opts.lefty?'<b>PAD</b> a la derecha · <b>FIRE</b> a la izquierda<br>':'<b>PAD</b> a la izquierda · <b>FIRE</b> a la derecha<br>')+'La bomba se carga sólo si <b>no disparás</b>':'<b>FLECHAS/WASD</b> mover · <b>Z</b> disparar · <b>X</b> bomba<br><b>P</b> pausa · <b>M</b> música<br>La bomba se carga sólo si <b>no disparás</b>';
 }
-function show(id,on){$(id).classList.toggle('on',on)}
+function show(id,on){$(id).classList.toggle('on',on);if(on)fitBtns()}
+if(document.fonts)document.fonts.ready.then(()=>fitBtns());
+// Los botones principales van fijos (--lowy), pero si el texto de arriba les llega (letra agrandada en el celular,
+// pantallas raras) bajan lo justo para no pisarlo. Se mide sin las animaciones (offsetTop no cuenta translate).
+function relBottom(el,root){let y=el.offsetHeight;for(let e=el;e&&e!==root;e=e.offsetParent)y+=e.offsetTop;return y}
+function fitBelow(b,above,root){b.style.top='';if(!above.offsetHeight||!b.offsetHeight)return;
+  const need=relBottom(above,root)+10*parseFloat($('stage').style.getPropertyValue('--s')||1);if(need>b.offsetTop)b.style.top=need+'px'}
+function fitBtns(){fitBelow($('tVs'),$('tStart'),$('title'));fitBelow($('vsBack'),$('vsMsg'),$('vs'));
+  fitBelow($('oHome'),$('oStart'),$('over'));fitBelow($('oVs'),$('oStart'),$('over'))}
 // Pantalla completa en el celular al empezar (Android; el iPhone no lo permite fuera de videos: ahí se instala con "Agregar a inicio").
 function goFull(){
   if(!touch||document.fullscreenElement||matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches)return;
@@ -1490,6 +1593,7 @@ function goFull(){
 function start(versus){
   goFull();audioInit();F=newField();state='play';acc=0;hitT=0;slowT=0;tscale=1;shakeT=0;flashA=0;
   VS.live=!!versus;if(!versus&&VS.st!=='off')vsLeave();
+  VS.graceAt=0;VS.graceDrop=false;VS.awayAt=0;$('vsAway').classList.remove('on');$('surAsk').classList.remove('on');
   show('title',false);show('over',false);show('pause',false);show('vs',false);musicStart();sfx('start');
 }
 function pause(){if(state!=='play'||VS.live)return;   // en versus no hay pausa: el rival sigue jugando
@@ -1500,21 +1604,38 @@ function gameOver(){
   if(VS.live){vsEnd(false);return}
   state='over';const nb=F.score>best;if(nb){best=F.score;save('mb_best',best)}
   $('over').classList.remove('vs');$('over').querySelector('.h').textContent='GAME OVER';$('oStart').textContent='TOCÁ PARA JUGAR OTRA VEZ';
-  $('oScore').textContent=String(F.score).padStart(7,'0');
+  countUp(F.score,nb);
   $('oInfo').innerHTML=(nb?'¡NUEVO RÉCORD!<br>':'RÉCORD '+best+'<br>')+'ENVIADOS AL RIVAL: '+F.sent+'<br>TIEMPO: '+Math.floor(F.t)+'s';
   show('over',true);musicStop();sfx('over');overAt=performance.now();fireIds.clear();padRelease();
 }
-function refreshToggles(){document.querySelectorAll('.tg').forEach(b=>{if(b.dataset.o==='bg'){b.textContent='FONDO: '+BGS[opts.bg];b.classList.add('y');return}if(b.dataset.o==='lefty'){b.textContent=opts.lefty?'PAD DERECHO':'PAD IZQUIERDO';b.classList.add('y');return}const on=!!opts[b.dataset.o];b.classList.toggle('y',on);b.textContent=b.textContent.replace(/ (SI|NO)$/,'')+(on?' SI':' NO')})}
+// Fin de partida: el puntaje corre desde 0 con un tic que va subiendo de tono y cae con un golpecito;
+// si es récord nuevo, fanfarria, brillo dorado y chispas que saltan del número.
+let cuTok=0;
+function countUp(v,rec){
+  const tok=++cuTok,el=$('oScore'),pad=n=>String(n).padStart(7,'0');el.textContent=pad(0);el.classList.remove('land','rec');
+  const dur=clamp(.45+Math.log10(v+1)*.15,.5,1.2)*1000,t0=performance.now()+300;let lastV=0;
+  const step=now=>{if(tok!==cuTok||state!=='over')return;const k=clamp((now-t0)/dur,0,1),n=Math.round(v*(1-Math.pow(1-k,3)));
+    if(n!==lastV){el.textContent=pad(n);lastV=n;if(k<1)sfx('tick',k)}
+    if(k<1){requestAnimationFrame(step);return}
+    el.textContent=pad(v);void el.offsetWidth;el.classList.add('land');
+    if(rec){el.classList.add('rec');sfx('record');buzz([30,50,30,50,90]);sparks(el)}else if(v)sfx('tele')};
+  requestAnimationFrame(step)}
+function sparks(el){
+  const o=$('over'),r=el.getBoundingClientRect(),ro=o.getBoundingClientRect(),cx=r.left+r.width/2-ro.left,cy=r.top+r.height/2-ro.top,S=parseFloat($('stage').style.getPropertyValue('--s')||1);
+  for(let i=0;i<26;i++){const d=document.createElement('i'),a=rnd(0,TAU),v=rnd(30,95)*S;d.className='spk';
+    d.style.left=cx+rnd(-.4,.4)*r.width+'px';d.style.top=cy+'px';d.style.setProperty('--dx',Math.cos(a)*v+'px');d.style.setProperty('--dy',Math.sin(a)*v*.7+rnd(10,40)*S+'px');
+    d.style.animationDelay=rnd(0,.15)+'s';if(Math.random()<.4)d.style.background='#fff';o.appendChild(d);setTimeout(()=>d.remove(),1300)}}
+function refreshToggles(){$('nameBtn').textContent='NOMBRE: '+(NAME||'---');document.querySelectorAll('.tg[data-o]').forEach(b=>{if(b.dataset.o==='bg'){b.textContent='FONDO: '+BGS[opts.bg];b.classList.add('y');return}if(b.dataset.o==='lefty'){b.textContent=opts.lefty?'PAD DERECHO':'PAD IZQUIERDO';b.classList.add('y');return}const on=!!opts[b.dataset.o];b.classList.toggle('y',on);b.textContent=b.textContent.replace(/ (SI|NO)$/,'')+(on?' SI':' NO')})}
 function applyOpts(){applySet();if(A.ctx){A.sfx.gain.value=opts.sfx?.7:0;A.mus.gain.value=opts.music?.4:0}$('crt').classList.toggle('off',!opts.crt);save('mb_opts',opts);refreshToggles()}
 $('title').addEventListener('click',()=>start());
-$('over').addEventListener('click',()=>{audioInit();if(performance.now()-overAt<=OVER_WAIT)return;if(VS.st!=='off')vsRematch();else start()});
+$('over').addEventListener('click',()=>{audioInit();if(performance.now()-overAt<=OVER_WAIT)return;if(VS.st==='off')start()});   // en versus, sólo con el botón REVANCHA
 $('pauseBtn').addEventListener('click',()=>{audioInit();pause()});
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{audioInit();
   const a=b.dataset.a;if(a==='resume'){if($('pause').classList.contains('cfg'))cfgClose();else resume()}else if(a==='home')$('pause').classList.add('ask');else if(a==='homeNo')$('pause').classList.remove('ask');else if(a==='homeYes')goHome();else if(state==='pause'||performance.now()-overAt>OVER_WAIT)start()}));
 // INICIO (desde la pausa): deja la partida y vuelve a la pantalla de inicio.
-function goHome(){state='title';F=null;   // como al abrir el juego: sin enemigos congelados detrás del inicio
+function goHome(){state='title';F=null;showBest();   // como al abrir el juego: sin enemigos congelados detrás del inicio
   show('pause',false);show('over',false);show('title',true);musicStop();fireIds.clear();padRelease()}
-document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='lefty'){layout();b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');clearTimeout(b.flashT);b.flashT=setTimeout(()=>b.classList.remove('flash'),400)}if(k==='vib'&&opts.vib)buzz(40)}));
+document.querySelectorAll('.tg[data-o]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.o;if(k==='bg'){const ks=Object.keys(BGS);opts.bg=ks[(ks.indexOf(opts.bg)+1)%ks.length];opts.persp=opts.bg==='3d'}else opts[k]=!opts[k];applyOpts();if(k==='lefty'){layout();b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');clearTimeout(b.flashT);b.flashT=setTimeout(()=>b.classList.remove('flash'),400)}if(k==='vib'&&opts.vib)buzz(40)}));
 // ================= VERSUS EN LÍNEA =================
 // Cada celular juega su propia partida; por Supabase Realtime (broadcast, sin tablas) viajan sólo mensajes cortos:
 //   k {e}: maté un enemigo de tipo e → al rival le aparece uno igual, con el color de la nave del que lo manda
@@ -1525,52 +1646,84 @@ document.querySelectorAll('.tg').forEach(b=>b.addEventListener('click',e=>{e.sto
 // a horarios fijos, así que con arrancar juntos ya quedan parejos. Gana el último que queda con vida.
 const SB_URL='https://upopavuhizkxbmerltkm.supabase.co',SB_KEY='sb_publishable_5UEL5Q1cYCMXIuIqXOBgCg_xEzztJew';   // datos públicos del proyecto master-buster
 const VS_CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ',VS_STATE=.5,VS_GAP=.4,VS_COUNT=3;
-const VS={mine:'j3',st:'off',live:false,code:'',host:false,ch:null,cl:null,peers:0,me:Math.random().toString(36).slice(2,10),rv:{sc:0,lv:3},ready:{me:false,rv:false},to:0};
-const vsMsg=(t,wait)=>{const m=$('vsMsg');m.innerHTML=t;m.classList.toggle('wait',!!wait)};
+const VS={mine:'j3',st:'off',live:false,code:'',host:false,ch:null,cl:null,peers:0,me:Math.random().toString(36).slice(2,10),rv:{sc:0,lv:3},ready:{me:false,rv:false},wins:{me:0,rv:0},to:0};
+const vsMsg=(t,wait)=>{const m=$('vsMsg');m.innerHTML=t;m.classList.toggle('wait',!!wait);fitBtns()};
 const vsOther=k=>k==='j3'?'j3c':'j3';
-function vsUI(panel){for(const k of ['Menu','Join','Room','Count'])$('vsP'+k).classList.toggle('on',panel===k.toLowerCase())}
-function vsOpen(){audioInit();VS.st='lobby';show('title',false);show('over',false);show('vs',true);vsUI('menu');vsMsg('')}
+function vsUI(panel){for(const k of ['Menu','Join','Room','Count'])$('vsP'+k).classList.toggle('on',panel===k.toLowerCase());fitBtns()}
+// ---- Editor del nombre: tres letras con flechitas; en teclado se puede escribir directo ----
+let nmBuf=['A','A','A'],nmCur=0,nmDone=null;
+function nameOpen(done){nmBuf=(NAME||'AAA').split('');nmCur=0;nmDone=done;nameDraw();show('nameOv',true)}
+function nameDraw(){const box=$('nmSlots');box.innerHTML='';
+  nmBuf.forEach((c,i)=>{const d=document.createElement('div');d.className='nmSlot'+(i===nmCur?' cur':'');
+    const up=document.createElement('button'),dn=document.createElement('button'),l=document.createElement('div');up.textContent='▲';dn.textContent='▼';l.className='nmL';l.textContent=c;
+    const spin=k=>{nmCur=i;nmBuf[i]=NM_CH[(NM_CH.indexOf(nmBuf[i])+k+NM_CH.length)%NM_CH.length];nameDraw()};
+    up.onclick=e=>{e.stopPropagation();spin(1)};dn.onclick=e=>{e.stopPropagation();spin(-1)};l.onclick=()=>{nmCur=i;nameDraw()};
+    d.append(up,l,dn);box.append(d)})}
+function nameClose(){NAME=nmBuf.join('');save('mb_name',NAME);show('nameOv',false);refreshToggles();if(VS.ch)VS.ch.track({at:Date.now(),n:NAME});const f=nmDone;nmDone=null;f&&f()}
+addEventListener('keydown',e=>{if(!$('nameOv').classList.contains('on'))return;e.preventDefault();e.stopImmediatePropagation();
+  const k=e.key.toUpperCase();
+  if(k.length===1&&NM_CH.includes(k)){nmBuf[nmCur]=k;nmCur=Math.min(2,nmCur+1);nameDraw()}
+  else if(e.key==='Backspace'||e.key==='ArrowLeft'){nmCur=Math.max(0,nmCur-1);nameDraw()}
+  else if(e.key==='ArrowRight'){nmCur=Math.min(2,nmCur+1);nameDraw()}
+  else if(e.key==='ArrowUp'||e.key==='ArrowDown'){const i=nmCur;nmBuf[i]=NM_CH[(NM_CH.indexOf(nmBuf[i])+(e.key==='ArrowUp'?1:-1)+NM_CH.length)%NM_CH.length];nameDraw()}
+  else if(e.key==='Enter')nameClose()},true);
+const myName=()=>NAME||'VOS',rvName=()=>VS.rvName||'RIVAL';
+function vsOpen(){if(!NAME){nameOpen(vsOpen);show('title',false);return}audioInit();VS.st='lobby';show('title',false);show('over',false);show('vs',true);vsUI('menu');vsMsg('')}
 // tarjeta de nave: imagen (teñida si es la azul), nombre con su color
 function vsSide(id,k){const d=VS_SKIN[k],el=$(id);el.style.setProperty('--c',d.col);el.querySelector('img').style.filter=(k==='j3c'?NAVE_AZUL+' ':'')+'drop-shadow(0 0 6px '+d.col+')';const n=el.querySelector('span');n.textContent=d.name;n.style.color=d.col}
 function vsPick(k){VS.mine=k;save('mb_vscol',k);document.querySelectorAll('.vsCard').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));vsShowShip(k)}
 function vsLoadLib(){return window.supabase?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('lib'));document.head.append(sc)})}
 function vsSend(t,o){if(VS.ch)VS.ch.send({type:'broadcast',event:'m',payload:Object.assign({t},o)})}
 async function vsConnect(code,host){
-  VS.code=code;VS.host=host;VS.peers=0;VS.ready={me:false,rv:false};$('vsRoom').textContent=code;$('vsPickBox').style.display=host?'flex':'none';
+  VS.code=code;VS.host=host;VS.peers=0;VS.wins={me:0,rv:0};VS.rvName='';VS.ready={me:false,rv:false};$('vsRoom').textContent=code;$('vsPickBox').style.display=host?'flex':'none';fitBtns();
   if(host)vsPick(load('mb_vscol','j3')==='j3c'?'j3c':'j3');vsUI('room');vsMsg('CONECTANDO',true);
   try{await vsLoadLib()}catch(e){vsMsg('NO PUDE CARGAR LA CONEXIÓN.<br>REVISÁ INTERNET Y PROBÁ DE NUEVO.');vsUI('menu');return}
   VS.cl=VS.cl||window.supabase.createClient(SB_URL,SB_KEY);
   const ch=VS.cl.channel('mb-'+code,{config:{broadcast:{self:false},presence:{key:VS.me}}});VS.ch=ch;
-  ch.on('presence',{event:'sync'},()=>{if(VS.ch!==ch)return;VS.peers=Object.keys(ch.presenceState()).length;vsPeers()});
+  ch.on('presence',{event:'sync'},()=>{if(VS.ch!==ch)return;const ps=ch.presenceState();VS.peers=Object.keys(ps).length;
+    for(const k in ps)if(k!==VS.me&&ps[k][0]&&ps[k][0].n)VS.rvName=ps[k][0].n;vsPeers()});
   ch.on('broadcast',{event:'m'},({payload})=>{if(VS.ch===ch)vsOn(payload)});
   ch.subscribe(async st=>{if(VS.ch!==ch)return;
-    if(st==='SUBSCRIBED'){await ch.track({at:Date.now()});VS.st='wait';
+    if(st==='SUBSCRIBED'){await ch.track({at:Date.now(),n:NAME});VS.st='wait';
       vsMsg(host?'PASALE EL CÓDIGO A TU AMIGO.<br>ESPERANDO RIVAL':'BUSCANDO LA SALA',true);
       if(!host){clearTimeout(VS.to);VS.to=setTimeout(()=>{if(VS.ch===ch&&VS.peers<2){vsDrop();vsUI('join');vsMsg('NO ENCONTRÉ ESA SALA.<br>FIJATE EL CÓDIGO.')}},5000)}}
     else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){vsDrop();vsUI('menu');vsMsg('SE CORTÓ LA CONEXIÓN. PROBÁ DE NUEVO.')}});
 }
 function vsShowShip(k){skinOver=k;applySet()}
 function vsDrop(){clearTimeout(VS.to);if(VS.ch){const c=VS.ch;VS.ch=null;c.unsubscribe();VS.cl&&VS.cl.removeChannel(c)}VS.peers=0;$('vsRoom').textContent=''}
-function vsLeave(){vsDrop();skinOver=null;applySet();VS.st='off';VS.live=false;show('vs',false);$('over').classList.remove('vs')}
+function vsLeave(){VS.graceAt=0;VS.awayAt=0;$('vsAway').classList.remove('on');vsDrop();skinOver=null;applySet();VS.st='off';VS.live=false;show('vs',false);$('over').classList.remove('vs')}
 function vsPeers(){
   if(VS.peers>2&&VS.st==='wait'&&!VS.host){vsDrop();vsUI('join');vsMsg('ESA SALA YA ESTÁ LLENA.');return}
   if(VS.peers>=2&&VS.st==='wait'){clearTimeout(VS.to);vsMsg('¡RIVAL CONECTADO!');if(VS.host){vsSend('go',{c:VS.mine});vsCountdown()}}
-  else if(VS.peers<2&&(VS.st==='count'||VS.st==='play')){if(VS.st==='play'&&state==='play')vsEnd(true,'TU RIVAL SE DESCONECTÓ');else{VS.st='wait';show('vs',true);vsUI('room');vsMsg('TU RIVAL SE FUE.<br>ESPERANDO',true)}}
-  else if(VS.peers<2&&VS.st==='end'){$('oStart').textContent='TU RIVAL SE FUE';VS.ready.rv=false}
+  else if(VS.peers>=2&&VS.graceDrop){VS.graceDrop=false;VS.graceAt=0;$('vsAway').classList.remove('on')}
+  else if(VS.peers<2&&(VS.st==='count'||VS.st==='play')){if(VS.st==='play'&&state==='play'){vsGrace();VS.graceDrop=true}else{VS.st='wait';show('vs',true);vsUI('room');vsMsg('TU RIVAL SE FUE.<br>ESPERANDO',true)}}
+  else if(VS.peers<2&&VS.st==='end'){VS.ready.rv=false;vsRevUI()}
 }
 function vsOn(m){
   if(m.t==='go'){if(VS.st==='wait'||VS.st==='end'){if(!VS.host)VS.mine=vsOther(m.c==='j3c'?'j3c':'j3');vsCountdown()}}
   else if(m.t==='k'){if(VS.live&&state==='play'&&ET[m.e]&&m.e!=='boss')F.inbox.push(m.e)}
   else if(m.t==='s'){VS.rv.sc=m.sc|0;VS.rv.lv=m.lv|0}
-  else if(m.t==='d'){VS.rv.lv=0;VS.rv.sc=m.sc|0;if(VS.live&&state==='play')vsEnd(true,'TU RIVAL PERDIÓ TODAS SUS VIDAS')}
+  else if(m.t==='d'){VS.rv.lv=0;VS.rv.sc=m.sc|0;if(VS.live&&state==='play')vsEnd(true,m.w||'TU RIVAL PERDIÓ TODAS SUS VIDAS')}
+  else if(m.t==='away'){if(VS.live&&state==='play')vsGrace()}
+  else if(m.t==='back'){VS.graceAt=0;$('vsAway').classList.remove('on')}
   else if(m.t==='r'){VS.ready.rv=true;vsReadyCheck()}
 }
 function vsCountdown(){
   VS.st='count';VS.rv={sc:0,lv:3};VS.ready={me:false,rv:false};show('over',false);show('title',false);show('vs',true);
-  vsShowShip(VS.mine);vsSide('vsMe',VS.mine);vsSide('vsRv',vsOther(VS.mine));vsUI('count');vsMsg('¡PREPARATE!');
+  vsShowShip(VS.mine);vsSide('vsMe',VS.mine);vsSide('vsRv',vsOther(VS.mine));$('vsMe').querySelector('small').textContent=myName();$('vsRv').querySelector('small').textContent=rvName();vsUI('count');vsMsg('¡PREPARATE!');
   const c=$('vsCount');let n=VS_COUNT;
-  const step=()=>{if(VS.st!=='count')return;if(n>0){c.textContent=n;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');sfx('tele');n--;setTimeout(step,1000)}else{c.textContent='';VS.st='play';start(true)}};step()}
+  // un bip por número; al final ¡YA! con destello y vibración, y arranca enseguida (los dos al mismo tiempo)
+  const pop=t=>{c.textContent=t;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')};
+  const step=()=>{if(VS.st!=='count')return;if(n>0){pop(n);sfx('count');buzz(15);n--;setTimeout(step,1000)}
+    else{pop('¡YA!');sfx('go');buzz(60);const v=$('vs');v.classList.remove('go');void v.offsetWidth;v.classList.add('go');
+      setTimeout(()=>{if(VS.st!=='count')return;c.textContent='';v.classList.remove('go');VS.st='play';start(true)},450)}};step()}
+// Si el rival sale de la app (o se le corta), tiene VS_GRACE s para volver; mientras, se ve un aviso con la cuenta.
+const VS_GRACE=10;
+function vsGrace(){if(!VS.graceAt)VS.graceAt=Date.now()}
 function vsTick(dt){
+  if(VS.graceAt){const left=Math.ceil(VS_GRACE-(Date.now()-VS.graceAt)/1000),a=$('vsAway');
+    if(left<=0){vsEnd(true,'TU RIVAL ABANDONÓ');return}
+    const t=rvName()+' SALIÓ DEL JUEGO<br>SI NO VUELVE EN '+left+' GANÁS';if(a.innerHTML!==t)a.innerHTML=t;a.classList.add('on')}
   F.stT-=dt;if(F.stT<=0){F.stT=VS_STATE;vsSend('s',{sc:F.score,lv:F.lives})}
   // lo que manda el rival entra de a uno, separado VS_GAP s, por arriba y con su color
   F.inT-=dt;if(F.inbox.length&&F.inT<=0){F.inT=VS_GAP;const t=F.inbox.shift(),D=F.diff,o={team:VS.mine==='j3'?'blue':'pink',sent:true};   // color de la nave del rival
@@ -1579,17 +1732,27 @@ function vsTick(dt){
     else if(t==='diver')spawn('diver',rnd(30,W-30),-12,Object.assign(o,{ty:rnd(50,150),vy:0}));
     else if(t==='heavy')spawn('heavy',rnd(70,W-70),-22,Object.assign(o,{vy:22}))}
 }
-function vsEnd(won,why){
-  if(!won)vsSend('d',{sc:F.score});
-  VS.live=false;VS.st='end';state='over';
+function vsEnd(won,why,rwhy){
+  if(!won)vsSend('d',{sc:F.score,w:rwhy});
+  VS.graceAt=0;$('vsAway').classList.remove('on');$('surAsk').classList.remove('on');
+  VS.live=false;VS.st='end';state='over';if(won)VS.wins.me++;else VS.wins.rv++;
   const o=$('over');o.classList.add('vs');o.querySelector('.h').textContent=won?'¡GANASTE!':'PERDISTE';
-  $('oScore').textContent=String(F.score).padStart(7,'0');
-  $('oInfo').innerHTML=(why?why+'<br>':'')+'RIVAL: '+String(VS.rv.sc).padStart(7,'0')+'<br>ENVIADOS AL RIVAL: '+F.sent+'<br>TIEMPO: '+Math.floor(F.t)+'s';
-  $('oStart').textContent=VS.peers>=2?'TOCÁ PARA LA REVANCHA':'TU RIVAL SE FUE';
+  countUp(F.score,false);
+  const hc=hudCol();
+  $('oSer').innerHTML=`<span style="color:${hc.me}">${myName()}</span> <b>${VS.wins.me}</b> - <b>${VS.wins.rv}</b> <span style="color:${hc.rv}">${rvName()}</span>`;   // marcador de la serie
+  $('oInfo').innerHTML=(why?why+'<br>':'')+rvName()+': '+String(VS.rv.sc).padStart(7,'0')+'<br>ENVIADOS AL RIVAL: '+F.sent;
+  vsRevUI();
   show('over',true);musicStop();sfx('over');overAt=performance.now();fireIds.clear();padRelease();
 }
-function vsRematch(){if(VS.st!=='end'||VS.peers<2||VS.ready.me)return;VS.ready.me=true;vsSend('r');$('oStart').textContent=VS.ready.rv?'¡VAMOS!':'ESPERANDO AL RIVAL…';vsReadyCheck()}
-function vsReadyCheck(){if(VS.st==='end'&&VS.ready.rv&&!VS.ready.me)$('oStart').textContent='TU RIVAL QUIERE LA REVANCHA. TOCÁ';if(VS.host&&VS.ready.me&&VS.ready.rv&&VS.st==='end'){vsSend('go',{c:VS.mine});vsCountdown()}}
+function vsRematch(){if(VS.st!=='end'||VS.peers<2||VS.ready.me)return;VS.ready.me=true;vsSend('r');vsRevUI();vsReadyCheck()}
+// Botón de revancha y el texto de arriba según cómo está cada uno
+function vsRevUI(){const b=$('oRev'),t=$('oStart');b.classList.remove('wait','ask');
+  if(VS.peers<2){b.textContent='REVANCHA';b.classList.add('wait');t.textContent='TU RIVAL SE FUE'}
+  else if(VS.ready.me){b.textContent='ESPERANDO…';b.classList.add('wait');t.textContent=VS.ready.rv?'¡VAMOS!':'ESPERANDO QUE TU RIVAL ACEPTE'}
+  else if(VS.ready.rv){b.textContent='¡ACEPTAR!';b.classList.add('ask');t.textContent='TU RIVAL QUIERE LA REVANCHA'}
+  else{b.textContent='REVANCHA';t.textContent='¿OTRA?'}
+  fitBtns()}
+function vsReadyCheck(){if(VS.st==='end')vsRevUI();if(VS.host&&VS.ready.me&&VS.ready.rv&&VS.st==='end'){vsSend('go',{c:VS.mine});vsCountdown()}}
 const vsBtn=(id,fn)=>{const b=$(id);b.addEventListener('click',e=>{e.stopPropagation();audioInit();fn()});['touchstart','pointerdown'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()))};
 vsBtn('tVs',vsOpen);
 // Opciones desde el inicio: el mismo panel de la pausa con título OPCIONES y VOLVER en vez de los botones de partida.
@@ -1602,18 +1765,26 @@ document.querySelectorAll('.vsCard').forEach(b=>{b.addEventListener('click',e=>{
 vsBtn('vsGo',()=>{const c=$('vsCode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){vsMsg('EL CÓDIGO TIENE 4 LETRAS.');return}vsConnect(c,false)});
 $('vsCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('vsGo').click()});
 vsBtn('vsBack',()=>{if(!$('vsPMenu').classList.contains('on')){vsDrop();VS.st='lobby';skinOver=null;applySet();vsUI('menu');vsMsg('');return}vsLeave();show('title',true)});   // desde la sala vuelve al menú de versus; desde el menú, al inicio
+// Rendirse (sólo en versus): la bandera abre la pregunta, el juego sigue mientras tanto
+vsBtn('surBtn',()=>$('surAsk').classList.toggle('on'));
+vsBtn('surNo',()=>$('surAsk').classList.remove('on'));
+vsBtn('surYes',()=>{if(VS.live&&state==='play')vsEnd(false,'TE RENDISTE','TU RIVAL SE RINDIÓ')});
+vsBtn('nameOk',()=>nameClose());
+vsBtn('nameBtn',()=>nameOpen(null));
+vsBtn('oRev',()=>{if(performance.now()-overAt>OVER_WAIT)vsRematch()});
 vsBtn('oExit',()=>{vsLeave();show('over',false);state='title';show('title',true)});
 // Fin de partida: INICIO a la misma altura que en la pausa (tocar en cualquier otro lado es jugar otra vez)
 vsBtn('oHome',()=>{if(performance.now()-overAt>OVER_WAIT)goHome()});
 // Subir en cada publicación, para saber qué versión tiene cargada cada celular.
-const VERSION='v1.09';$('tVer').textContent=VERSION;
-$('tBest').textContent=best?'RÉCORD '+best:'';
+const VERSION='v1.10';$('tVer').textContent=VERSION;
+const showBest=()=>{$('tBest').textContent=$('tRec').textContent=best?'RÉCORD '+best:''};showBest();
 let uiBomb=null,uiFire=null,uiCtl=null,uiPause=null;
 function syncUI(){
   const b=state==='play'&&F&&F.charge>=1&&F.p.alive;if(b!==uiBomb){uiBomb=b;$('bomb').classList.toggle('on',b)}
   const f=fireIds.size>0;if(f!==uiFire){uiFire=f;$('fire').classList.toggle('on',f)}
   const c=touch&&state==='play';if(c!==uiCtl){uiCtl=c;$('ctl').classList.toggle('hide',!c)}
-  const pz=state==='play';if(pz!==uiPause){uiPause=pz;$('pauseBtn').classList.toggle('on',pz)}
+  const pz=state==='play'&&!VS.live;if(pz!==uiPause){uiPause=pz;$('pauseBtn').classList.toggle('on',pz)}
+  $('surBtn').classList.toggle('on',state==='play'&&VS.live);if(!(state==='play'&&VS.live))$('surAsk').classList.remove('on')
 }
 addEventListener('resize',layout);
 layout();applyOpts();refreshToggles();
@@ -1652,6 +1823,7 @@ function frame(now){
     if(slowT>0)slowT-=rdt;else tscale=Math.min(1,tscale+rdt*1.4);   // vuelta gradual a velocidad normal
   }
   updScenery(vdt);
+  plk=state==='title'?Math.min(1,plk+rdt/PLANET_IN):Math.max(0,plk-rdt/PLANET_OUT);
   if(state!=='pause'){shakeT=Math.max(0,shakeT-rdt*1.8);flashA=Math.max(0,flashA-rdt*2.4)}
   render();musicTick();syncUI();
   if(DBG){DBG.add(performance.now()-w0);DBG.tick(now)}
