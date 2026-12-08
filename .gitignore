@@ -6,3 +6,6 @@ Thumbs.db
 node_modules/
 
 *.local.md
+
+# Arte original en HD, las imágenes del juego en PNG y las que ya no se usan: quedan solo en la PC
+arte/
